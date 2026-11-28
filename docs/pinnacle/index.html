@@ -6,6 +6,7 @@
 <title>Prop Ladder · Pinnacle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css?v=20261128">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -13,9 +14,11 @@
 <div class="wrap full">
   <header>
     <div>
+      <div class="wgb-eyebrow">Picks</div>
       <h1>Prop Ladder <span class="tag dark" style="font-size:14px;vertical-align:middle">Pinnacle</span></h1>
       <p class="sub">Pinnacle version (NFL and NBA): Pinnacle's vig-free line sets the true probability, and the market's ladder is shifted to match it at every rung.</p>
     </div>
+    <a class="wgb-how" href="#legend">New here? How to read this page</a>
     <div class="hdr-right">
       <nav aria-label="Pages"><a href="index.html" aria-current="page">Prop Ladder</a><a href="plays.html">All +EV plays</a></nav>
       <p class="stamp" id="stamp">Loading prices…</p>
@@ -48,7 +51,7 @@
     </div>
   </section>
 
-  <footer class="legend">
+  <footer class="legend" id="legend">
     <span><span class="sw" style="background:var(--plus-bg);border:1px solid var(--plus)"></span>+EV at that book</span>
     <span><span class="sw" style="background:var(--minus-bg);border:1px solid var(--minus)"></span>Edge worse than −3%</span>
     <span>Edge = true prob − book implied (after the boost). Shaded row = anchor line. — = not offered.</span>

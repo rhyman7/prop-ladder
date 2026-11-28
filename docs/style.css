@@ -94,3 +94,32 @@ table.compact th{grid-column:1/-1;font-size:16px;padding-left:0!important}
 .m-ladder th{padding-left:0!important}.m-ladder .sep,.m-plays .sep{border:0}
 table.compact:has(#hhead) tr>:nth-child(2)::before{content:"Props"}table.compact:has(#hhead) tr>:nth-child(3)::before{content:"Rungs"}table.compact:has(#hhead) tr>:nth-child(4)::before{content:"Brier 9-book"}table.compact:has(#hhead) tr>:nth-child(5)::before{content:"Brier Wide"}table.compact:has(#hhead) tr>:nth-child(6)::before{content:"Wide − 9-book"}table.compact:has(#hhead) tr>:nth-child(7)::before{content:"Avg gap"}table.compact:not(:has(#hhead)) tr>:nth-child(2)::before{content:"Plays"}table.compact:not(:has(#hhead)) tr>:nth-child(3)::before{content:"W-L"}table.compact:not(:has(#hhead)) tr>:nth-child(4)::before{content:"Win %"}table.compact:not(:has(#hhead)) tr>:nth-child(5)::before{content:"Exp."}table.compact:not(:has(#hhead)) tr>:nth-child(6)::before{content:"Profit"}table.compact:not(:has(#hhead)) tr>:nth-child(7)::before{content:"ROI"}table.compact:not(:has(#hhead)) tr>:nth-child(8)::before{content:"CLV"}
 }
+
+/* ---- The shared page frame (Nov 28, 2026; rhyman7.github.io's DESIGN.md and /site.css, which each
+   page links before this file). Screen only, so print is as it was: the site's width and left
+   edge, the title block (section label, title, one sentence), then the page tabs and the price
+   stamp as the one row under it, 6px corners, no label under 13px, and the best bet first of the
+   three facts. The label and the "How to read" link are hidden in print. ---- */
+@media print{.wgb-eyebrow,.wgb-how{display:none}}
+@media screen{
+.wrap,.wrap.full{max-width:1280px;padding:40px 22px 64px}
+header{align-items:flex-end;gap:4px 16px}
+header h1{margin:6px 0 8px;font-size:48px;line-height:1.08;font-stretch:normal;letter-spacing:-.01em}
+header .sub{margin:0;max-width:640px}
+.hdr-right{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin-top:16px;border-bottom:1px solid var(--hair)}
+nav[aria-label=Pages]{gap:0 4px}
+nav[aria-label=Pages] a{height:auto;padding:12px 14px;border:0;border-radius:0;background:none;color:var(--muted);font-size:15px}
+nav[aria-label=Pages] a:hover{color:var(--ink)}
+nav[aria-label=Pages] a[aria-current=page]{background:none;color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.card,.warn{border-radius:6px}
+.pill,select{border-radius:6px}
+.lbl{font-size:13px;text-transform:none;letter-spacing:0}
+.hint,.sub2,.tag{font-size:13px}
+.facts .fact:last-child{order:-1}
+.big{font-size:24px;font-weight:800;line-height:1.25}
+}
+@media screen and (max-width:760px){
+.wrap,.wrap.full{padding:24px 16px 48px}
+header h1{font-size:28px}
+.hdr-right{margin-top:8px}
+}
