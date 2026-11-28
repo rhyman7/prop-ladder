@@ -221,3 +221,25 @@ Ryan's hourly Claude scheduled task "Prop Ladder sweet-spot report" clones the r
 sends the output to his phone; it must never commit, push or change anything. If the selection
 changes, change the constants at the top of the script and the task's wording together. The task
 runs on its own clock, not the refresh's, so a report can land just before a rebuild.
+
+## The shared page frame (Nov 28, 2026)
+
+Step 6 of the one-page-frame plan (Project doc `claude/plan-one-page-frame-2026-11-28.md`; rules
+in rhyman7.github.io's `DESIGN.md`, styles in `/site.css`, which every page links before
+`style.css`). The rules are the last block of `docs/style.css` and are **screen only, so print
+is unchanged** (checked page by page for the ladder, All +EV plays, Results and the Pinnacle
+ladder).
+
+- The pages sit at the site's width (1280px) and left edge. Each opens with the title block: a
+  section label (`wgb-eyebrow`: "Picks", "Picks · Prop Ladder", and "Prop Ladder" on Results),
+  the `<h1>`, one sentence. The ladder has a "New here? How to read this page" link to the
+  legend at the foot of the page (`#legend`). The label and that link are hidden in print.
+- The page tabs (Prop Ladder / All +EV plays) and the price stamp are the one row under the
+  title; the tabs are underlined text, not boxes. They are still `nav[aria-label=Pages]` inside
+  `.hdr-right`, restyled, so the markup `make_wide_pages.py` rewrites is the same: **keep the
+  plain `<h1>` and `<p class="sub">` lines as they are**, and rerun the script after any change
+  to `index.html` or `plays.html`.
+- Corners are 6px, small labels are 13px and sentence case, and "Best bet on this ladder" is the
+  first of the three facts on screen (CSS `order`; the markup order is unchanged).
+- Not done here: the mockup's six-column ladder (one cell per book with price and edge). It
+  drops the Books and implied-probability columns, so it waits for Ryan's say.
