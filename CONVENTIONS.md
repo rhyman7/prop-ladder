@@ -241,5 +241,9 @@ ladder).
   to `index.html` or `plays.html`.
 - Corners are 6px, small labels are 13px and sentence case, and "Best bet on this ladder" is the
   first of the three facts on screen (CSS `order`; the markup order is unchanged).
-- Not done here: the mockup's six-column ladder (one cell per book with price and edge). It
-  drops the Books and implied-probability columns, so it waits for Ryan's say.
+- **The ladder keeps its 15 columns (Ryan's call, Nov 28, 2026).** The mockup's six-column
+  ladder, which dropped the Books and implied-probability columns, is not built.
+- Browser tab titles follow the site's pattern, "Page · Weekly Gridiron Board"; the Wide and
+  Pinnacle copies add the version in brackets (`make_wide_pages.py` rewrites the title, so a
+  title changed in `index.html` or `plays.html` must be changed there too). Each page's wrapper
+  carries `role="main"`.
