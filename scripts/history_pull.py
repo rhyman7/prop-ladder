@@ -14,6 +14,7 @@ book's over and under price in its own columns (blank where the book has no pric
 games already in the file are skipped, so a run that stops is continued by a new run.
 
     LEAGUE=NFL SEASONS=2023,2024,2025 MAX_CREDITS=400000 python scripts/history_pull.py
+    SNAP_MIN=1440 ... writes data/history/NFL_<season>_s1440.csv.gz (24 hours before)
 
 Data only: nothing here changes the pages, the play log or Results.
 """
@@ -28,6 +29,9 @@ import oddsapi  # noqa: E402
 
 OUT = os.path.join(oddsapi.ROOT, "data", "history")
 SNAP_MIN = int(os.environ.get("SNAP_MIN", 60))
+# A second snapshot time (e.g. SNAP_MIN=1440, 24 hours before) goes to its own files so the
+# 60-minute ones are never mixed with it (added Nov 29, 2026 for the line-movement test).
+TAG = "" if SNAP_MIN == 60 else f"_s{SNAP_MIN}"
 # season -> first and last day (regular season and playoffs)
 SEASONS = {
     "NFL": {"2023": ("2023-09-07", "2024-02-11"), "2024": ("2024-09-05", "2025-02-09"),
@@ -80,7 +84,7 @@ def main():
     books = ",".join(BOOK_KEYS)
     os.makedirs(OUT, exist_ok=True)
     for season in os.environ.get("SEASONS", ",".join(SEASONS[league])).split(","):
-        path = os.path.join(OUT, f"{league}_{season}.csv.gz")
+        path = os.path.join(OUT, f"{league}_{season}{TAG}.csv.gz")
         done = set()
         if os.path.exists(path):
             with gzip.open(path, "rt", newline="") as f:

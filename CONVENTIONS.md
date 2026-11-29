@@ -79,6 +79,8 @@ logged history to test on. A past-ladder history for the backtest is pulled by
 `scripts/history_pull.py` (workflow **Past ladders pull**, Nov 29, 2026): NFL 2023-2025 and NBA
 2023-24 to 2025-26, the same ten books and markets, 60 minutes before each game, into
 `data/history/<LEAGUE>_<season>.csv.gz`. Data only: it touches no page, play log or Results.
+A second snapshot time (`snap_min` input / `SNAP_MIN`, e.g. 1440 = 24 hours before, for the
+line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 29, 2026).
 
 ## Wide version (Rookie trial, Nov 24 - Nov 29, 2026; ended)
 
