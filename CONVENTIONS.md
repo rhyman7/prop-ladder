@@ -26,7 +26,12 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
 - **Teams and players:** The Odds API names players but not their team. ESPN's free public API
   (no key) gives each league's teams and each team's roster; rosters are cached in
   `data/rosters/<league>.json`, refreshed once a day per team. Player ids are built from the
-  name (`DALTON_SCHULTZ_NFL`). A player on neither roster has no team on the page.
+  name (`DALTON_SCHULTZ_NFL`; `norm()` joins leading initials, so "B.J." = "BJ"). A player is
+  matched to a team by exact name, then first initial + last name, then a last name only one
+  player on the two rosters has (nicknames). One on neither roster is listed under his game
+  ("X at Y (team not matched)"). Team names: exact, else the same nickname ("Los Angeles
+  Clippers" = ESPN's "LA Clippers"). Team props (D/ST, "Defense") are skipped, as before.
+  Grading uses the same last-name fallback within the game's box score.
 - `data/games_index.json` (build.py): every game pulled, its ESPN team ids and its players'
   names, kept 10 days, for grading. `data/pinnacle_quotes.json` (build.py): Pinnacle's main
   line per prop, vig removed, for scripts/pinnacle.py.
