@@ -29,7 +29,7 @@
     <div>
       <div class="wgb-eyebrow">Prop Ladder</div>
       <h1>Results</h1>
-      <p class="sub">How the Prop Ladder's All +EV plays actually did: every +EV rung with 2+ books, $10 flat at the first price seen, no boost. Switch between the free 9-book version, the Wide trial version and the Pinnacle version (Pinnacle-priced props only).</p>
+      <p class="sub">How the Prop Ladder's All +EV plays actually did: every +EV rung with 2+ books, $10 flat at the first price seen, no boost. Switch between the 9-book version and the Pinnacle version (Pinnacle-priced props only). Prices come from The Odds API since Nov 29, 2026; the earlier SportsGameOdds record is kept under "Before Nov 29".</p>
     </div>
     <div class="hdr-right">
       <p class="stamp" id="stamp">Loading…</p>
@@ -37,7 +37,7 @@
   </header>
 
   <div class="pills" id="vers" role="group" aria-label="Version"></div>
-  <section class="card" id="h2h" aria-label="Head-to-head: 9-book vs Wide" hidden></section>
+  <section class="card" id="h2h" aria-label="Head-to-head" hidden></section>
   <section class="card controls" id="filters" aria-label="Filters" hidden></section>
   <div id="msg"></div>
   <p class="b" style="margin:0;font-size:15px" id="count" hidden></p>
@@ -75,12 +75,18 @@
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
-  const V = ({ wide: 'wide', pin: 'pin' })[new URLSearchParams(location.search).get('v')] || '9';
-  const OTHER = V === 'pin' ? 'Pinnacle' : 'Wide';
-  $('vers').innerHTML = [['9', '9-book (free)', 'results.html'], ['wide', 'Wide (trial)', 'results.html?v=wide'], ['pin', 'Pinnacle', 'results.html?v=pin']]
-    .map(([v, label, href]) => `<a class="pill" style="display:inline-flex;align-items:center;text-decoration:none" href="${href}" aria-pressed="${v === V}"${v === V ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+  // Versions (Nov 29, 2026): '9' and 'pin' = The Odds API; 'sgo', 'wide', 'pinsgo' = the
+  // SportsGameOdds record to Nov 29 (files under docs/sgo/, moved there by archive_sgo.py).
+  const V = ({ pin: 'pin', sgo: 'sgo', wide: 'wide', pinsgo: 'pinsgo' })[new URLSearchParams(location.search).get('v')] || '9';
+  const OTHER = (V === 'wide' || V === 'sgo') ? 'Wide' : 'Pinnacle';
+  const FILES = { '9': '', pin: 'pinnacle/', sgo: 'sgo/', wide: 'sgo/wide/', pinsgo: 'sgo/pinnacle/' };
+  const CMP = { '9': 'compare_pin.json', pin: 'compare_pin.json', sgo: 'sgo/compare.json', wide: 'sgo/compare.json', pinsgo: 'sgo/compare_pin.json' };
+  const pill = ([v, label, href]) => `<a class="pill" style="display:inline-flex;align-items:center;text-decoration:none" href="${href}" aria-pressed="${v === V}"${v === V ? ' aria-current="page"' : ''}>${label}</a>`;
+  $('vers').innerHTML = [['9', '9-book', 'results.html'], ['pin', 'Pinnacle', 'results.html?v=pin']].map(pill).join('')
+    + '<span class="small" style="align-self:center;margin:0 4px 0 12px">Before Nov 29 (SportsGameOdds):</span>'
+    + [['sgo', '9-book', 'results.html?v=sgo'], ['wide', 'Wide (trial)', 'results.html?v=wide'], ['pinsgo', 'Pinnacle', 'results.html?v=pinsgo']].map(pill).join('');
   try {
-    const c = await fetch(V === 'pin' ? 'compare_pin.json' : 'compare.json', { cache: 'no-store' });
+    const c = await fetch(CMP[V], { cache: 'no-store' });
     if (c.ok) {
       const H = await c.json(), L = H.last;
       const verdict = !L ? 'No compared rungs graded yet.' : L.diffSE == null ? 'Too few props graded to judge.'
@@ -90,7 +96,7 @@
         <td class="${s.diff < 0 ? 'pos' : s.diff > 0 ? 'neg' : ''}">${(s.diff >= 0 ? '+' : '−') + Math.abs(s.diff).toFixed(4)}${s.diffSE ? ' <span class="m" style="font-weight:400">± ' + s.diffSE.toFixed(4) + '</span>' : ''}</td><td class="m">${(s.meanGap * 100).toFixed(1)} pts</td></tr>`;
       $('h2h').hidden = false;
       $('h2h').innerHTML = `<h2 class="cardhead">Head-to-head, 9-book vs ${OTHER}: which true probability is more accurate?</h2>
-        <p class="small" style="margin:6px 16px 0">${H.tracked} rungs ${V === 'pin' ? 'on props Pinnacle prices' : 'where the Wide version used 2+ sharp books'} · ${H.pending} waiting on games. Scored at the last refresh before kickoff (Brier: lower is better).</p>
+        <p class="small" style="margin:6px 16px 0">${H.tracked} rungs ${OTHER === 'Pinnacle' ? 'on props Pinnacle prices' : 'where the Wide version used 2+ sharp books'} · ${H.pending} waiting on games. Scored at the last refresh before kickoff (Brier: lower is better).</p>
         <p class="b" style="margin:8px 16px 4px;font-size:15px">${verdict}</p>
         ${L ? `<div class="scroll"><table class="compact"><thead><tr id="hhead"><th class="l" scope="col" data-k="ord" data-first="asc">Sport</th><th scope="col" data-k="props">Props</th><th scope="col" data-k="rungs">Rungs</th><th scope="col" data-k="b9">Brier 9-book</th><th scope="col" data-k="bw">Brier ${OTHER}</th><th scope="col" data-k="diff">${OTHER} − 9-book</th><th scope="col" data-k="gap">Avg gap</th></tr></thead>
         <tbody id="hrows"></tbody></table></div>` : ''}`;
@@ -103,7 +109,7 @@
     }
   } catch (e) {}
   let R;
-  try { const r = await fetch(({ wide: 'wide/results.json', pin: 'pinnacle/results.json' })[V] || 'results.json', { cache: 'no-store' }); if (!r.ok) throw 0; R = await r.json(); }
+  try { const r = await fetch(FILES[V] + 'results.json', { cache: 'no-store' }); if (!r.ok) throw 0; R = await r.json(); }
   catch (e) { $('stamp').textContent = 'No results yet'; $('msg').innerHTML = '<p class="warn">Tracking starts with the next price refresh. Results appear once games finish.</p>'; return; }
   $('stamp').textContent = 'Updated ' + new Date(R.updatedAt).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
   const money = (x) => x == null ? '—' : PL.money(x);
@@ -115,7 +121,7 @@
   // them, or if they come from a different refresh, the page shows the unfiltered summary only.
   let P = null;
   try {
-    const r = await fetch(({ wide: 'wide/results_plays.json', pin: 'pinnacle/results_plays.json' })[V] || 'results_plays.json', { cache: 'no-store' });
+    const r = await fetch(FILES[V] + 'results_plays.json', { cache: 'no-store' });
     // PL.sumPlays / PL.cents missing = an old cached common.js: no filters, but the page still works
     if (r.ok) { const j = await r.json(); if (j.updatedAt === R.updatedAt && j.rows.length && PL.sumPlays && PL.cents) P = j; }
   } catch (e) {}

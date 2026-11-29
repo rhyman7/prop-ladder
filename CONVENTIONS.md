@@ -11,28 +11,44 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
 
 ## Data
 
-- **Source:** SportsGameOdds (SGO), key in the `SGO_API_KEY` repository secret.
-  Never put the key in the page, a committed file or a log.
-- **Independent of fb-value-board.** No Odds API credits; nothing here changes
-  the value boards.
-- **Refresh:** `.github/workflows/refresh.yml` runs `scripts/build.py`, which
-  writes `docs/data.json` (and `docs/wide/data.json`), then `scripts/track.py`.
-  Hourly and self-chaining (GitHub's cron proved unreliable, Nov 25): each run
-  waits ~50 min and dispatches the next; repo variable `REFRESH_CHAIN=off`
-  stops it; a 3-hourly cron revives it. FULL run (NFL 7 days, NCAAF 5 days,
-  NBA/NCAAB 2 days; caps 20/90/30/80) every 6 hours; NEAR runs in between pull
-  only the next 30 hours and keep farther games from the last full run (each
-  game and prop carries `asOf`, its own pull time). Free-plan settings are in
-  the workflow header.
-- **Allowance:** free plan, 2,500 objects a month. Ask Ryan before anything that
-  would use most of it (a daily schedule does: ~2,300).
+- **Source (from Nov 29, 2026): The Odds API**, key in the `ODDS_API_KEY` repository secret
+  (Ryan's 5M-credits-a-month plan, shared with rhyman7/fb-value-board, rhyman7/bb-value-board
+  and the NFL dashboard's Fetch props). Never put the key in a page, a committed file or a log.
+  `scripts/oddsapi.py` pulls each game's player props (standard and alternate markets) from
+  ten named books in one call, which counts as one region: DraftKings, FanDuel, Caesars,
+  BetMGM, Bovada, ESPN BET, BetRivers, Fanatics, BetOnline and Pinnacle. A call costs one
+  credit per market returned (about 43 a game for NFL, 15-20 for NBA, Nov 29), nothing for a
+  game without props. `MAX_CREDITS` caps one run. It hands build.py events in the same shape
+  SportsGameOdds used, so the ladder maths did not change. Until Nov 29, 2026 the source was
+  SportsGameOdds (free plan, then a Rookie trial); checked side by side that night: same
+  DraftKings/FanDuel prices, more rungs per prop, true probabilities within 0.1-0.4 points
+  (Project doc `claude/prop-ladder-oddsapi-test-2026-11-29.md`).
+- **Teams and players:** The Odds API names players but not their team. ESPN's free public API
+  (no key) gives each league's teams and each team's roster; rosters are cached in
+  `data/rosters/<league>.json`, refreshed once a day per team. Player ids are built from the
+  name (`DALTON_SCHULTZ_NFL`). A player on neither roster has no team on the page.
+- `data/games_index.json` (build.py): every game pulled, its ESPN team ids and its players'
+  names, kept 10 days, for grading. `data/pinnacle_quotes.json` (build.py): Pinnacle's main
+  line per prop, vig removed, for scripts/pinnacle.py.
+- **Independent of fb-value-board.** Nothing here changes the value boards, but the credits
+  are shared: check the month's use before raising caps or refreshing more often.
+- **Refresh:** `.github/workflows/refresh.yml` runs `scripts/archive_sgo.py` (a no-op after
+  Nov 29), `scripts/build.py` (writes `docs/data.json`), `scripts/kalshi.py`,
+  `scripts/pinnacle.py`, then `scripts/track.py`. Hourly and self-chaining (GitHub's cron
+  proved unreliable, Nov 25): each run waits ~50 min and dispatches the next; repo variable
+  `REFRESH_CHAIN=off` stops it; a 3-hourly cron revives it. FULL run (NFL 7 days, NCAAF 5
+  days, NBA/NCAAB 2 days; caps 20/90/30/80) every 6 hours; NEAR runs in between pull only the
+  next 30 hours and keep farther games from the last full run (each game and prop carries
+  `asOf`, its own pull time). The first Odds API run is always full.
+- `docs/data.json` carries `creditsUsed` and `creditsRemaining` for each run.
 
 ## How the true probability is made
 
-**Locked to the free plan's 9 books** (`FREE_BOOKS` in `build.py`: DraftKings,
-FanDuel, Caesars, BetMGM, Bovada, ESPN BET, PointsBet, Unibet, William Hill),
-whatever plan the key is on. A Pinnacle / paid-plan version must be a separate
-build with its own pages and its own play log, so the two stay comparable.
+**The 9-book consensus** (`FREE_BOOKS` in `build.py`, the name kept from the SportsGameOdds
+days): DraftKings, FanDuel, Caesars, BetMGM, Bovada, ESPN BET, BetRivers, Fanatics and
+BetOnline since Nov 29, 2026 (before: PointsBet, Unibet and William Hill in place of the last
+three). Pinnacle is pulled in the same call but kept out of it: the Pinnacle version is a
+separate build with its own pages and its own play log, so the two stay comparable.
 
 1. **Anchor:** the line the most books quote on both sides (ties: nearest 50%);
    each book's simple vig removal, median. A one-book anchor is flagged on the
@@ -53,59 +69,42 @@ The true probabilities are **untested** and the pages say so. Any
 change to the method follows the project's pre-set test rule once there is a
 logged history to test on (nothing logged yet).
 
-## Wide version (Rookie trial, Nov 24 - Dec 1, 2026)
+## Wide version (Rookie trial, Nov 24 - Nov 29, 2026; ended)
 
-- Pinnacle is NOT on Rookie (Pro only, $299/mo; checked Nov 24). The trial
-  instead tests a wider, sharper consensus: `docs/wide/` (index, plays), built
-  from the same pull by `build.py`: the 9 books + SHARP_BOOKS (BookMaker,
-  BetOnline, LowVig, Novig, Prophet Exchange, Kalshi, Polymarket, Matchbook,
-  Betfair Exchange). Where 2+ sharp books post a rung and their median is within
-  15 points of the all-book median, true probability = the sharp median (`sf`=1,
-  `ns` = sharp books); otherwise the wide median.
-- Both versions drop quotes that break their own book's ladder order
-  (`monotone()` in build.py): Nov 24 a junk Novig quote (LaMelo Ball PRA 49.5
-  at -223 after 44.5 at +900) made 50+ look 66% likely at FanDuel +2200.
-  Exchanges (`EXCHANGES`) count only at lines where they quote both sides and
-  the two implied probabilities sum to 0.98-1.15 (one-sided exchange orders
-  produced 15-30% fake edges on 2-book rungs).
-  Logs restarted Nov 24 ~8:00 PM ET after these fixes.
+- Built from SportsGameOdds' wider book list (the 9 books plus BookMaker, BetOnline, LowVig,
+  Novig, Prophet Exchange, Kalshi, Polymarket, Matchbook, Betfair Exchange; sharp books first).
+  It ended with the trial: `docs/wide/` is frozen at the last SportsGameOdds pull and says so
+  at the top; `BUILD_WIDE` is off and kalshi.py no longer touches it. Its record and the
+  head-to-head with the 9-book version are in `docs/sgo/` (Results, "Before Nov 29").
 - Pages are generated: edit `docs/index.html` / `docs/plays.html`, then run
-  `python scripts/make_wide_pages.py`. Never edit `docs/wide/*.html` by hand.
-- Own play log `data/wide_plays_log.json`, summary `docs/wide/results.json`.
-- Head-to-head `data/compare_log.json` -> `docs/compare.json`: every rung both
-  price where wide used sharp books; P(over) first and last before kickoff from
-  each; Brier and log loss once graded; difference with an SE clustered by prop.
-- Refresh is hourly during the trial. If Ryan cancels: see the header of
-  `.github/workflows/refresh.yml` (every 2 days, caps 25/20, BUILD_WIDE=0).
-- Decision at day 6 (Nov 30 - Dec 1) from the head-to-head; profit after a week
-  is noise and is not the yardstick.
+  `python scripts/make_wide_pages.py`. Never edit `docs/wide/*.html` or `docs/pinnacle/*.html`
+  by hand.
 
 ## Pinnacle version (added Nov 25, 2026)
 
-- Pages `docs/pinnacle/` (generated with the wide pages by
-  `scripts/make_wide_pages.py`), data `docs/pinnacle/data.json` from
-  `scripts/pinnacle.py`: PinnOdds (unofficial Pinnacle feed, "not affiliated
-  with Pinnacle"), key `PINNODDS_API_KEY`, 2 requests a run (Football and
-  Basketball fixtures with `include_specials=nested`; prices come inline).
+- Pages `docs/pinnacle/` (generated with the wide pages by `scripts/make_wide_pages.py`), data
+  `docs/pinnacle/data.json` from `scripts/pinnacle.py`. Source since Nov 29, 2026: Pinnacle's
+  prices from The Odds API, pulled in the same call as the other books (no extra request),
+  written by build.py to `data/pinnacle_quotes.json`. Before: PinnOdds (an unofficial feed,
+  key `PINNODDS_API_KEY`, no longer used). Checked Nov 29: the same line on 189 of 189 NFL
+  props, no-vig probability within 0.0 points (max 1.5). No limit (`risk`) from this source.
 - Pinnacle posts ONE line per prop (both sides). Its vig is removed (power
   method) and the 9-book market ladder is shifted in log-odds so it matches
-  Pinnacle exactly at Pinnacle's line (`pin.shift`). All four sports, but
-  Pinnacle posts few college props (13 NCAA football, 0 basketball on Nov 25). Props Pinnacle doesn't
-  price keep the 9-book numbers with `pin: null` and are flagged.
+  Pinnacle exactly at Pinnacle's line (`pin.shift`). Props Pinnacle doesn't price keep the
+  9-book numbers with `pin: null` and are flagged.
 - Own play log `data/pin_plays_log.json` (Pinnacle-priced props only) ->
   `docs/pinnacle/results.json`; head-to-head vs 9-book `data/compare_pin_log.json`
   -> `docs/compare_pin.json`; Results page `?v=pin`.
-- Pinnacle's NBA prop limits are low (~$250) vs NFL ($3,000-7,500).
 
 ## Kalshi (added Nov 25, 2026)
 
 - `scripts/kalshi.py` runs after `build.py`: Kalshi's public API (no key, works
-  on any SGO plan) for NFL and NBA player-prop ladders (no college player props
+  whatever the odds feed) for NFL and NBA player-prop ladders (no college player props
   on Kalshi). Matched to our rungs by sport, stat (`SERIES` map), normalized
   player name, game date (ET) and exact line. Stored per rung: `kao`/`kau`
   American odds AFTER the taker fee (0.07 x P x (1-P)), `kpo`/`kpu` the ask in
   cents. Kalshi is a place to bet here, not a true-probability source (the Wide
-  version still uses SGO's two-sided Kalshi quotes as a sharp source).
+  version, while it ran, used SportsGameOdds' two-sided Kalshi quotes as a sharp source).
 - No profit boosts on Kalshi. Settlement: on non-Protected markets a player who
   doesn't play resolves NO (Over loses, Under wins); track.py grades `ka` plays
   that way, while DK/FD bets on a DNP are void.
@@ -119,6 +118,9 @@ logged history to test on (nothing logged yet).
   Touchdowns") already map to the same stat. Grading falls back to the Yes/No
   odd's `score` when there is no Over/Under one.
 - Most books post anytime TD Yes-only, so its vig can't be measured per player.
+  Since Nov 29, 2026 the pull has no exchanges; Pinnacle is the calibration reference
+  (`REFERENCE_BOOKS`), and a book with fewer than 8 calibrated props uses `FALLBACK_K`, the
+  values measured against the exchanges on the last SportsGameOdds run.
   For stats in `ONE_SIDED_STATS`, `pool_vig()` calibrates each book's vig
   against the exchanges: where an exchange quotes both sides, its vig-free p is
   the reference and the book's Yes price q gives k = ln p / ln q; the book's
@@ -133,9 +135,19 @@ logged history to test on (nothing logged yet).
   side + book (DK/FD) with edge > 0 and 2+ books, for games not yet started, at
   its first sighting (`first_*`), and updates `last_*` (price and market true
   probability) on every later refresh before kickoff.
-- Grading: SGO `score` on the prop's over odd once the game is final; null score
-  = void (did not play). $10 flat at the first price, no boost. About 1 SGO
-  object per finished game, at most 40 a run.
+- Grading (from Nov 29, 2026): ESPN's free box scores (`scripts/espn_grade.py`), 4 hours
+  after kickoff, finding the game through `data/games_index.json`. A player in no box-score
+  category = did not play = void (Kalshi: NO). Football box scores list only players who
+  recorded a stat, so a receiver who played but caught nothing is voided, not graded a loss;
+  longest completion isn't in ESPN's box score, so those plays are voided. Anytime TD = rush,
+  receiving, return and interception-return TDs. A play whose game can't be found or finished
+  is voided after 4 days. $10 flat at the first price, no boost. (Before: SportsGameOdds'
+  `score`.)
+- **The SportsGameOdds record (to Nov 29, 2026)** was moved to `data/sgo/` and `docs/sgo/` by
+  `scripts/archive_sgo.py` on the first Odds API refresh; its pending plays are graded the same
+  way, matched on team names (`data/sgo/games_index.json`). The new logs started empty. The
+  Results page shows the new 9-book and Pinnacle versions first, then "Before Nov 29
+  (SportsGameOdds)": 9-book, Wide (trial), Pinnacle.
 - Log `data/plays_log.json` (never edited by hand); summary `docs/results.json`
   for `results.html`: record, profit, ROI ± 1 SE, actual vs expected win rate,
   CLV (last true prob − first price's implied), by edge, books, sport, book,

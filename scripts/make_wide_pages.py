@@ -3,8 +3,8 @@ pages. Run after any change to docs/index.html or docs/plays.html."""
 import os
 ROOT = os.path.join(os.path.dirname(__file__), "..", "docs")
 SUB = {
-    "wide": ("Wide", "Trial version: 9 books plus sharper books and exchanges. Where a sharp book prices a rung, the true probability comes from the sharp books alone."),
-    "pinnacle": ("Pinnacle", "Pinnacle version (NFL and NBA): Pinnacle's vig-free line sets the true probability, and the market's ladder is shifted to match it at every rung."),
+    "wide": ("Wide", "Ended Nov 29, 2026 with the SportsGameOdds trial: these prices are frozen at its last pull and are not updated. Trial version: 9 books plus sharper books and exchanges."),
+    "pinnacle": ("Pinnacle", "Pinnacle version: Pinnacle's vig-free line sets the true probability, and the market's ladder is shifted to match it at every rung."),
 }
 for folder, (label, sub) in SUB.items():
     for f in ("index.html", "plays.html"):
