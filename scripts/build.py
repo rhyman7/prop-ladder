@@ -32,6 +32,11 @@ import oddsapi  # noqa: E402
 
 KEY = oddsapi.KEY
 ROOT = os.path.join(os.path.dirname(__file__), "..")
+try:   # hidden comparison for the Fixed version (scripts/fixed.py): NBA alternate-margin ratios
+    with open(os.path.join(ROOT, "data", "fix_params.json")) as _f:
+        ALT_RATIOS = {"NBA": json.load(_f)["NBA"]["v2_ratios"]}
+except (OSError, KeyError, ValueError):
+    ALT_RATIOS = {}
 SOURCE = "consensus"  # "pinnacle" once a paid key carries it
 
 # (max events per run, days ahead). Credits: (markets returned) per game.
@@ -344,7 +349,7 @@ def pool_vig(raw_pairs):
         POOLED_K[stat] = ks
 
 
-def build_prop(o, u, books=None, sharp=None):
+def build_prop(o, u, books=None, sharp=None, alt_ratio=None):
     """Market ladder: each book's vig, measured on its own two-sided line(s), is
     removed from every rung it posts (power method); a rung's true probability
     is the median across the books posting it."""
@@ -397,6 +402,18 @@ def build_prop(o, u, books=None, sharp=None):
             fair.setdefault(ln, {}).setdefault(b, []).append(imp(odds) ** k)
         for ln, odds in uq_all.get(b, {}).items():
             fair.setdefault(ln, {}).setdefault(b, []).append(1 - imp(odds) ** k)
+    # Fixed version's hidden comparison (Nov 29, 2026): the same ladder with each book's
+    # one-sided rungs de-vigged at k x its alternate-margin ratio (data/fix_params.json,
+    # NBA v2_ratios). Stored as "p2"; the 9-book pages ignore it; scripts/fixed.py logs it.
+    fair2 = {}
+    if alt_ratio:
+        for b in set(oq_all) | set(uq_all):
+            k = ks.get(b, k_default)
+            for ln, odds in oq_all.get(b, {}).items():
+                kk = k if ln in uq_all.get(b, {}) else k * alt_ratio.get(b, 1.0)
+                fair2.setdefault(ln, {}).setdefault(b, []).append(imp(odds) ** kk)
+            for ln, odds in uq_all.get(b, {}).items():
+                fair2.setdefault(ln, {}).setdefault(b, []).append(1 - imp(odds) ** k)
     rungs = []
     for ln in sorted(fair):
         per_book = {b: st.mean(v) for b, v in fair[ln].items()}
@@ -409,6 +426,8 @@ def build_prop(o, u, books=None, sharp=None):
             po = st.median(sharp_p)
         po = min(max(po, 0.001), 0.999)
         r = {"l": ln, "po": round(po, 4), "pu": round(1 - po, 4), "n": len(per_book), "a": ln == aline}
+        if ln in fair2:
+            r["p2"] = round(min(max(st.median([st.mean(v) for v in fair2[ln].values()]), 0.001), 0.999), 4)
         if sharp:
             r["ns"] = len(sharp_p)
             r["sf"] = int(po != min(max(all_med, 0.001), 0.999))
@@ -520,7 +539,7 @@ def main():
     print("pooled vig (power k) for one-sided stats:", {k: {b: round(x, 3) for b, x in v.items()} for k, v in POOLED_K.items()})
     for lg, ev, home, away, gid, start, players, o, u in raw:
         pid = o.get("playerID")
-        for target, kw in ((out, {}), (wide, {"books": WIDE_BOOKS, "sharp": SHARP_BOOKS})):
+        for target, kw in ((out, {"alt_ratio": ALT_RATIOS.get(SPORT_LABEL[lg])}), (wide, {"books": WIDE_BOOKS, "sharp": SHARP_BOOKS})):
             prop = build_prop(o, u, **kw)
             if not prop:
                 continue

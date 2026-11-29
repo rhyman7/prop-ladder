@@ -365,10 +365,16 @@ def build_plays(log, now):
 VERSIONS = [   # The Odds API (from Nov 29, 2026)
     ("9-book", "docs/data.json", "data/plays_log.json", "docs/results.json"),
     ("pinnacle", "docs/pinnacle/data.json", "data/pin_plays_log.json", "docs/pinnacle/results.json"),
+    ("fixed", "docs/fixed/data.json", "data/fixed_plays_log.json", "docs/fixed/results.json"),   # test version, Nov 29, 2026
 ]
 COMPARES = [  # (other version, log, summary, which rungs)
     ("pinnacle", "data/compare_pin_log.json", "docs/compare_pin.json", lambda p, r: p.get("pin")),
+    # Fixed (test) against the 9-book number on every rung it re-prices, and its hidden second
+    # version (NFL Fix 1, NBA margin from prices) against the same 9-book number, for January.
+    ("fixed", "data/compare_fixed_log.json", "docs/compare_fixed.json", lambda p, r: "praw" in r),
+    ("fixed_alt", "data/compare_fixed_alt_log.json", "docs/compare_fixed_alt.json", lambda p, r: True),
 ]
+EXTRA_DATA = {"fixed_alt": "docs/fixed/data_alt.json"}   # compared, never shown or logged as plays
 # SportsGameOdds era (to Nov 29, 2026): nothing new is logged; pending plays are still graded.
 ARCHIVE_INDEX = "data/sgo/games_index.json"
 ARCHIVE_VERSIONS = [
@@ -424,6 +430,10 @@ def main():
         vers.append((name, data, log, log_p, out_p))
         print(f"{name}: logged {added} new plays, updated {updated}")
     d = {v[0]: v[1] for v in vers}
+    for name, path in EXTRA_DATA.items():
+        x = load(path, None)
+        if x is not None:
+            d[name] = x
     comps = []
     for other, log_p, out_p, use in COMPARES:
         comp = load(log_p, {})

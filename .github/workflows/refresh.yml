@@ -57,6 +57,8 @@ jobs:
         run: python scripts/kalshi.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Kalshi step failed; continuing without Kalshi"
       - name: Pinnacle version (from the same Odds API pull)
         run: python scripts/pinnacle.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Pinnacle step failed; keeping the last Pinnacle file"
+      - name: Fixed version (test, Nov 29, 2026; from the same pull)
+        run: python scripts/fixed.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Fixed step failed; keeping the last Fixed file"
       - name: Log and grade plays (ESPN box scores)
         run: |
           set -o pipefail
