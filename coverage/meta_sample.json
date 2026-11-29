@@ -1,88 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "HOUSTON_TEXANS_NFL",
+   "teamID": "16",
    "names": {
-    "long": "Houston Texans",
-    "medium": "Texans",
-    "short": "HOU",
-    "location": "Houston"
-   },
-   "colors": {
-    "primary": "#01123E",
-    "secondary": "#B01C36",
-    "primaryContrast": "#FFFFFF",
-    "secondaryContrast": "#FFFFFF"
-   },
-   "statEntityID": "home"
+    "long": "Minnesota Vikings",
+    "short": "MIN"
+   }
   },
   "away": {
-   "teamID": "BALTIMORE_RAVENS_NFL",
+   "teamID": "1",
    "names": {
-    "long": "Baltimore Ravens",
-    "medium": "Ravens",
-    "short": "BAL",
-    "location": "Baltimore"
-   },
-   "colors": {
-    "primary": "#340E57",
-    "secondary": "#FFFFFF",
-    "primaryContrast": "#FFFFFF",
-    "secondaryContrast": "#340E57"
-   },
-   "statEntityID": "away"
+    "long": "Atlanta Falcons",
+    "short": "ATL"
+   }
   }
  },
  "status": {
-  "started": false,
-  "completed": false,
-  "cancelled": false,
-  "ended": false,
-  "live": false,
-  "delayed": false,
-  "currentPeriodID": "",
-  "previousPeriodID": "",
-  "displayShort": "",
-  "displayLong": "Upcoming",
-  "inBreak": false,
-  "startsAt": "2026-11-29T18:00:00.000Z",
-  "previousStartsAt": [],
-  "hardStart": true,
-  "periods": {
-   "started": [],
-   "ended": []
-  },
-  "oddsPresent": true,
-  "oddsAvailable": true,
-  "finalized": false
+  "startsAt": "2026-11-29T18:00:00Z"
  },
  "players_first3": {
-  "ADAM_RANDALL_1_NFL": {
-   "playerID": "ADAM_RANDALL_1_NFL",
-   "name": "Adam Randall",
-   "firstName": "Adam",
-   "lastName": "Randall",
-   "teamID": "BALTIMORE_RAVENS_NFL"
+  "BIJAN_ROBINSON_NFL": {
+   "name": "Bijan Robinson",
+   "teamID": "1"
   },
-  "ALI_GAYE_1_NFL": {
-   "playerID": "ALI_GAYE_1_NFL",
-   "name": "Ali Gaye",
-   "firstName": "Ali",
-   "lastName": "Gaye",
-   "nickname": "A.Gaye",
-   "teamID": "HOUSTON_TEXANS_NFL",
-   "status": "ir",
-   "statusDetails": "I.L. - Knee"
+  "JUSTIN_JEFFERSON_NFL": {
+   "name": "Justin Jefferson",
+   "teamID": "16"
   },
-  "AZEEZ_ALSHAAIR_1_NFL": {
-   "playerID": "AZEEZ_ALSHAAIR_1_NFL",
-   "name": "Azeez Al-Shaair",
-   "firstName": "Azeez",
-   "lastName": "Al-Shaair",
-   "nickname": "A.Al-Shaair",
-   "teamID": "HOUSTON_TEXANS_NFL",
-   "status": "ir",
-   "statusDetails": "I.L. - Groin"
+  "AARON_JONES_NFL": {
+   "name": "Aaron Jones",
+   "teamID": "16"
   }
  }
 }
