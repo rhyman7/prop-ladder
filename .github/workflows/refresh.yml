@@ -83,8 +83,19 @@ jobs:
           RUN_ID: ${{ github.run_id }}
         run: |
           sleep 2940
-          others=$(gh api "repos/$REPO/actions/workflows/refresh.yml/runs?per_page=20" \
-            --jq "[.workflow_runs[] | select(.id != $RUN_ID) | select(.status==\"queued\" or .status==\"in_progress\" or .status==\"waiting\" or .status==\"pending\")] | length")
-          if [ "$others" -gt 0 ]; then echo "another refresh is already queued or running; ending this chain"; exit 0; fi
-          gh workflow run refresh.yml --repo "$REPO" --ref main
-          echo "next refresh started"
+          # Retry so one GitHub API error (a 502 broke the chain for 4 hours on Nov 29, 2026)
+          # can't stop the refreshes. Each try re-checks for another run first, so a dispatch
+          # that went through despite an error is never sent twice.
+          set +e
+          for try in 1 2 3 4 5 6; do
+            others=$(gh api "repos/$REPO/actions/workflows/refresh.yml/runs?per_page=20" \
+              --jq "[.workflow_runs[] | select(.id != $RUN_ID) | select(.status==\"queued\" or .status==\"in_progress\" or .status==\"waiting\" or .status==\"pending\")] | length")
+            if [ $? -eq 0 ] && [ -n "$others" ]; then
+              if [ "$others" -gt 0 ]; then echo "another refresh is already queued or running; ending this chain"; exit 0; fi
+              if gh workflow run refresh.yml --repo "$REPO" --ref main; then echo "next refresh started"; exit 0; fi
+            fi
+            echo "GitHub API error (try $try of 6); retrying in $((try * 60))s"
+            sleep $((try * 60))
+          done
+          echo "could not start the next refresh after 6 tries; the 3-hourly cron will revive the chain"
+          exit 1

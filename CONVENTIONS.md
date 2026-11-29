@@ -44,7 +44,10 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   Nov 29), `scripts/build.py` (writes `docs/data.json`), `scripts/kalshi.py`,
   `scripts/pinnacle.py`, then `scripts/track.py`. Hourly and self-chaining (GitHub's cron
   proved unreliable, Nov 25): each run waits ~50 min and dispatches the next; repo variable
-  `REFRESH_CHAIN=off` stops it; a 3-hourly cron revives it. FULL run (NFL 7 days, NCAAF 5
+  `REFRESH_CHAIN=off` stops it; a 3-hourly cron revives it. The dispatch step retries up to
+  6 times (1–6 min apart, ~21 min total), re-checking for another run before each try so a
+  dispatch that went through despite an error isn't sent twice (added Nov 29, 2026, after a
+  GitHub 502 broke the chain for 4 hours). FULL run (NFL 7 days, NCAAF 5
   days, NBA/NCAAB 2 days; caps 20/90/30/80) every 6 hours; NEAR runs in between pull only the
   next 30 hours and keep farther games from the last full run (each game and prop carries
   `asOf`, its own pull time). The first Odds API run is always full.
