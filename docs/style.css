@@ -123,3 +123,11 @@ nav[aria-label=Pages] a[aria-current=page]{background:none;color:var(--ink);box-
 header h1{font-size:28px}
 .hdr-right{margin-top:8px}
 }
+
+/* ---- The sweep, round 2 (step 7 of the one-page-frame plan, Nov 28, 2026; Ryan's choices 1B and
+   2B). Screen only. On a phone the small labels over each number on the cards are 13px (they
+   were 11px), and sort buttons are 44px tall. Numbers keep their size. ---- */
+@media screen and (max-width:760px){
+.m-ladder td::before,.m-plays td::before,table.compact td::before{font-size:13px}
+.sort,.m-more button{min-height:44px}
+}
