@@ -6,7 +6,7 @@ grades every rung on final box scores and writes:
   out/<LEAGUE>_rungs.parquet  one row per rung: true prob (9 books, n), DK/FD prices, Pinnacle de-vig, result
 Usage: python pl_backtest.py NFL 2023,2024,2025
 """
-import gzip, csv, sys, os, math, statistics as st
+import gzip, csv, sys, os, re, math, statistics as st
 from collections import defaultdict
 from datetime import datetime, timezone
 import pandas as pd
@@ -16,7 +16,7 @@ sys.path.insert(0, PL)
 import oddsapi, build  # noqa
 
 HIST = os.environ.get("HIST", os.path.join(PL, "..", "data", "history"))
-GR = os.environ.get("GRADE_DIR", "grade")  # nflverse stats_player_week_<s>.csv.gz as nfl_<s>.csv.gz, nflverse games.csv as nfl_games.csv, hoopR player_box_<s>.parquet as nba_box_<s>.parquet
+GR = os.environ.get("GRADE_DIR", "grade")
 OUT = os.environ.get("OUT_DIR", "backtest_out")
 os.makedirs(OUT, exist_ok=True)
 BOOKCOLS = list(oddsapi.BOOKS.values())
@@ -93,7 +93,16 @@ def pinnacle_fair(o, u):
 
 def stat_value(league, stat, row):
     g = row.get
-    if league == "NBA":
+    if league == "NCAAF":
+        f = lambda k: float(g(k) or 0)
+        m = {"passing_yards": f("pass_yds"), "passing_touchdowns": f("pass_td"), "passing_completions": f("completions"),
+             "passing_attempts": f("pass_att"), "passing_interceptions": f("ints"), "rushing_yards": f("rush_yds"),
+             "rushing_attempts": f("carries"), "receiving_receptions": f("receptions"), "receiving_yards": f("rec_yds"),
+             "rushing+receiving_yards": f("rush_yds") + f("rec_yds"), "passing+rushing_yards": f("pass_yds") + f("rush_yds"),
+             "defense_sacks": f("sacks_made"), "defense_combinedTackles": f("tackles"),
+             "touchdowns": f("rush_td") + f("rec_td")}
+        return m.get(stat)
+    if league in ("NBA", "NCAAB"):
         m = {"points": g("points"), "rebounds": g("rebounds"), "assists": g("assists"),
              "threePointersMade": g("three_point_field_goals_made"), "blocks": g("blocks"), "steals": g("steals"),
              "turnovers": g("turnovers")}
@@ -119,9 +128,24 @@ def stat_value(league, stat, row):
 def results(league, seasons):
     """{(ET date, normalized name): stats row}"""
     res = {}
-    if league == "NBA":
+    if league == "NCAAF":
+        FB = os.environ.get("FB_CFB_CACHE", "fb-value-board/data/cfb/cache")
         for s in seasons:
-            d = pd.read_parquet(f"{GR}/nba_box_{s}.parquet")
+            g = pd.read_csv(f"{FB}/games_{s}.csv", usecols=["game_id", "kickoff"])
+            g["d"] = pd.to_datetime(g.kickoff, utc=True).dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+            gd = dict(zip(g.game_id, g.d))
+            info = pd.read_csv(f"{FB}/player_info_{s}.csv").drop_duplicates("player_id").set_index("player_id")["name"]
+            pg = pd.read_csv(f"{FB}/player_games_{s}.csv")
+            pg["name"] = pg.player_id.map(info)
+            for r in pg.to_dict("records"):
+                d = gd.get(r["game_id"])
+                if d and isinstance(r["name"], str):
+                    res[(d, oddsapi.norm(r["name"].strip()))] = r
+        return res
+    if league in ("NBA", "NCAAB"):
+        pre = "nba" if league == "NBA" else "cbb"
+        for s in seasons:
+            d = pd.read_parquet(f"{GR}/{pre}_box_{s}.parquet")
             d = d[(d["did_not_play"] != True) & (pd.to_numeric(d["minutes"], errors="coerce").fillna(0) > 0)]
             for r in d.to_dict("records"):
                 res[(str(r["game_date"])[:10], oddsapi.norm(r["athlete_display_name"]))] = r
@@ -178,7 +202,7 @@ def run(league, seasons):
                 pin_r = pinnacle_fair(o, u)
                 name = (players.get(o["playerID"]) or {}).get("name")
                 d = et_date(ev["commence_time"])
-                sr = res.get((d, oddsapi.norm(name)))
+                sr = res.get((d, oddsapi.norm(re.sub(r"\s*\([^)]*\)\s*$", "", name or ""))))
                 val = stat_value(league, stat, sr) if sr is not None else None
                 for r in p9["rungs"]:
                     pr = pin_r.get(r["l"])

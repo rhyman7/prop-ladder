@@ -7,8 +7,8 @@ from pl_summary import imp, payout
 
 import os
 OUT = os.environ.get("OUT_DIR", "backtest_out")
-TUNE = {"NFL": ["2023", "2024"], "NBA": ["2024", "2025"]}
-HOLD = {"NFL": ["2025"], "NBA": ["2026"]}
+TUNE = {"NFL": ["2023", "2024"], "NBA": ["2024", "2025"], "NCAAF": ["2023", "2024"], "NCAAB": ["2024", "2025"]}
+HOLD = {"NFL": ["2025"], "NBA": ["2026"], "NCAAF": ["2025"], "NCAAB": ["2026"]}
 EPS = 1e-4
 
 
@@ -146,6 +146,7 @@ def run(league):
     r = r.reset_index(drop=True)
     r["today"] = r.po
     r["fix1"], coefs = fix1(r)
+    r["pin_po"] = pd.to_numeric(r.pin_po, errors="coerce")
     r["has_pin"] = r.pin_po.notna()
     r["fix2"] = np.where(r.has_pin, r.pin_po, r.today)
     r["both"] = np.where(r.has_pin, r.pin_po, r.fix1)
