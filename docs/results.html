@@ -78,12 +78,12 @@
   const $ = (id) => document.getElementById(id);
   // Versions (Nov 29, 2026): '9' and 'pin' = The Odds API; 'sgo', 'wide', 'pinsgo' = the
   // SportsGameOdds record to Nov 29 (files under docs/sgo/, moved there by archive_sgo.py).
-  const V = ({ pin: 'pin', sgo: 'sgo', wide: 'wide', pinsgo: 'pinsgo' })[new URLSearchParams(location.search).get('v')] || '9';
-  const OTHER = (V === 'wide' || V === 'sgo') ? 'Wide' : 'Pinnacle';
-  const FILES = { '9': '', pin: 'pinnacle/', sgo: 'sgo/', wide: 'sgo/wide/', pinsgo: 'sgo/pinnacle/' };
-  const CMP = { '9': 'compare_pin.json', pin: 'compare_pin.json', sgo: 'sgo/compare.json', wide: 'sgo/compare.json', pinsgo: 'sgo/compare_pin.json' };
+  const V = ({ pin: 'pin', fixed: 'fixed', sgo: 'sgo', wide: 'wide', pinsgo: 'pinsgo' })[new URLSearchParams(location.search).get('v')] || '9';
+  const OTHER = (V === 'wide' || V === 'sgo') ? 'Wide' : V === 'fixed' ? 'Fixed' : 'Pinnacle';
+  const FILES = { '9': '', pin: 'pinnacle/', fixed: 'fixed/', sgo: 'sgo/', wide: 'sgo/wide/', pinsgo: 'sgo/pinnacle/' };
+  const CMP = { '9': 'compare_pin.json', pin: 'compare_pin.json', fixed: 'compare_fixed.json', sgo: 'sgo/compare.json', wide: 'sgo/compare.json', pinsgo: 'sgo/compare_pin.json' };
   const pill = ([v, label, href]) => `<a class="pill" style="display:inline-flex;align-items:center;text-decoration:none" href="${href}" aria-pressed="${v === V}"${v === V ? ' aria-current="page"' : ''}>${label}</a>`;
-  $('vers').innerHTML = [['9', '9-book', 'results.html'], ['pin', 'Pinnacle', 'results.html?v=pin']].map(pill).join('')
+  $('vers').innerHTML = [['9', '9-book', 'results.html'], ['pin', 'Pinnacle', 'results.html?v=pin'], ['fixed', 'Fixed (test)', 'results.html?v=fixed']].map(pill).join('')
     + '<span class="small" style="align-self:center;margin:0 4px 0 12px">Before Nov 29 (SportsGameOdds):</span>'
     + [['sgo', '9-book', 'results.html?v=sgo'], ['wide', 'Wide (trial)', 'results.html?v=wide'], ['pinsgo', 'Pinnacle', 'results.html?v=pinsgo']].map(pill).join('');
   try {
@@ -97,7 +97,7 @@
         <td class="${s.diff < 0 ? 'pos' : s.diff > 0 ? 'neg' : ''}">${(s.diff >= 0 ? '+' : '−') + Math.abs(s.diff).toFixed(4)}${s.diffSE ? ' <span class="m" style="font-weight:400">± ' + s.diffSE.toFixed(4) + '</span>' : ''}</td><td class="m">${(s.meanGap * 100).toFixed(1)} pts</td></tr>`;
       $('h2h').hidden = false;
       $('h2h').innerHTML = `<h2 class="cardhead">Head-to-head, 9-book vs ${OTHER}: which true probability is more accurate?</h2>
-        <p class="small" style="margin:6px 16px 0">${H.tracked} rungs ${OTHER === 'Pinnacle' ? 'on props Pinnacle prices' : 'where the Wide version used 2+ sharp books'} · ${H.pending} waiting on games. Scored at the last refresh before kickoff (Brier: lower is better).</p>
+        <p class="small" style="margin:6px 16px 0">${H.tracked} rungs ${OTHER === 'Pinnacle' ? 'on props Pinnacle prices' : OTHER === 'Fixed' ? 'the Fixed version re-prices (NFL, college football, NBA)' : 'where the Wide version used 2+ sharp books'} · ${H.pending} waiting on games. Scored at the last refresh before kickoff (Brier: lower is better).</p>
         <p class="b" style="margin:8px 16px 4px;font-size:15px">${verdict}</p>
         ${L ? `<div class="scroll"><table class="compact"><thead><tr id="hhead"><th class="l" scope="col" data-k="ord" data-first="asc">Sport</th><th scope="col" data-k="props">Props</th><th scope="col" data-k="rungs">Rungs</th><th scope="col" data-k="b9">Brier 9-book</th><th scope="col" data-k="bw">Brier ${OTHER}</th><th scope="col" data-k="diff">${OTHER} − 9-book</th><th scope="col" data-k="gap">Avg gap</th></tr></thead>
         <tbody id="hrows"></tbody></table></div>` : ''}`;

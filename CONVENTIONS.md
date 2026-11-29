@@ -104,6 +104,15 @@ logged history to test on (nothing logged yet).
   `docs/pinnacle/results.json`; head-to-head vs 9-book `data/compare_pin_log.json`
   -> `docs/compare_pin.json`; Results page `?v=pin`.
 
+## Fixed version (test, added Nov 29, 2026)
+
+- Pages `docs/fixed/` (`index.html`, `plays.html`, made by `scripts/make_wide_pages.py` like Wide and Pinnacle; not linked from the main pages) and `docs/fixed/data.json`, written each refresh by `scripts/fixed.py` after the Pinnacle step and before tracking.
+- Why: the Nov 29 backtest (Project docs `claude/prop-ladder-margin-fix-results-2026-11-29.md`, `claude/plan-prop-ladder-per-sport-fix-2026-11-29.md`) found the 9-book number reads rungs 2-7 points high, mostly from the extra margin on one-sided alternates. Ryan wants each sport's fix watched next to the main pages before it replaces them.
+- Shown: NFL and CFB step-corrected (`v1b`), NBA built from the main line (`v3`), NCAAB unchanged. Each re-priced rung keeps the 9-book number as `praw`; NFL and NBA rungs carry a hidden second version as `palt` (NFL Fix 1; NBA margin measured from prices, computed in `build.py` as `p2` from `ALT_RATIOS`). Each prop carries `method`.
+- Settings: `data/fix_params.json`, frozen on the 2023-25 tuning seasons. Never refit during the season; only after the January recheck, with Ryan's OK.
+- Logs: `data/fixed_plays_log.json` → `docs/fixed/results.json` (Results `?v=fixed`); head-to-heads against the 9-book number in `data/compare_fixed_log.json` (shown on Results `?v=fixed`) and, for the hidden version, `data/compare_fixed_alt_log.json` (not shown). `docs/fixed/data_alt.json` exists only for that second log.
+- January rule (written Nov 29): the more accurate of shown and hidden wins if ahead by 1+ paired SE (else the shown one stays); a money disagreement goes to Ryan; a sport whose shown version is worse than the 9-book number by 1 SE goes back to it. Making Fixed the main version is Ryan's call.
+
 ## Kalshi (added Nov 25, 2026)
 
 - `scripts/kalshi.py` runs after `build.py`: Kalshi's public API (no key, works
