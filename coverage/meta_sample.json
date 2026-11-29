@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "16",
+   "teamID": "24",
    "names": {
-    "long": "Minnesota Vikings",
-    "short": "MIN"
+    "long": "Los Angeles Chargers",
+    "short": "LAC"
    }
   },
   "away": {
-   "teamID": "1",
+   "teamID": "17",
    "names": {
-    "long": "Atlanta Falcons",
-    "short": "ATL"
+    "long": "New England Patriots",
+    "short": "NE"
    }
   }
  },
  "status": {
-  "startsAt": "2026-11-29T18:00:00Z"
+  "startsAt": "2026-11-29T21:05:00Z"
  },
  "players_first3": {
-  "BIJAN_ROBINSON_NFL": {
-   "name": "Bijan Robinson",
-   "teamID": "1"
+  "RHAMONDRE_STEVENSON_NFL": {
+   "name": "Rhamondre Stevenson",
+   "teamID": "17"
   },
-  "JUSTIN_JEFFERSON_NFL": {
-   "name": "Justin Jefferson",
-   "teamID": "16"
+  "OMARION_HAMPTON_NFL": {
+   "name": "Omarion Hampton",
+   "teamID": "24"
   },
-  "AARON_JONES_NFL": {
-   "name": "Aaron Jones",
-   "teamID": "16"
+  "COREY_KINER_NFL": {
+   "name": "Corey Kiner",
+   "teamID": "17"
   }
  }
 }
