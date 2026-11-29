@@ -1,0 +1,314 @@
+"""The Odds API source for the Prop Ladder (from Nov 29, 2026; replaced SportsGameOdds).
+
+pull(league, ...) returns events in the shape build.py has always read (SportsGameOdds'
+shape: teams, status.startsAt, players {pid: {name, teamID}}, odds {oddID: {statID,
+playerID, sideID, opposingOddID, byBookmaker {book: {odds, overUnder, available,
+altLines}}}}), so the ladder maths is unchanged.
+
+- Odds: GET /v4/sports/{sport}/events (free), then /events/{id}/odds for each game with
+  every Prop Ladder market and the ten books in BOOKS named in one call. Ten named books
+  count as ONE region, so a call costs (markets returned) credits; a game with no props
+  costs nothing. Pinnacle is one of the ten: its prices feed the Pinnacle version
+  (scripts/pinnacle.py, via data/pinnacle_quotes.json) and are kept out of the consensus.
+- Teams and players: The Odds API names players but not their team. ESPN's free public
+  API (no key) gives each league's teams and each team's roster; rosters are cached in
+  data/rosters/<league>.json and refreshed once a day per team.
+- Key: ODDS_API_KEY (repository secret). Never printed or written to a file.
+"""
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+BASE = "https://api.the-odds-api.com/v4"
+ESPN = "https://site.api.espn.com/apis/site/v2/sports"
+KEY = os.environ.get("ODDS_API_KEY", "")
+
+# league -> (Odds API sport key, ESPN path)
+LEAGUES = {
+    "NFL": ("americanfootball_nfl", "football/nfl"),
+    "NCAAF": ("americanfootball_ncaaf", "football/college-football"),
+    "NBA": ("basketball_nba", "basketball/nba"),
+    "NCAAB": ("basketball_ncaab", "basketball/mens-college-basketball"),
+}
+# Odds API bookmaker key -> the book id the build uses. Exactly ten = one region per call.
+BOOKS = {"draftkings": "draftkings", "fanduel": "fanduel", "williamhill_us": "caesars", "betmgm": "betmgm",
+         "bovada": "bovada", "espnbet": "espnbet", "betrivers": "betrivers", "fanatics": "fanatics",
+         "betonlineag": "betonline", "pinnacle": "pinnacle"}
+
+# Odds API market (without "player_" and "_alternate") -> statID the pages use
+FOOTBALL = {
+    "pass_yds": "passing_yards", "pass_tds": "passing_touchdowns", "pass_completions": "passing_completions",
+    "pass_attempts": "passing_attempts", "pass_interceptions": "passing_interceptions",
+    "pass_longest_completion": "passing_longestCompletion", "rush_yds": "rushing_yards",
+    "rush_attempts": "rushing_attempts", "rush_longest": "rushing_longestRush", "receptions": "receiving_receptions",
+    "reception_yds": "receiving_yards", "reception_longest": "receiving_longestReception",
+    "rush_reception_yds": "rushing+receiving_yards", "pass_rush_yds": "passing+rushing_yards",
+    "sacks": "defense_sacks", "solo_tackles": "defense_soloTackles", "tackles_assists": "defense_combinedTackles",
+    "assists": "defense_assistedTackles", "defensive_interceptions": "defense_interceptions",
+    "kicking_points": "kicking_totalPoints", "field_goals": "fieldGoals_made", "pats": "extraPoints_kicksMade",
+    "anytime_td": "touchdowns", "tds_over": "touchdowns",
+}
+BASKETBALL = {
+    "points": "points", "rebounds": "rebounds", "assists": "assists", "threes": "threePointersMade",
+    "blocks": "blocks", "steals": "steals", "blocks_steals": "blocks+steals", "turnovers": "turnovers",
+    "points_rebounds_assists": "points+rebounds+assists", "points_rebounds": "points+rebounds",
+    "points_assists": "points+assists", "rebounds_assists": "rebounds+assists",
+}
+NO_ALT = {"anytime_td", "tds_over", "defensive_interceptions", "blocks_steals"}   # no _alternate market
+
+
+def markets(league):
+    m = FOOTBALL if league in ("NFL", "NCAAF") else BASKETBALL
+    return [f"player_{k}" for k in m] + [f"player_{k}_alternate" for k in m if k not in NO_ALT]
+
+
+def stat_of(league, market_key):
+    base = market_key.replace("player_", "", 1).replace("_alternate", "")
+    return (FOOTBALL if league in ("NFL", "NCAAF") else BASKETBALL).get(base), base
+
+
+def norm(name):
+    s = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[^a-z ]", " ", s.replace("-", " ").replace("'", ""))
+    return " ".join(w for w in s.split() if w not in ("jr", "sr", "ii", "iii", "iv", "v"))
+
+
+def pid_of(name, league):
+    return re.sub(r"[^A-Z]+", "_", norm(name).upper()).strip("_") + "_" + league
+
+
+# ---------------------------------------------------------------- HTTP
+class Usage:
+    used = 0
+    remaining = None
+    calls = 0
+
+
+def _open(url, headers=None):
+    req = urllib.request.Request(url, headers=headers or {"User-Agent": "Mozilla/5.0"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r), r.headers
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(4 * (attempt + 1))
+                continue
+            return {"error": f"HTTP {e.code}"}, {}
+        except Exception as e:
+            if attempt < 2:
+                time.sleep(3)
+                continue
+            return {"error": type(e).__name__}, {}
+
+
+def odds_api(path, params):
+    q = dict(params, apiKey=KEY)
+    body, h = _open(f"{BASE}{path}?{urllib.parse.urlencode(q)}")
+    Usage.calls += 1
+    try:
+        Usage.used += int(float(h.get("x-requests-last", 0) or 0))
+        if h.get("x-requests-remaining") is not None:
+            Usage.remaining = int(float(h["x-requests-remaining"]))
+    except Exception:
+        pass
+    return body
+
+
+def espn(path):
+    body, _ = _open(f"{ESPN}/{path}")
+    return body
+
+
+# ---------------------------------------------------------------- ESPN teams and rosters
+_TEAMS = {}
+
+
+def espn_teams(league):
+    """{normalized display name: {"id", "name", "abbr"}} for every team ESPN lists."""
+    if league not in _TEAMS:
+        d = espn(f"{LEAGUES[league][1]}/teams?limit=1000")
+        out = {}
+        try:
+            for t in d["sports"][0]["leagues"][0]["teams"]:
+                t = t["team"]
+                info = {"id": str(t["id"]), "name": t.get("displayName"), "abbr": t.get("abbreviation") or t.get("shortDisplayName")}
+                for n in (t.get("displayName"), f'{t.get("location", "")} {t.get("name", "")}'):
+                    if n:
+                        out[norm(n)] = info
+        except Exception:
+            print(f"ESPN teams for {league}: {d.get('error') if isinstance(d, dict) else 'unreadable'}", file=sys.stderr)
+        _TEAMS[league] = out
+    return _TEAMS[league]
+
+
+def team_for(league, odds_name):
+    """ESPN team for an Odds API team name; None if not found."""
+    teams = espn_teams(league)
+    n = norm(odds_name)
+    if n in teams:
+        return teams[n]
+    # small spelling differences ("St" / "State", "Hawaii" / "Hawai'i"): longest shared prefix of words
+    best, best_k = None, 0
+    words = n.split()
+    for tn, info in teams.items():
+        tw = tn.split()
+        k = 0
+        while k < min(len(words), len(tw)) and words[k] == tw[k]:
+            k += 1
+        if k > best_k and k >= max(1, len(words) - 1):
+            best, best_k = info, k
+    return best
+
+
+class Rosters:
+    """{team id: {"at": iso, "players": {normalized name: display name}}} per league, cached
+    in data/rosters/<league>.json and refreshed when older than 20 hours."""
+
+    def __init__(self, league):
+        self.league = league
+        self.path = os.path.join(ROOT, "data", "rosters", f"{league}.json")
+        try:
+            with open(self.path) as f:
+                self.data = json.load(f)
+        except Exception:
+            self.data = {}
+        self.fetched = 0
+
+    def players(self, team_id, now):
+        c = self.data.get(team_id)
+        fresh = c and (now - datetime.fromisoformat(c["at"])).total_seconds() < 20 * 3600
+        if not fresh:
+            d = espn(f"{LEAGUES[self.league][1]}/teams/{team_id}/roster")
+            self.fetched += 1
+            names = {}
+            for grp in d.get("athletes") or []:
+                for a in (grp.get("items") if isinstance(grp, dict) and "items" in grp else [grp]):
+                    if isinstance(a, dict) and a.get("displayName"):
+                        names[norm(a["displayName"])] = a["displayName"]
+            if names or not c:
+                c = self.data[team_id] = {"at": now.isoformat(timespec="seconds"), "players": names}
+        return c["players"]
+
+    def save(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        with open(self.path, "w") as f:
+            json.dump(self.data, f, separators=(",", ":"))
+
+
+def _short(n):
+    w = n.split()
+    return (w[0][:1] + " " + " ".join(w[1:])) if len(w) > 1 else n
+
+
+def match_team(name, home, hp, away, ap):
+    """ESPN team id for a player: exact normalized name on one roster; else first initial +
+    last name(s) found on exactly one of the two rosters (A.J. / AJ, nicknames); else None."""
+    nn = norm(name)
+    if home and nn in hp:
+        return home["id"]
+    if away and nn in ap:
+        return away["id"]
+    sn = _short(nn)
+    hits = [t["id"] for t, roster in ((home, hp), (away, ap)) if t and any(_short(x) == sn for x in roster)]
+    return hits[0] if len(hits) == 1 else None
+
+
+# ---------------------------------------------------------------- odds -> build.py's event shape
+def convert(league, ev, home, away, rost, now):
+    """One Odds API event-odds response -> (event in build.py's shape, Pinnacle quotes)."""
+    hp, ap = (rost.players(home["id"], now) if home else {}), (rost.players(away["id"], now) if away else {})
+    players, odds, pin = {}, {}, []
+    for bk in ev.get("bookmakers") or []:
+        book = BOOKS.get(bk.get("key"))
+        if not book:
+            continue
+        for m in bk.get("markets") or []:
+            stat, base = stat_of(league, m.get("key", ""))
+            if not stat:
+                continue
+            alt = m["key"].endswith("_alternate")
+            for oc in m.get("outcomes") or []:
+                name = oc.get("description")
+                side = {"over": "over", "under": "under", "yes": "over", "no": "under"}.get((oc.get("name") or "").lower())
+                line = oc.get("point")
+                if base == "anytime_td":
+                    line = 0.5
+                if not name or not side or line is None or oc.get("price") is None:
+                    continue
+                pid = pid_of(name, league)
+                if pid not in players:
+                    players[pid] = {"name": name, "teamID": match_team(name, home, hp, away, ap)}
+                oid = f"{stat}-{pid}-game-ou-{side}"
+                o = odds.setdefault(oid, {
+                    "oddID": oid, "opposingOddID": f"{stat}-{pid}-game-ou-{'under' if side == 'over' else 'over'}",
+                    "statID": stat, "statEntityID": pid, "playerID": pid, "periodID": "game", "betTypeID": "ou",
+                    "sideID": side, "byBookmaker": {}})
+                q = {"odds": str(int(oc["price"])), "overUnder": str(float(line)), "available": True}
+                cur = o["byBookmaker"].get(book)
+                if cur is None:
+                    o["byBookmaker"][book] = dict(q, altLines=[])
+                elif not alt and not cur.get("_main"):
+                    # the standard market is the book's main line; alternates go in altLines
+                    cur["altLines"].append({k: cur[k] for k in ("odds", "overUnder", "available")})
+                    cur.update(q)
+                else:
+                    cur["altLines"].append(q)
+                if not alt:
+                    o["byBookmaker"][book]["_main"] = True
+                if book == "pinnacle" and not alt and base != "anytime_td":
+                    pin.append((stat, name, side, float(line), int(oc["price"])))
+    for o in odds.values():
+        for q in o["byBookmaker"].values():
+            q.pop("_main", None)
+    out = {"eventID": ev.get("id"),
+           "teams": {s: {"teamID": t["id"], "names": {"long": t["name"], "short": t["abbr"]}} if t else
+                     {"teamID": None, "names": {"long": n, "short": n[:3].upper()}}
+                     for s, t, n in (("home", home, ev.get("home_team", "")), ("away", away, ev.get("away_team", "")))},
+           "status": {"startsAt": ev.get("commence_time")}, "players": players, "odds": odds}
+    return out, pin
+
+
+def pull(league, cap, days, now, hours=None, budget=None):
+    """(events in build.py's shape, Pinnacle quotes [(sport label, stat, name, ET date, line, p_over)],
+    games index rows). Stops before `budget` credits."""
+    sport = LEAGUES[league][0]
+    horizon = now + (timedelta(hours=hours) if hours else timedelta(days=days))
+    evs = odds_api(f"/sports/{sport}/events", {"dateFormat": "iso"})
+    if not isinstance(evs, list):
+        print(f"{league}: events {evs.get('error')}", file=sys.stderr)
+        return [], [], []
+    evs = sorted((e for e in evs if now < datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00")) <= horizon),
+                 key=lambda e: e["commence_time"])[:cap]
+    rost = Rosters(league)
+    out, pins, index = [], [], []
+    mk = ",".join(markets(league))
+    for e in evs:
+        if budget is not None and Usage.used >= budget:
+            print(f"{league}: stopped at the run's credit budget ({budget})", file=sys.stderr)
+            break
+        body = odds_api(f"/sports/{sport}/events/{e['id']}/odds",
+                        {"markets": mk, "bookmakers": ",".join(BOOKS), "oddsFormat": "american", "dateFormat": "iso"})
+        if not isinstance(body, dict) or body.get("error"):
+            print(f"{league} {e['id']}: {body.get('error') if isinstance(body, dict) else 'bad response'}", file=sys.stderr)
+            continue
+        home, away = team_for(league, e["home_team"]), team_for(league, e["away_team"])
+        ev, pin = convert(league, body, home, away, rost, now)
+        out.append(ev)
+        pins += [(e["commence_time"], ev["eventID"]) + x for x in pin]
+        index.append({"id": e["id"], "league": league, "start": e["commence_time"],
+                      "home": home["id"] if home else None, "away": away["id"] if away else None,
+                      "homeName": e["home_team"], "awayName": e["away_team"]})
+    rost.save()
+    known = sum(1 for ev in out for p in ev["players"].values() if p["teamID"])
+    total = sum(len(ev["players"]) for ev in out)
+    print(f"{league}: {len(out)} games, players with a team {known}/{total}, rosters fetched {rost.fetched}")
+    return out, pins, index

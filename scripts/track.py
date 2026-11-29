@@ -6,9 +6,12 @@ Run after build.py (same workflow). Uses docs/data.json as the current market.
   the true probability, for a game not yet started. First sighting is kept
   (first_*); every later refresh before kickoff updates last_* (that book's
   price if still posted, and the market's true probability).
-- Graded: when the game is final, from SGO's `score` on the prop's odd
-  (null score = player did not play = void). $10 flat at the first price,
-  no boost. Costs about 1 SGO object per finished game (MAX_GRADE per run).
+- Graded: when the game is final, from ESPN's box score (scripts/espn_grade.py; free,
+  no key; SportsGameOdds' `score` until Nov 29, 2026). A player not in the box score
+  = did not play = void. $10 flat at the first price, no boost. Games are found
+  through data/games_index.json (written by build.py).
+- The SportsGameOdds-era logs (data/sgo/, moved there by archive_sgo.py) log nothing
+  new; their plays still pending are graded the same way through data/sgo/games_index.json.
 Log: data/plays_log.json (not served). Summary: docs/results.json, plus
 docs/results_plays.json (one short row per graded play, for the page's filters).
 """
@@ -16,17 +19,14 @@ import json
 import math
 import os
 import sys
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(__file__))
+import espn_grade  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 LOG = os.path.join(ROOT, "data", "plays_log.json")
 OUT = os.path.join(ROOT, "docs", "results.json")
-BASE = "https://api.sportsgameodds.com/v2"
-KEY = os.environ.get("SGO_API_KEY", "")
 MIN_BOOKS = 2
 MAX_GRADE = int(os.environ.get("MAX_GRADE", 40))   # finished games fetched per run
 GRADE_AFTER_H = 4                                   # hours after kickoff before trying
@@ -43,25 +43,6 @@ def profit10(a):
 
 def parse(ts):
     return datetime.fromisoformat(ts.replace("Z", "+00:00"))
-
-
-def get(params):
-    url = f"{BASE}/events/?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"X-Api-Key": KEY})
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=90) as r:
-                return json.load(r)
-        except urllib.error.HTTPError as e:
-            if e.code == 429 and attempt < 2:
-                time.sleep(12)
-                continue
-            return {"error": f"HTTP {e.code}"}
-        except Exception as e:
-            if attempt < 2:
-                time.sleep(5)
-                continue
-            return {"error": repr(e)}
 
 
 def log_plays(log, data, only=None):
@@ -116,34 +97,11 @@ def due_games(logs, compare, now):
     return sorted(games)[:MAX_GRADE]
 
 
-def fetch_events(games):
-    evs = {}
-    for i in range(0, len(games), 10):
-        chunk = games[i:i + 10]
-        resp = get({"eventIDs": ",".join(chunk), "limit": len(chunk)})
-        time.sleep(3)
-        if "data" not in resp:
-            print("grade fetch:", resp.get("error"), file=sys.stderr)
-            continue
-        for ev in resp["data"]:
-            evs[ev.get("eventID")] = ev
-    return evs
+GIVE_UP_DAYS = 4   # a pending play whose game can't be found or finished by then is voided
 
 
-def final_score(ev, pid, stat):
-    """('final'|'void'|'wait', score)."""
-    stt = ev.get("status") or {}
-    if stt.get("cancelled"):
-        return "void", None
-    if not (stt.get("finalized") or stt.get("ended") or stt.get("completed")):
-        return "wait", None
-    odds = ev.get("odds") or {}
-    o = odds.get(f"{stat}-{pid}-game-ou-over") or {}
-    if o.get("score") is None and stat == "touchdowns":
-        o = odds.get(f"touchdowns-{pid}-game-yn-yes") or o   # anytime TD only listed as Yes/No
-    if o.get("score") is None:
-        return ("dnp", None) if stt.get("finalized") else ("wait", None)
-    return "final", float(o["score"])
+def final_score(box, row_name, stat):
+    return espn_grade.final_score(box, row_name, stat)
 
 
 def grade(log, evs, now):
@@ -151,9 +109,11 @@ def grade(log, evs, now):
     for row in log.values():
         if row["status"] != "pending" or row["game"] not in evs:
             continue
-        state, score = final_score(evs[row["game"]], row["pid"], row["stat"])
+        state, score = final_score(evs[row["game"]], row["player"], row["stat"])
         if state == "wait":
-            continue
+            if now - parse(row["start"]) < timedelta(days=GIVE_UP_DAYS):
+                continue
+            state = "void"
         if state == "void" or (state == "dnp" and row["book"] != "ka"):
             row.update(status="void", result="void", actual=None, graded_at=now.isoformat(timespec="seconds"))
             graded += 1
@@ -200,15 +160,16 @@ def log_compare(compare, cons, wide, use=lambda p, r: r.get("sf")):
     return n
 
 
-def grade_compare(compare, evs):
+def grade_compare(compare, evs, index):
     n = 0
     for key, c in compare.items():
         if c.get("r") is not None:
             continue
         game, pid, stat, line = key.split("|")
-        if game not in evs:
+        name = ((index.get(game) or {}).get("players") or {}).get(pid)
+        if game not in evs or not name:
             continue
-        state, score = final_score(evs[game], pid, stat)
+        state, score = final_score(evs[game], name, stat)
         if state == "wait":
             continue
         c["r"] = "v" if state in ("void", "dnp") else (1 if score > float(line) else 0)
@@ -401,15 +362,22 @@ def build_plays(log, now):
             "rows": out}
 
 
-VERSIONS = [
+VERSIONS = [   # The Odds API (from Nov 29, 2026)
     ("9-book", "docs/data.json", "data/plays_log.json", "docs/results.json"),
-    ("wide", "docs/wide/data.json", "data/wide_plays_log.json", "docs/wide/results.json"),
     ("pinnacle", "docs/pinnacle/data.json", "data/pin_plays_log.json", "docs/pinnacle/results.json"),
 ]
 COMPARES = [  # (other version, log, summary, which rungs)
-    ("wide", "data/compare_log.json", "docs/compare.json", lambda p, r: r.get("sf")),
     ("pinnacle", "data/compare_pin_log.json", "docs/compare_pin.json", lambda p, r: p.get("pin")),
 ]
+# SportsGameOdds era (to Nov 29, 2026): nothing new is logged; pending plays are still graded.
+ARCHIVE_INDEX = "data/sgo/games_index.json"
+ARCHIVE_VERSIONS = [
+    ("sgo 9-book", "data/sgo/plays_log.json", "docs/sgo/results.json"),
+    ("sgo wide", "data/sgo/wide_plays_log.json", "docs/sgo/wide/results.json"),
+    ("sgo pinnacle", "data/sgo/pin_plays_log.json", "docs/sgo/pinnacle/results.json"),
+]
+ARCHIVE_COMPARES = [("data/sgo/compare_log.json", "docs/sgo/compare.json"),
+                    ("data/sgo/compare_pin_log.json", "docs/sgo/compare_pin.json")]
 
 
 def load(path, default):
@@ -425,6 +393,23 @@ def save(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(obj, f, separators=(",", ":"))
+
+
+def run_grading(logs, comps, index, now):
+    """Grade pending plays (and head-to-head rungs) whose games finished, from ESPN."""
+    games = due_games(logs, {k: v for c in comps for k, v in c.items()}, now)
+    boxes = espn_grade.fetch_boxes(games, index) if games else {}
+    for log in logs:
+        grade(log, boxes, now)
+    for comp in comps:
+        grade_compare(comp, boxes, index)
+    # plays whose game was never found in the index: void after GIVE_UP_DAYS
+    for log in logs:
+        for row in log.values():
+            if row["status"] == "pending" and row["game"] not in index and \
+                    now - parse(row["start"]) > timedelta(days=GIVE_UP_DAYS):
+                row.update(status="void", result="void", actual=None, graded_at=now.isoformat(timespec="seconds"))
+    return len(games), len(boxes)
 
 
 def main():
@@ -445,14 +430,8 @@ def main():
         if "9-book" in d and other in d:
             print(f"compare {other}: {log_compare(comp, d['9-book'], d[other], use)} rungs updated, {len(comp)} tracked")
         comps.append((other, comp, log_p, out_p))
-    if KEY:
-        games = due_games([v[2] for v in vers], {k: v for _, c, _, _ in comps for k, v in c.items()}, now)
-        evs = fetch_events(games) if games else {}
-        for name, data, log, log_p, out_p in vers:
-            print(f"{name}: graded {grade(log, evs, now)}")
-        for other, comp, _, _ in comps:
-            print(f"compare {other}: graded {grade_compare(comp, evs)} rungs")
-        print(f"{len(evs)} SGO objects for grading")
+    due, found = run_grading([v[2] for v in vers], [c[1] for c in comps], load("data/games_index.json", {}), now)
+    print(f"grading: {due} games due, {found} box scores read from ESPN")
     for name, data, log, log_p, out_p in vers:
         save(log_p, log)
         save(out_p, build_results(log, now))
@@ -460,6 +439,23 @@ def main():
     for other, comp, log_p, out_p in comps:
         save(log_p, comp)
         save(out_p, compare_summary(comp, now))
+    # the SportsGameOdds-era logs: grade what is still pending, rewrite their summaries
+    alogs = [(n, load(lp, None), lp, op) for n, lp, op in ARCHIVE_VERSIONS]
+    alogs = [x for x in alogs if x[1] is not None]
+    acomps = [(load(lp, None), lp, op) for lp, op in ARCHIVE_COMPARES]
+    acomps = [x for x in acomps if x[0] is not None]
+    pend = sum(r["status"] == "pending" for _, log, _, _ in alogs for r in log.values()) + \
+        sum(c.get("r") is None for comp, _, _ in acomps for c in comp.values())
+    if pend:
+        due, found = run_grading([x[1] for x in alogs], [x[0] for x in acomps], load(ARCHIVE_INDEX, {}), now)
+        print(f"archive grading: {pend} pending, {due} games due, {found} box scores")
+        for n, log, lp, op in alogs:
+            save(lp, log)
+            save(op, build_results(log, now))
+            save(op.replace("results.json", "results_plays.json"), build_plays(log, now))
+        for comp, lp, op in acomps:
+            save(lp, comp)
+            save(op, compare_summary(comp, now))
 
 
 if __name__ == "__main__":

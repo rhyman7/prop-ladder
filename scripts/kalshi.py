@@ -1,4 +1,5 @@
-"""Add Kalshi prices to docs/data.json and docs/wide/data.json.
+"""Add Kalshi prices to docs/data.json (the Wide version stopped Nov 29, 2026, with the
+SportsGameOdds trial; its file is left as it was).
 
 Kalshi's public market data (no key, no account) has per-game player-prop
 ladders for the NFL and NBA (no college player props, Nov 2026). Each market is
@@ -153,7 +154,7 @@ def attach(path, quotes):
 def main():
     quotes, n = fetch()
     print(f"kalshi: {n} open player-prop markets")
-    for path in ("docs/data.json", "docs/wide/data.json"):
+    for path in ("docs/data.json",):
         print(f"kalshi: {path}: {attach(path, quotes)} prices matched to ladder rungs")
 
 

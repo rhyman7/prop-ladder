@@ -1,7 +1,8 @@
 """Build docs/data.json for the Prop Ladder pages.
 
-1. Pull upcoming events from SportsGameOdds (SGO) for NFL, NCAAF, NBA, NCAAB,
-   with alternate lines. One SGO object per event; caps per league below.
+1. Pull upcoming events from The Odds API for NFL, NCAAF, NBA, NCAAB, with
+   alternate lines (scripts/oddsapi.py; SportsGameOdds until Nov 29, 2026). About
+   15-45 credits per game with props; caps per league below.
 2. For each player over/under prop, find the TRUE probability at an anchor line:
    the line the most books quote on both sides, each book's vig removed, median.
 3. Every rung: each book's vig (measured on its own two-sided line) is removed
@@ -11,7 +12,9 @@
 4. Write the DK/FD price for every rung and side. The pages do the edge, EV and
    boost math in the browser.
 
-Key: SGO_API_KEY. Writes docs/data.json and coverage/meta_sample.json.
+Key: ODDS_API_KEY. Writes docs/data.json, data/pinnacle_quotes.json (for
+scripts/pinnacle.py), data/games_index.json (for grading in track.py) and
+coverage/meta_sample.json.
 """
 import json
 import math
@@ -24,12 +27,14 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-BASE = "https://api.sportsgameodds.com/v2"
-KEY = os.environ.get("SGO_API_KEY", "")
+sys.path.insert(0, os.path.dirname(__file__))
+import oddsapi  # noqa: E402
+
+KEY = oddsapi.KEY
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SOURCE = "consensus"  # "pinnacle" once a paid key carries it
 
-# (max events per run, days ahead). About 1 SGO object per event.
+# (max events per run, days ahead). Credits: (markets returned) per game.
 # FULL run: the whole betting week (days ahead). NEAR run: only games in the
 # next NEAR_HOURS; games outside that window are kept from the last full run.
 # A run is FULL when the last full one is FULL_EVERY_H or more hours old.
@@ -41,14 +46,16 @@ CAPS = {
 }
 NEAR_HOURS = float(os.environ.get("NEAR_HOURS", 30))
 FULL_EVERY_H = float(os.environ.get("FULL_EVERY_H", 6))
-SLEEP = float(os.environ.get("SGO_SLEEP", 7))   # seconds between requests (free plan: 10/min)
+MAX_CREDITS = int(os.environ.get("MAX_CREDITS", 6000))   # most Odds API credits one run may spend
 SPORT_LABEL = {"NFL": "NFL", "NCAAF": "CFB", "NBA": "NBA", "NCAAB": "NCAAB"}
 BOOKS = {"draftkings": "dk", "fanduel": "fd"}
-# The consensus uses ONLY the 9 books the free plan returned (Nov 24, 2026), so
-# upgrading the key (e.g. a Rookie trial with Pinnacle and 70+ more books) does
-# not change this page's method. A Pinnacle version must be a separate build.
+# The consensus: the nine US books pulled from The Odds API (from Nov 29, 2026;
+# before that, SportsGameOdds' free-plan nine with PointsBet, Unibet and William
+# Hill in place of BetRivers, Fanatics and BetOnline). Pinnacle is pulled in the
+# same call but kept OUT of the consensus: it feeds the separate Pinnacle version.
+# (The name FREE_BOOKS is kept from the SportsGameOdds days.)
 FREE_BOOKS = {"draftkings", "fanduel", "caesars", "betmgm", "bovada", "espnbet",
-              "pointsbet", "unibet", "williamhill"}
+              "betrivers", "fanatics", "betonline"}
 # WIDE version (Rookie trial, from Nov 24, 2026): the 9 books plus sharper,
 # lower-vig books and exchanges. Where 2+ SHARP books post a rung (and their
 # median is within 15 points of the all-book median), its true probability =
@@ -60,6 +67,9 @@ WIDE_BOOKS = FREE_BOOKS | SHARP_BOOKS
 # stale or junk. Their price is used only at lines where they show BOTH sides
 # and the two implied probabilities add to 0.98-1.15.
 EXCHANGES = {"novig", "prophetexchange", "kalshi", "polymarket", "matchbook", "betfairexchange"}
+# Low-vig two-sided references for calibrating one-sided (anytime TD) vig in pool_vig().
+# Since the move to The Odds API there are no exchanges in the pull; Pinnacle takes their place.
+REFERENCE_BOOKS = EXCHANGES | {"pinnacle"}
 TEAM_ENTITIES = {"home", "away", "all"}
 
 # Assumed coefficient of variation (sd / mean) per stat. STARTING VALUES, NOT
@@ -146,47 +156,7 @@ def fit_mean(anchor_line, p_over, cv, iters=70):
     return (lo + hi) / 2
 
 
-# ---------------------------------------------------------------- SGO
-def get(path, params):
-    url = f"{BASE}/{path}/?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"X-Api-Key": KEY})
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=90) as r:
-                return json.load(r)
-        except urllib.error.HTTPError as e:
-            if e.code == 429 and attempt < 2:
-                time.sleep(12)
-                continue
-            return {"success": False, "error": f"HTTP {e.code}: {e.read()[:300]!r}"}
-        except Exception as e:
-            if attempt < 2:
-                time.sleep(5)
-                continue
-            return {"success": False, "error": repr(e)}
-
-
-def pull(league, cap, days, now, hours=None):
-    iso = lambda d: d.isoformat(timespec="seconds").replace("+00:00", "Z")
-    events, cursor = [], None
-    while len(events) < cap:
-        p = {"leagueID": league, "oddsAvailable": "true", "includeAltLines": "true",
-             "startsAfter": iso(now), "startsBefore": iso(now + (timedelta(hours=hours) if hours else timedelta(days=days))),
-             "limit": min(10, cap - len(events))}
-        if cursor:
-            p["cursor"] = cursor
-        r = get("events", p)
-        time.sleep(SLEEP)
-        if "data" not in r:
-            print(f"{league}: {r.get('error')}", file=sys.stderr)
-            break
-        events += r["data"]
-        cursor = r.get("nextCursor")
-        if not cursor or not r["data"]:
-            break
-    return events
-
-
+# ---------------------------------------------------------------- book quotes
 def quotes(q):
     """{line: odds} for a byBookmaker entry, main line + alts, open only."""
     out = {}
@@ -317,6 +287,14 @@ def power_k(po, pu):
 # none use the median of the others. Used only when a prop has no two-sided line.
 POOLED_K = {}
 ONE_SIDED_STATS = {"touchdowns"}
+# Fallback anytime-TD vig per book: the exchange-calibrated values from the last
+# SportsGameOdds run (Nov 29, 2026, 04:44 UTC; the pull then had Kalshi, Novig,
+# Polymarket and ProphetX to calibrate against). Used for any book with fewer than 8
+# props calibrated against Pinnacle in the current pull. Fanatics was not in that pull:
+# it gets the median.
+FALLBACK_K = {"touchdowns": {"betonline": 1.077, "fanduel": 1.029, "draftkings": 1.035, "bovada": 1.04,
+                             "caesars": 1.071, "espnbet": 1.047, "betmgm": 1.07, "betrivers": 1.102,
+                             "_default": 1.074}}
 
 
 def pool_vig(raw_pairs):
@@ -336,14 +314,14 @@ def pool_vig(raw_pairs):
         oq = {b: quotes(q) for b, q in (o.get("byBookmaker") or {}).items()}
         uq = {b: quotes(q) for b, q in (u.get("byBookmaker") or {}).items()}
         ref = {}
-        for b in EXCHANGES & set(oq):
+        for b in REFERENCE_BOOKS & set(oq):
             for ln, oo in oq[b].items():
                 if ln in uq.get(b, {}):
                     po, pu = imp(oo), imp(uq[b][ln])
                     if 0.98 <= po + pu <= 1.15:
                         ref.setdefault(ln, []).append(po / (po + pu))
         for b in oq:
-            if b in EXCHANGES:
+            if b in REFERENCE_BOOKS:
                 continue
             for ln, oo in oq[b].items():
                 if ln in uq.get(b, {}):
@@ -354,8 +332,11 @@ def pool_vig(raw_pairs):
                     p, q = st.median(ref[ln]), imp(oo)
                     if 0.02 < p < 0.98 and 0.02 < q < 0.98:
                         cal.setdefault(stat, {}).setdefault(b, []).append(math.log(p) / math.log(q))
-    for stat in set(cal) | set(own):
+    for stat in set(cal) | set(own) | set(FALLBACK_K):
         ks = {b: st.median(v) for b, v in cal.get(stat, {}).items() if len(v) >= 8}
+        for b, v in FALLBACK_K.get(stat, {}).items():
+            if b != "_default":
+                ks.setdefault(b, v)
         for b, v in own.get(stat, {}).items():
             ks.setdefault(b, st.median(v))
         if ks:
@@ -451,9 +432,45 @@ def build_prop(o, u, books=None, sharp=None):
             "books": len(ks), "rungs": rungs}
 
 
+def write_side_files(now, pins, index, game_players):
+    """data/pinnacle_quotes.json: Pinnacle's main line per prop, both sides, vig removed
+    (power method), keyed the way scripts/pinnacle.py looks them up. data/games_index.json:
+    every game pulled (ESPN team ids, for grading) and its players' names by player id,
+    merged with the previous file and pruned after 10 days."""
+    et = timezone(timedelta(hours=-5))
+    sides = {}
+    for sport, start, gid, stat, name, side, line, price in pins:
+        sides.setdefault((sport, stat, oddsapi.norm(name), start, line), {})[side] = price
+    quotes = []
+    for (sport, stat, nn, start, line), s in sides.items():
+        if "over" in s and "under" in s:
+            po, pu = imp(s["over"]), imp(s["under"])
+            if po + pu <= 1:
+                continue
+            k = power_k(po, pu)
+            day = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(et).date().isoformat()
+            quotes.append([sport, stat, nn, day, line, round(po ** k, 5)])
+    with open(os.path.join(ROOT, "data", "pinnacle_quotes.json"), "w") as f:
+        json.dump({"pulledAt": now.isoformat(timespec="seconds"), "quotes": quotes}, f, separators=(",", ":"))
+    path = os.path.join(ROOT, "data", "games_index.json")
+    try:
+        with open(path) as f:
+            gi = json.load(f)
+    except Exception:
+        gi = {}
+    for g in index:
+        old = gi.get(g["id"], {})
+        gi[g["id"]] = dict(g, players={**old.get("players", {}), **game_players.get(g["id"], {})})
+    cut = (now - timedelta(days=10)).isoformat()
+    gi = {k: v for k, v in gi.items() if v["start"] >= cut}
+    with open(path, "w") as f:
+        json.dump(gi, f, separators=(",", ":"))
+    print(f"pinnacle quotes {len(quotes)}, games index {len(gi)}")
+
+
 def main():
     if not KEY:
-        sys.exit("SGO_API_KEY is not set")
+        sys.exit("ODDS_API_KEY is not set")
     now = datetime.now(timezone.utc)
     stamp = now.isoformat(timespec="seconds")
     prev = {}
@@ -464,16 +481,17 @@ def main():
         except Exception:
             prev[key] = None
     last_full = (prev.get("9") or {}).get("lastFull")
-    full = os.environ.get("FORCE_FULL") == "1" or not last_full or \
+    # the first Odds API run is always full, so no SportsGameOdds props are carried over
+    full = os.environ.get("FORCE_FULL") == "1" or not last_full or (prev.get("9") or {}).get("feed") != "oddsapi" or \
         (now - datetime.fromisoformat(last_full)).total_seconds() >= FULL_EVERY_H * 3600 - 600
-    out = {"pulledAt": stamp, "lastFull": stamp if full else last_full, "source": SOURCE, "games": [], "props": [],
+    out = {"pulledAt": stamp, "lastFull": stamp if full else last_full, "source": SOURCE, "feed": "oddsapi", "games": [], "props": [],
            "method": "market-ladder", "books": sorted(FREE_BOOKS)}
     meta_sample = None
-    used = 0
-    raw = []
+    raw, pins, index, game_players = [], [], [], {}
     for lg, (cap, days) in CAPS.items():
-        events = pull(lg, cap, days, now, None if full else NEAR_HOURS)
-        used += len(events)
+        events, pin, idx = oddsapi.pull(lg, cap, days, now, None if full else NEAR_HOURS, budget=MAX_CREDITS)
+        pins += [(SPORT_LABEL[lg],) + x for x in pin]
+        index += idx
         for ev in events:
             teams = ev.get("teams") or {}
             home, away = team_info(teams.get("home") or {}), team_info(teams.get("away") or {})
@@ -481,6 +499,7 @@ def main():
             start = (ev.get("status") or {}).get("startsAt")
             out["games"].append({"id": gid, "sport": SPORT_LABEL[lg], "start": start, "home": home, "away": away, "asOf": stamp})
             players = ev.get("players") or {}
+            game_players[gid] = {pid: pl.get("name") for pid, pl in players.items()}
             if meta_sample is None:
                 meta_sample = {"teams": teams, "status": ev.get("status"),
                                "players_first3": dict(list(players.items())[:3])}
@@ -507,7 +526,12 @@ def main():
                 continue
             pl = players.get(pid) or {}
             tid = pl.get("teamID")
-            team = home if tid == home["id"] else away if tid == away["id"] else {"id": tid, "name": tid, "abbr": tid}
+            if tid and tid == home["id"]:
+                team = home
+            elif tid and tid == away["id"]:
+                team = away
+            else:   # not on either ESPN roster: listed under the game rather than dropped
+                team = {"id": None, "name": f'{away["name"]} at {home["name"]} (team not matched)', "abbr": "—"}
             opp = away if team is home else home if team is away else None
             prop.update({"sport": SPORT_LABEL[lg], "game": gid, "start": start, "asOf": stamp,
                          "player": pl.get("name") or (pl.get("firstName", "") + " " + pl.get("lastName", "")).strip() or pid,
@@ -526,14 +550,17 @@ def main():
                 out["games"] += [dict(g, asOf=g.get("asOf", old.get("pulledAt"))) for g in old.get("games", []) if g["id"] in keep]
             target["props"] += [dict(p, asOf=p.get("asOf", old.get("pulledAt"))) for p in old.get("props", []) if p["game"] in keep]
     wide["lastFull"] = out["lastFull"]
-    out["objectsUsed"] = used
+    used = oddsapi.Usage.used
+    out["creditsUsed"] = used
+    out["creditsRemaining"] = oddsapi.Usage.remaining
+    write_side_files(now, pins, index, game_players)
     out["mode"] = wide["mode"] = "full" if full else "near"
     print(f"{'FULL' if full else 'NEAR'} run")
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     with open(os.path.join(ROOT, "docs", "data.json"), "w") as f:
         json.dump(out, f, separators=(",", ":"))
-    if os.environ.get("BUILD_WIDE", "1") == "1":
-        wide["objectsUsed"] = used
+    if os.environ.get("BUILD_WIDE", "0") == "1":
+        wide["creditsUsed"] = used
         os.makedirs(os.path.join(ROOT, "docs", "wide"), exist_ok=True)
         with open(os.path.join(ROOT, "docs", "wide", "data.json"), "w") as f:
             json.dump(wide, f, separators=(",", ":"))
@@ -543,7 +570,8 @@ def main():
     with open(os.path.join(ROOT, "coverage", "meta_sample.json"), "w") as f:
         json.dump(meta_sample, f, indent=1)
     print(f"{len(out['games'])} games, {len(out['props'])} props, "
-          f"{sum(len(p['rungs']) for p in out['props'])} rungs, {used} SGO objects")
+          f"{sum(len(p['rungs']) for p in out['props'])} rungs, {used} Odds API credits"
+          f" ({oddsapi.Usage.remaining} left this month)")
 
 
 if __name__ == "__main__":

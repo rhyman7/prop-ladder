@@ -1,7 +1,8 @@
 name: Refresh prices
 
-# Pulls upcoming NFL, NCAAF, NBA and NCAAB props from SportsGameOdds, rebuilds
-# docs/data.json (and docs/wide/data.json), then logs and grades the +EV plays.
+# Pulls upcoming NFL, NCAAF, NBA and NCAAB props from The Odds API (key ODDS_API_KEY; the
+# 5M-credit plan, from Nov 29, 2026; SportsGameOdds before), rebuilds docs/data.json and the
+# Pinnacle version, adds Kalshi, then logs the +EV plays and grades them from ESPN box scores.
 #
 # HOURLY, SELF-CHAINING: GitHub's cron fired only once in 12 hours on Nov 24-25,
 # so each run ends with a job that waits ~50 minutes and starts the next run
@@ -11,14 +12,12 @@ name: Refresh prices
 # STOP THE CHAIN: set repository variable REFRESH_CHAIN to "off"
 # (Settings > Secrets and variables > Actions > Variables).
 #
-# Cost (SGO objects, ~1 per event): a FULL run (whole week: NFL 7 days,
-# NCAAF 5, NBA/NCAAB 2; caps 20/90/30/80) every 6 hours, NEAR runs (next 30
-# hours only; farther games kept from the last full run) in between, plus
-# grading (<= 40 a run). Thanksgiving week: ~2,500-3,000 a day.
-# ROOKIE TRIAL (Nov 24 - Dec 1, 2026): Rookie allows 100,000 a month.
-# IF THE TRIAL IS CANCELLED (free: 2,500 a month): set REFRESH_CHAIN=off,
-# change the cron to every 2 days ("17 15 */2 * *"), FORCE_FULL "1",
-# CAP_NCAAF/CAP_NCAAB 25/20, SGO_SLEEP 7, BUILD_WIDE "0".
+# Cost (Odds API credits = markets returned per game, ten named books = one region): about
+# 43 a game for NFL, 15-20 for NBA (measured Nov 29, 2026); college less, and nothing for a
+# game with no props. A FULL run (whole week: NFL 7 days, NCAAF 5, NBA/NCAAB 2; caps
+# 20/90/30/80) every 6 hours, NEAR runs (next 30 hours only) in between. MAX_CREDITS caps
+# one run. The value boards (rhyman7/fb-value-board, rhyman7/bb-value-board) and the NFL
+# dashboard share the same monthly credits.
 on:
   workflow_dispatch:
   schedule:
@@ -40,21 +39,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Archive the SportsGameOdds Results (once)
+        run: python scripts/archive_sgo.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build data.json
         env:
-          SGO_API_KEY: ${{ secrets.SGO_API_KEY }}
-          SGO_SLEEP: "2"
-          BUILD_WIDE: "1"
-        run: python scripts/build.py | tee -a "$GITHUB_STEP_SUMMARY"
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          MAX_CREDITS: "6000"
+        run: |
+          set -o pipefail
+          python scripts/build.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Add Kalshi prices (public API, no key)
         run: python scripts/kalshi.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Kalshi step failed; continuing without Kalshi"
-      - name: Pinnacle version (PinnOdds, 2 requests)
-        env:
-          PINNODDS_API_KEY: ${{ secrets.PINNODDS_API_KEY }}
+      - name: Pinnacle version (from the same Odds API pull)
         run: python scripts/pinnacle.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Pinnacle step failed; keeping the last Pinnacle file"
-      - name: Log and grade plays
-        env:
-          SGO_API_KEY: ${{ secrets.SGO_API_KEY }}
+      - name: Log and grade plays (ESPN box scores)
         run: |
           set -o pipefail
           python scripts/track.py | tee -a "$GITHUB_STEP_SUMMARY"
