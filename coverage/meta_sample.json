@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "24",
+   "teamID": "5",
    "names": {
-    "long": "Los Angeles Chargers",
-    "short": "LAC"
+    "long": "Cleveland Browns",
+    "short": "CLE"
    }
   },
   "away": {
-   "teamID": "17",
+   "teamID": "13",
    "names": {
-    "long": "New England Patriots",
-    "short": "NE"
+    "long": "Las Vegas Raiders",
+    "short": "LV"
    }
   }
  },
  "status": {
-  "startsAt": "2026-11-29T21:10:00Z"
+  "startsAt": "2026-11-30T01:20:00Z"
  },
  "players_first3": {
-  "RHAMONDRE_STEVENSON_NFL": {
-   "name": "Rhamondre Stevenson",
-   "teamID": "17"
+  "QUINSHON_JUDKINS_NFL": {
+   "name": "Quinshon Judkins",
+   "teamID": "5"
   },
-  "OMARION_HAMPTON_NFL": {
-   "name": "Omarion Hampton",
-   "teamID": "24"
+  "HAROLD_FANNIN_NFL": {
+   "name": "Harold Fannin Jr.",
+   "teamID": "5"
   },
-  "COREY_KINER_NFL": {
-   "name": "Corey Kiner",
-   "teamID": "17"
+  "ASHTON_JEANTY_NFL": {
+   "name": "Ashton Jeanty",
+   "teamID": "13"
   }
  }
 }
