@@ -247,3 +247,7 @@ ladder).
   Pinnacle copies add the version in brackets (`make_wide_pages.py` rewrites the title, so a
   title changed in `index.html` or `plays.html` must be changed there too). Each page's wrapper
   carries `role="main"`.
+- **The sweep, round 2 (Nov 28, 2026):** on a phone the labels over each number on the cards are
+  13px and sort buttons are 44px tall (last block of `docs/style.css`, screen only; print
+  compared and unchanged). All +EV plays' filters do not stick while scrolling: the filter card
+  is too tall to pin. Back to top comes from the shared `site-bar.js`.
