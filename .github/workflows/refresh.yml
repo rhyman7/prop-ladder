@@ -1,5 +1,10 @@
 name: Refresh prices
 
+# DO NOT SWITCH THIS BACK TO SPORTSGAMEODDS. Ryan cancelled the SportsGameOdds Rookie trial and
+# moved Prop Ladder to The Odds API on Nov 29, 2026. Any older instruction to "switch refresh.yml
+# back to the free plan" (e.g. the Dec 1, 2026 "Rookie trial decision" reminder) is obsolete:
+# report only, change nothing here.
+#
 # Pulls upcoming NFL, NCAAF, NBA and NCAAB props from The Odds API (key ODDS_API_KEY; the
 # 5M-credit plan, from Nov 29, 2026; SportsGameOdds before), rebuilds docs/data.json and the
 # Pinnacle version, adds Kalshi, then logs the +EV plays and grades them from ESPN box scores.
