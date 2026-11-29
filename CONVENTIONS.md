@@ -28,8 +28,11 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   `data/rosters/<league>.json`, refreshed once a day per team. Player ids are built from the
   name (`DALTON_SCHULTZ_NFL`; `norm()` joins leading initials, so "B.J." = "BJ"). A player is
   matched to a team by exact name, then first initial + last name, then a last name only one
-  player on the two rosters has (nicknames). One on neither roster is listed under his game
-  ("X at Y (team not matched)"). Team names: exact, else the same nickname ("Los Angeles
+  player on the two rosters has (nicknames). A two-word name the feed writes back to front
+  ("James Jordan" for the 49ers' Jordan James, Nov 29, 2026) takes the roster's spelling
+  (`roster_name()`) when only the swapped form is on one of the two rosters. One on neither
+  roster is listed under his game ("X at Y (team not matched)") on the Prop Ladder page; the
+  All +EV plays Teams filter lists real teams only. Team names: exact, else the same nickname ("Los Angeles
   Clippers" = ESPN's "LA Clippers"). Team props (D/ST, "Defense") are skipped, as before.
   Grading uses the same last-name fallback within the game's box score.
 - `data/games_index.json` (build.py): every game pulled, its ESPN team ids and its players'
