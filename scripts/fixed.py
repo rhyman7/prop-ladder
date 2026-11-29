@@ -8,7 +8,8 @@ SEPARATE version to watch and compare before it replaces the main pages.
 
 Shown, per sport (settings frozen in data/fix_params.json, fitted on 2023-25 only):
   NFL, CFB  step-corrected ("v1b"): the 9-book number re-read by a non-decreasing step map in
-            five groups by distance from the main line, held flat past the fitted range.
+            five groups by distance from the main line, held flat past the fitted range, and
+            never more than 1 point above the 9-book number (RAISE_CAP).
   NBA       built from the main line ("v3"): logit p(L) = logit p_main - beta * (L - main) / sqrt(main).
   NCAAB     unchanged (no fix passed).
 Logged, not shown (each rung's "palt"): NFL Fix 1 (logistic re-read), NBA margin measured
@@ -23,6 +24,7 @@ import os
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 KEY = {"NFL": "NFL", "CFB": "NCAAF", "NBA": "NBA", "NCAAB": "NCAAB"}
+RAISE_CAP = 0.01   # step-corrected number may sit at most 1 point above the 9-book one
 LABEL = {"NFL": "step-corrected", "CFB": "step-corrected", "NBA": "built from the main line", "NCAAB": "unchanged"}
 
 
@@ -121,7 +123,10 @@ def main():
             d = dist_of(r["l"], main)
             one = 0.0 if any(r.get(b + "o") is not None and r.get(b + "u") is not None for b in ("dk", "fd")) else 1.0
             if sp in ("NFL", "CFB"):
-                new = v1b(P, raw, d)
+                # Raise at most 1 point: the step map's thin top steps sent a few NFL pass
+                # attempts / completions rungs from ~83% to 99.9%. Rescored on the backtest
+                # Nov 29: the cap is better on every measure in NFL and CFB.
+                new = min(v1b(P, raw, d), raw + RAISE_CAP)
             else:
                 new = v3(P, prop["stat"], p_main, r["l"], main)
             palt = fix1(P, prop["stat"], raw, d, one) if sp == "NFL" else r.get("p2") if sp == "NBA" else None
