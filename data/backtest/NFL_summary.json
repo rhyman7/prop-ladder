@@ -1,0 +1,309 @@
+{
+ "league": "NFL",
+ "rungs": 385299,
+ "graded_share": 0.946,
+ "calibration": [
+  {
+   "band": "0-9",
+   "rungs": 87988,
+   "stated": 0.0492,
+   "cleared": 0.0421,
+   "gap": -0.0071,
+   "se": 0.0017,
+   "passes": false
+  },
+  {
+   "band": "10-19",
+   "rungs": 50943,
+   "stated": 0.1449,
+   "cleared": 0.1366,
+   "gap": -0.0083,
+   "se": 0.0031,
+   "passes": false
+  },
+  {
+   "band": "20-29",
+   "rungs": 33584,
+   "stated": 0.2486,
+   "cleared": 0.2416,
+   "gap": -0.0069,
+   "se": 0.0041,
+   "passes": true
+  },
+  {
+   "band": "30-39",
+   "rungs": 27340,
+   "stated": 0.35,
+   "cleared": 0.3353,
+   "gap": -0.0147,
+   "se": 0.0044,
+   "passes": false
+  },
+  {
+   "band": "40-49",
+   "rungs": 38686,
+   "stated": 0.4576,
+   "cleared": 0.4376,
+   "gap": -0.0199,
+   "se": 0.0042,
+   "passes": false
+  },
+  {
+   "band": "50-59",
+   "rungs": 53490,
+   "stated": 0.5266,
+   "cleared": 0.5025,
+   "gap": -0.024,
+   "se": 0.0042,
+   "passes": false
+  },
+  {
+   "band": "60-69",
+   "rungs": 18398,
+   "stated": 0.6479,
+   "cleared": 0.6061,
+   "gap": -0.0418,
+   "se": 0.0056,
+   "passes": false
+  },
+  {
+   "band": "70-79",
+   "rungs": 18084,
+   "stated": 0.7485,
+   "cleared": 0.6989,
+   "gap": -0.0496,
+   "se": 0.0056,
+   "passes": false
+  },
+  {
+   "band": "80-89",
+   "rungs": 21053,
+   "stated": 0.851,
+   "cleared": 0.8034,
+   "gap": -0.0476,
+   "se": 0.0048,
+   "passes": false
+  },
+  {
+   "band": "90-99",
+   "rungs": 14914,
+   "stated": 0.9375,
+   "cleared": 0.8979,
+   "gap": -0.0397,
+   "se": 0.0043,
+   "passes": false
+  }
+ ],
+ "brier": {
+  "dk": {
+   "rungs": 70555,
+   "true_minus_book": 4e-05,
+   "se": 4e-05
+  },
+  "fd": {
+   "rungs": 33457,
+   "true_minus_book": -0.00015,
+   "se": 7e-05
+  },
+  "pinnacle_minus_9book": {
+   "rungs": 35171,
+   "diff": -0.00016,
+   "se": 0.00012
+  }
+ },
+ "all_plus_ev": {
+  "n": 49071,
+  "games": 853,
+  "roi": -0.0975,
+  "se": 0.0207,
+  "win": 0.3037
+ },
+ "sweet_spot": {
+  "n": 911,
+  "games": 384,
+  "roi": -0.0198,
+  "se": 0.0251,
+  "win": 0.6992
+ },
+ "sweet_spot_by_season": {
+  "2023": {
+   "n": 19,
+   "games": 17,
+   "roi": -0.0421,
+   "se": 0.2325,
+   "win": 0.5789
+  },
+  "2024": {
+   "n": 657,
+   "games": 229,
+   "roi": -0.036,
+   "se": 0.0299,
+   "win": 0.6925
+  },
+  "2025": {
+   "n": 235,
+   "games": 138,
+   "roi": 0.0272,
+   "se": 0.0463,
+   "win": 0.7277
+  }
+ },
+ "sweet_spot_by_book": {
+  "dk": {
+   "n": 226,
+   "games": 149,
+   "roi": -0.0179,
+   "se": 0.048,
+   "win": 0.6903
+  },
+  "fd": {
+   "n": 685,
+   "games": 266,
+   "roi": -0.0204,
+   "se": 0.0285,
+   "win": 0.7022
+  }
+ },
+ "sweet_spot_by_side": {
+  "o": {
+   "n": 896,
+   "games": 380,
+   "roi": -0.0251,
+   "se": 0.0255,
+   "win": 0.6987
+  },
+  "u": {
+   "n": 15,
+   "games": 15,
+   "roi": 0.2946,
+   "se": 0.2108,
+   "win": 0.7333
+  }
+ },
+ "sweet_spot_by_stat": {
+  "receiving_receptions": {
+   "n": 211,
+   "games": 134,
+   "roi": 0.0406,
+   "se": 0.0444,
+   "win": 0.763
+  },
+  "receiving_yards": {
+   "n": 200,
+   "games": 150,
+   "roi": 0.0257,
+   "se": 0.0476,
+   "win": 0.735
+  },
+  "rushing+receiving_yards": {
+   "n": 199,
+   "games": 116,
+   "roi": -0.0811,
+   "se": 0.0504,
+   "win": 0.6734
+  },
+  "rushing_yards": {
+   "n": 217,
+   "games": 171,
+   "roi": -0.101,
+   "se": 0.0507,
+   "win": 0.6406
+  }
+ },
+ "by_edge": {
+  "0-1%": {
+   "n": 31898,
+   "games": 853,
+   "roi": -0.1382,
+   "se": 0.0276,
+   "win": 0.2507
+  },
+  "1-2%": {
+   "n": 9848,
+   "games": 848,
+   "roi": -0.0077,
+   "se": 0.0301,
+   "win": 0.3834
+  },
+  "2-3%": {
+   "n": 4001,
+   "games": 809,
+   "roi": -0.0328,
+   "se": 0.0388,
+   "win": 0.4146
+  },
+  "3-5%": {
+   "n": 2611,
+   "games": 748,
+   "roi": -0.0051,
+   "se": 0.0426,
+   "win": 0.4443
+  },
+  "5%+": {
+   "n": 713,
+   "games": 374,
+   "roi": -0.2178,
+   "se": 0.0622,
+   "win": 0.4376
+  }
+ },
+ "by_price": {
+  "-1000 or shorter": {
+   "n": 1799,
+   "games": 504,
+   "roi": -0.0372,
+   "se": 0.0084,
+   "win": 0.8966
+  },
+  "-999 to -500": {
+   "n": 3392,
+   "games": 567,
+   "roi": -0.0464,
+   "se": 0.0085,
+   "win": 0.8308
+  },
+  "-499 to -100": {
+   "n": 9589,
+   "games": 806,
+   "roi": -0.0341,
+   "se": 0.0096,
+   "win": 0.6627
+  },
+  "+100 to +299": {
+   "n": 139,
+   "games": 117,
+   "roi": -0.0935,
+   "se": 0.087,
+   "win": 0.4532
+  },
+  "+300 to +999": {
+   "n": 5548,
+   "games": 849,
+   "roi": -0.0238,
+   "se": 0.0219,
+   "win": 0.3565
+  },
+  "+1000 or longer": {
+   "n": 28604,
+   "games": 853,
+   "roi": -0.1429,
+   "se": 0.0337,
+   "win": 0.0726
+  }
+ },
+ "pinnacle_plus_ev": {
+  "n": 7853,
+  "games": 842,
+  "roi": 0.01,
+  "se": 0.0176,
+  "win": 0.4752
+ },
+ "pinnacle_sweet_spot": {
+  "n": 207,
+  "games": 149,
+  "roi": 0.0414,
+  "se": 0.068,
+  "win": 0.5749
+ },
+ "sweet_spot_verdict": "does not hold"
+}

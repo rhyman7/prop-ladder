@@ -1,0 +1,82 @@
+name: Past ladders pull (backtest)
+
+# One-off pull of past prop ladders for the Prop Ladder backtest (scripts/history_pull.py),
+# Nov 29, 2026: the 5M plan, with a 2.5M cap Ryan set for that month's backfills. This
+# workflow's share: NFL 2023-2025 up to 400,000 credits, NBA 2023-24 to 2025-26 up to 800,000.
+# Starts on a single push to the history-pull branch (the bot's own commits don't start another
+# run) or by hand. Resumable: start a fresh run (never Re-run) if it stops. Data only.
+on:
+  push:
+    branches: [history-pull]
+  workflow_dispatch:
+    inputs:
+      leagues:
+        description: "NFL, NBA or NFL,NBA (leave blank when using league below)"
+        default: "NFL,NBA"
+      league:
+        description: "One league for a single-season run: NCAAF or NCAAB (added Nov 29, 2026)"
+        default: ""
+      season:
+        description: "Season for that run (NCAAF 2023-2025; NCAAB 2024-2026, the year the season ends)"
+        default: ""
+      max_credits:
+        description: "Credit cap for that run"
+        default: "200000"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: history-pull
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: One league and season
+        if: inputs.league != ''
+        run: python scripts/history_pull.py
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          LEAGUE: ${{ inputs.league }}
+          SEASONS: ${{ inputs.season }}
+          MAX_CREDITS: ${{ inputs.max_credits }}
+      - name: Commit one league
+        if: always() && inputs.league != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/history
+          git diff --staged --quiet || { git commit -m "Past ladders: ${{ inputs.league }} ${{ inputs.season }}"; git push; }
+      - name: NFL 2023-2025
+        if: inputs.league == '' && contains(inputs.leagues || 'NFL,NBA', 'NFL')
+        run: python scripts/history_pull.py
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          LEAGUE: NFL
+          MAX_CREDITS: "400000"
+      - name: Commit NFL
+        if: always() && inputs.league == ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/history
+          git diff --staged --quiet || { git commit -m "Past ladders: NFL"; git push; }
+      - name: NBA 2023-24 to 2025-26
+        if: always() && inputs.league == '' && contains(inputs.leagues || 'NFL,NBA', 'NBA')
+        run: python scripts/history_pull.py
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          LEAGUE: NBA
+          MAX_CREDITS: "800000"
+      - name: Commit NBA
+        if: always() && inputs.league == ''
+        run: |
+          git add data/history
+          git diff --staged --quiet || { git commit -m "Past ladders: NBA"; git push; }

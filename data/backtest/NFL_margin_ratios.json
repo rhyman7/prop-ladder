@@ -1,0 +1,23 @@
+{
+ "ratios": {
+  "betonline": 1.174,
+  "fanduel": 1.0364,
+  "draftkings": 1.0275,
+  "espnbet": 1.0554,
+  "betmgm": 1.1135,
+  "caesars": 1.0886,
+  "bovada": 1.0511,
+  "fanatics": 1.042
+ },
+ "pairs": {
+  "betonline": 2995,
+  "fanduel": 25024,
+  "draftkings": 10864,
+  "espnbet": 11430,
+  "betmgm": 4297,
+  "caesars": 8554,
+  "bovada": 3101,
+  "fanatics": 1295,
+  "betrivers": 26
+ }
+}
