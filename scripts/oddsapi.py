@@ -78,7 +78,13 @@ def stat_of(league, market_key):
 def norm(name):
     s = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
     s = re.sub(r"[^a-z ]", " ", s.replace("-", " ").replace("'", ""))
-    return " ".join(w for w in s.split() if w not in ("jr", "sr", "ii", "iii", "iv", "v"))
+    words = [w for w in s.split() if w not in ("jr", "sr", "ii", "iii", "iv", "v")]
+    # leading initials written with dots or spaces ("B.J.", "C J") become one word, as "BJ" is
+    lead = 0
+    while lead < len(words) - 1 and len(words[lead]) == 1:
+        lead += 1
+    out = (["".join(words[:lead])] if lead > 1 else words[:lead]) + words[lead:]
+    return " ".join(out)
 
 
 def pid_of(name, league):
@@ -156,15 +162,19 @@ def team_for(league, odds_name):
     n = norm(odds_name)
     if n in teams:
         return teams[n]
-    # small spelling differences ("St" / "State", "Hawaii" / "Hawai'i"): longest shared prefix of words
-    best, best_k = None, 0
+    # small differences in the city ("Los Angeles Clippers" / "LA Clippers", "St" / "State"):
+    # the nickname (last word) must match; among those, the most shared leading words
     words = n.split()
-    for tn, info in teams.items():
+    same_nick = [(tn, info) for tn, info in teams.items() if tn.split()[-1] == words[-1]]
+    if len({i["id"] for _, i in same_nick}) == 1:
+        return same_nick[0][1]
+    best, best_k = None, 0
+    for tn, info in same_nick:
         tw = tn.split()
         k = 0
         while k < min(len(words), len(tw)) and words[k] == tw[k]:
             k += 1
-        if k > best_k and k >= max(1, len(words) - 1):
+        if k > best_k:
             best, best_k = info, k
     return best
 
@@ -211,7 +221,8 @@ def _short(n):
 
 def match_team(name, home, hp, away, ap):
     """ESPN team id for a player: exact normalized name on one roster; else first initial +
-    last name(s) found on exactly one of the two rosters (A.J. / AJ, nicknames); else None."""
+    last name on exactly one of the two rosters; else a last name only one player on the two
+    rosters has (nicknames: "Bam" Knight, "Chop" Robinson, "Dru" Phillips); else None."""
     nn = norm(name)
     if home and nn in hp:
         return home["id"]
@@ -219,13 +230,26 @@ def match_team(name, home, hp, away, ap):
         return away["id"]
     sn = _short(nn)
     hits = [t["id"] for t, roster in ((home, hp), (away, ap)) if t and any(_short(x) == sn for x in roster)]
+    if len(hits) == 1:
+        return hits[0]
+    last = nn.split()[-1] if nn else ""
+    hits = [t["id"] for t, roster in ((home, hp), (away, ap)) if t for x in roster if x.split()[-1:] == [last]]
     return hits[0] if len(hits) == 1 else None
+
+
+def is_team_entity(name, ev):
+    """Team props ("Ravens D/ST", "Baltimore Ravens Defense", a team's own name): not player props."""
+    n = (name or "").lower()
+    return n.endswith(" d/st") or n.endswith(" defense") or n.endswith(" dst") or \
+        norm(name) in (norm(ev.get("home_team")), norm(ev.get("away_team")))
 
 
 # ---------------------------------------------------------------- odds -> build.py's event shape
 def convert(league, ev, home, away, rost, now):
     """One Odds API event-odds response -> (event in build.py's shape, Pinnacle quotes)."""
-    hp, ap = (rost.players(home["id"], now) if home else {}), (rost.players(away["id"], now) if away else {})
+    # keyed by norm() of the display name every run, so a change to norm() needs no cache reset
+    hp = {norm(v): v for v in (rost.players(home["id"], now) if home else {}).values()}
+    ap = {norm(v): v for v in (rost.players(away["id"], now) if away else {}).values()}
     players, odds, pin = {}, {}, []
     for bk in ev.get("bookmakers") or []:
         book = BOOKS.get(bk.get("key"))
@@ -242,7 +266,7 @@ def convert(league, ev, home, away, rost, now):
                 line = oc.get("point")
                 if base == "anytime_td":
                     line = 0.5
-                if not name or not side or line is None or oc.get("price") is None:
+                if not name or not side or line is None or oc.get("price") is None or is_team_entity(name, ev):
                     continue
                 pid = pid_of(name, league)
                 if pid not in players:

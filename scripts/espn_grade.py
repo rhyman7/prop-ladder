@@ -157,7 +157,12 @@ def final_score(box, name, stat):
     """('final'|'void'|'dnp'|'wait', score) for one player's stat, like the old SGO version."""
     if box["state"] != "final":
         return box["state"], None
-    s = box["stats"].get(norm(name))
+    nn = norm(name)
+    s = box["stats"].get(nn)
+    if s is None and nn:
+        # nicknames ("Bam" Knight / Zonovan Knight): a last name only one player in the box has
+        same = [v for k, v in box["stats"].items() if k.split()[-1:] == nn.split()[-1:]]
+        s = same[0] if len(same) == 1 else None
     if s is None:
         return "dnp", None
     v = s.get(stat)
