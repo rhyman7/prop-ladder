@@ -1,0 +1,447 @@
+{
+ "NFL": {
+  "all_stats": {
+   "today": {
+    "sweet": {
+     "n": 235,
+     "games": 138,
+     "roi": 0.0272,
+     "se": 0.0463,
+     "win": 0.7277
+    },
+    "all_ev": {
+     "n": 27630,
+     "games": 284,
+     "roi": -0.1539,
+     "se": 0.0307,
+     "win": 0.2651
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 64,
+     "games": 54,
+     "roi": 0.1484,
+     "se": 0.1125,
+     "win": 0.6406
+    },
+    "all_ev": {
+     "n": 22785,
+     "games": 283,
+     "roi": -0.144,
+     "se": 0.0365,
+     "win": 0.2011
+    }
+   }
+  },
+  "A_made_money_on_tuning": {
+   "stats": [
+    "receiving_receptions",
+    "receiving_yards"
+   ],
+   "today": {
+    "sweet": {
+     "n": 122,
+     "games": 87,
+     "roi": 0.0469,
+     "se": 0.0589,
+     "win": 0.7541
+    },
+    "all_ev": {
+     "n": 9862,
+     "games": 281,
+     "roi": -0.2104,
+     "se": 0.036,
+     "win": 0.367
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 11,
+     "games": 11,
+     "roi": -0.2333,
+     "se": 0.2242,
+     "win": 0.5455
+    },
+    "all_ev": {
+     "n": 4267,
+     "games": 280,
+     "roi": -0.3005,
+     "se": 0.0594,
+     "win": 0.1605
+    }
+   },
+   "verdict": "not shown"
+  },
+  "B_better_calibrated_half": {
+   "stats": [
+    "passing_touchdowns",
+    "receiving_receptions",
+    "rushing+receiving_yards"
+   ],
+   "today": {
+    "sweet": {
+     "n": 53,
+     "games": 40,
+     "roi": 0.0194,
+     "se": 0.0993,
+     "win": 0.7358
+    },
+    "all_ev": {
+     "n": 5938,
+     "games": 282,
+     "roi": -0.1961,
+     "se": 0.046,
+     "win": 0.3501
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 8,
+     "games": 8,
+     "roi": -0.0738,
+     "se": 0.3511,
+     "win": 0.5
+    },
+    "all_ev": {
+     "n": 2937,
+     "games": 283,
+     "roi": -0.1792,
+     "se": 0.0715,
+     "win": 0.2036
+    }
+   },
+   "verdict": "not shown"
+  },
+  "C_receptions_receiving_yards_reported_only": {
+   "stats": [
+    "receiving_receptions",
+    "receiving_yards"
+   ],
+   "today": {
+    "sweet": {
+     "n": 122,
+     "games": 87,
+     "roi": 0.0469,
+     "se": 0.0589,
+     "win": 0.7541
+    },
+    "all_ev": {
+     "n": 9862,
+     "games": 281,
+     "roi": -0.2104,
+     "se": 0.036,
+     "win": 0.367
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 11,
+     "games": 11,
+     "roi": -0.2333,
+     "se": 0.2242,
+     "win": 0.5455
+    },
+    "all_ev": {
+     "n": 4267,
+     "games": 280,
+     "roi": -0.3005,
+     "se": 0.0594,
+     "win": 0.1605
+    }
+   },
+   "verdict": "reported only"
+  }
+ },
+ "NBA": {
+  "all_stats": {
+   "today": {
+    "sweet": {
+     "n": 3162,
+     "games": 1084,
+     "roi": -0.0352,
+     "se": 0.012,
+     "win": 0.717
+    },
+    "all_ev": {
+     "n": 155021,
+     "games": 1320,
+     "roi": -0.0809,
+     "se": 0.0064,
+     "win": 0.5336
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 822,
+     "games": 546,
+     "roi": -0.0142,
+     "se": 0.03,
+     "win": 0.5985
+    },
+    "all_ev": {
+     "n": 157737,
+     "games": 1318,
+     "roi": -0.137,
+     "se": 0.0085,
+     "win": 0.3087
+    }
+   }
+  },
+  "A_made_money_on_tuning": {
+   "stats": [],
+   "today": {
+    "sweet": {
+     "n": 0
+    },
+    "all_ev": {
+     "n": 0
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 0
+    },
+    "all_ev": {
+     "n": 0
+    }
+   },
+   "verdict": "does not hold"
+  },
+  "B_better_calibrated_half": {
+   "stats": [
+    "assists",
+    "blocks+steals",
+    "points",
+    "rebounds",
+    "steals",
+    "turnovers"
+   ],
+   "today": {
+    "sweet": {
+     "n": 2648,
+     "games": 1037,
+     "roi": -0.0343,
+     "se": 0.0126,
+     "win": 0.7262
+    },
+    "all_ev": {
+     "n": 99520,
+     "games": 1320,
+     "roi": -0.0757,
+     "se": 0.0069,
+     "win": 0.5626
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 558,
+     "games": 418,
+     "roi": -0.035,
+     "se": 0.0356,
+     "win": 0.5968
+    },
+    "all_ev": {
+     "n": 82068,
+     "games": 1318,
+     "roi": -0.2051,
+     "se": 0.0125,
+     "win": 0.2703
+    }
+   },
+   "verdict": "does not hold"
+  }
+ },
+ "NCAAF": {
+  "all_stats": {
+   "today": {
+    "sweet": {
+     "n": 394,
+     "games": 238,
+     "roi": -0.0569,
+     "se": 0.0391,
+     "win": 0.6447
+    },
+    "all_ev": {
+     "n": 23758,
+     "games": 543,
+     "roi": -0.1711,
+     "se": 0.0325,
+     "win": 0.2607
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 6,
+     "games": 6,
+     "roi": 0.0827,
+     "se": 0.3451,
+     "win": 0.6667
+    },
+    "all_ev": {
+     "n": 6147,
+     "games": 511,
+     "roi": -0.1935,
+     "se": 0.0604,
+     "win": 0.1461
+    }
+   }
+  },
+  "A_made_money_on_tuning": {
+   "stats": [],
+   "today": {
+    "sweet": {
+     "n": 0
+    },
+    "all_ev": {
+     "n": 0
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 0
+    },
+    "all_ev": {
+     "n": 0
+    }
+   },
+   "verdict": "does not hold"
+  },
+  "B_better_calibrated_half": {
+   "stats": [
+    "passing_touchdowns",
+    "receiving_yards",
+    "rushing_yards"
+   ],
+   "today": {
+    "sweet": {
+     "n": 201,
+     "games": 117,
+     "roi": 0.0042,
+     "se": 0.0449,
+     "win": 0.7363
+    },
+    "all_ev": {
+     "n": 10254,
+     "games": 487,
+     "roi": -0.1265,
+     "se": 0.0337,
+     "win": 0.3903
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 3,
+     "games": 3,
+     "roi": 0.0984,
+     "se": 0.5529,
+     "win": 0.6667
+    },
+    "all_ev": {
+     "n": 2872,
+     "games": 468,
+     "roi": -0.107,
+     "se": 0.0643,
+     "win": 0.1859
+    }
+   },
+   "verdict": "not shown"
+  }
+ },
+ "NCAAB": {
+  "all_stats": {
+   "today": {
+    "sweet": {
+     "n": 457,
+     "games": 290,
+     "roi": -0.0323,
+     "se": 0.0328,
+     "win": 0.6827
+    },
+    "all_ev": {
+     "n": 12359,
+     "games": 797,
+     "roi": -0.1036,
+     "se": 0.0267,
+     "win": 0.3952
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 9,
+     "games": 8,
+     "roi": 0.543,
+     "se": 0.1587,
+     "win": 0.8889
+    },
+    "all_ev": {
+     "n": 10178,
+     "games": 801,
+     "roi": -0.262,
+     "se": 0.0414,
+     "win": 0.1018
+    }
+   }
+  },
+  "A_made_money_on_tuning": {
+   "stats": [],
+   "today": {
+    "sweet": {
+     "n": 0
+    },
+    "all_ev": {
+     "n": 0
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 0
+    },
+    "all_ev": {
+     "n": 0
+    }
+   },
+   "verdict": "does not hold"
+  },
+  "B_better_calibrated_half": {
+   "stats": [
+    "points",
+    "points+rebounds+assists",
+    "threePointersMade"
+   ],
+   "today": {
+    "sweet": {
+     "n": 221,
+     "games": 165,
+     "roi": -0.0112,
+     "se": 0.0465,
+     "win": 0.6697
+    },
+    "all_ev": {
+     "n": 7872,
+     "games": 785,
+     "roi": -0.1106,
+     "se": 0.0313,
+     "win": 0.3767
+    }
+   },
+   "fix1": {
+    "sweet": {
+     "n": 2,
+     "games": 2,
+     "roi": 0.6608,
+     "se": 0.2164,
+     "win": 1.0
+    },
+    "all_ev": {
+     "n": 8713,
+     "games": 797,
+     "roi": -0.2954,
+     "se": 0.0447,
+     "win": 0.0819
+    }
+   },
+   "verdict": "does not hold"
+  }
+ }
+}
