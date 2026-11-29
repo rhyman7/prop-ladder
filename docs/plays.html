@@ -137,7 +137,8 @@
     $('teamField').hidden = $('statField').hidden = S.sport === 'All';
     if (S.sport !== 'All') {
       const inSport = data.props.filter((p) => p.sport === S.sport);
-      const teams = [...new Set(inSport.map((p) => p.teamName).filter(Boolean))].sort();
+      // real teams only: a player on neither roster carries his game ("X at Y (team not matched)") as teamName
+      const teams = [...new Set(inSport.filter((p) => p.team && p.team !== '—').map((p) => p.teamName).filter(Boolean))].sort();
       chipPicker($('team'), $('teamChips'), $('teamHint'), S.teams, teams.map((t) => [t, t]), 'team');
       // stats offered for this sport (and the chosen teams, if any)
       const pool = S.teams.size ? inSport.filter((p) => S.teams.has(p.teamName)) : inSport;

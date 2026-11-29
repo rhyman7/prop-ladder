@@ -219,6 +219,19 @@ def _short(n):
     return (w[0][:1] + " " + " ".join(w[1:])) if len(w) > 1 else n
 
 
+def roster_name(name, hp, ap):
+    """The roster's spelling when a feed writes a two-word name back to front ("James Jordan"
+    for the 49ers' Jordan James, Nov 29, 2026): only if the name as given is on neither roster
+    and the swapped one is on exactly one. Otherwise the name is returned unchanged."""
+    nn = norm(name)
+    w = nn.split()
+    if len(w) != 2 or nn in hp or nn in ap:
+        return name
+    sw = w[1] + " " + w[0]
+    hits = [r[sw] for r in (hp, ap) if sw in r]
+    return hits[0] if len(hits) == 1 else name
+
+
 def match_team(name, home, hp, away, ap):
     """ESPN team id for a player: exact normalized name on one roster; else first initial +
     last name on exactly one of the two rosters; else a last name only one player on the two
@@ -268,6 +281,7 @@ def convert(league, ev, home, away, rost, now):
                     line = 0.5
                 if not name or not side or line is None or oc.get("price") is None or is_team_entity(name, ev):
                     continue
+                name = roster_name(name, hp or {}, ap or {})
                 pid = pid_of(name, league)
                 if pid not in players:
                     players[pid] = {"name": name, "teamID": match_team(name, home, hp, away, ap)}
