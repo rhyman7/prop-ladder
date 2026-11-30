@@ -16,20 +16,20 @@
   }
  },
  "status": {
-  "startsAt": "2026-11-30T01:20:00Z"
+  "startsAt": "2026-11-30T01:22:00Z"
  },
  "players_first3": {
   "QUINSHON_JUDKINS_NFL": {
    "name": "Quinshon Judkins",
    "teamID": "5"
   },
-  "HAROLD_FANNIN_NFL": {
-   "name": "Harold Fannin Jr.",
-   "teamID": "5"
-  },
   "ASHTON_JEANTY_NFL": {
    "name": "Ashton Jeanty",
    "teamID": "13"
+  },
+  "HAROLD_FANNIN_NFL": {
+   "name": "Harold Fannin Jr.",
+   "teamID": "5"
   }
  }
 }
