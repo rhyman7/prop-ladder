@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>All +EV plays · Prop Ladder · Weekly Gridiron Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site.css?v=20261128">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css?v=20261129">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<script src="/site-bar.js" data-shell="2"></script>
+<script src="/site-bar.js" data-shell="2" data-look="edge"></script>
 <div class="wrap full" role="main">
   <header>
     <div>
@@ -40,6 +40,10 @@
   <div id="msg"></div>
   <p class="b" style="margin:0;font-size:15px" id="count"></p>
 
+  <div class="eg-only eg-sortrow"><span>Sort by</span><div class="eg-seg" id="egSort" role="group" aria-label="Sort plays"></div></div>
+  <div class="eg-only eg-plays" id="egPlays"></div>
+  <p class="eg-only eg-more" id="egMoreP" hidden><button class="pill" type="button" id="egMore">Show more plays</button></p>
+
   <section class="card tbl" aria-label="Plays">
     <div class="scroll">
       <table class="fit m-plays">
@@ -66,6 +70,12 @@
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
+  // The +EDGE look is screen only: print the page as it was before it (Nov 30, 2026).
+  const EG = document.documentElement.classList.contains('edge-look');
+  if (EG) {
+    addEventListener('beforeprint', () => document.documentElement.classList.remove('edge-look'));
+    addEventListener('afterprint', () => document.documentElement.classList.add('edge-look'));
+  }
   let data;
   try { data = await PL.load(); } catch (e) { $('stamp').textContent = 'Could not load prices'; $('msg').innerHTML = '<p class="warn">No price data yet. Run the Refresh prices Action in the repo.</p>'; return; }
   $('stamp').textContent = PL.stamp(data.pulledAt) + ({ wide: ' · wide (sharp first)', pinnacle: ' · Pinnacle' }[data.source] || ' · consensus');
@@ -190,7 +200,38 @@
         <td class="m">${x.r.n}${x.r.sf ? ' · ' + x.r.ns + ' sharp' : ''}${x.p.pin ? '<span class="sub2" style="color:var(--plus);font-weight:600">Pinnacle</span>' : x.p.anchor.n < 2 ? '<span class="sub2" style="color:var(--minus);font-weight:600">1 source</span>' : ''}</td>
         <td class="l m">${g ? PL.esc(g.away.abbr + ' @ ' + g.home.abbr) : ''}<span class="sub2">${PL.when(x.p.start)}</span></td></tr>`;
     }).join('');
+    egShown = 24; egCards(sorted.slice(0, MAX_ROWS));
+    if (EG) {
+      const SO = [['edge', 'Best edge', 'desc'], ['ev', 'EV per $1', 'desc'], ['p', 'True prob', 'desc'], ['game', 'Kickoff', 'asc']];
+      $('egSort').innerHTML = SO.map(([k, l]) => `<button type="button" aria-pressed="${S.sort.key === k}" data-k="${k}">${l}</button>`).join('');
+      $('egSort').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const o = SO.find((x) => x[0] === b.dataset.k); S.sort = { key: o[0], dir: o[2] }; render(); };
+    }
   }
+
+  // ---- The +EDGE look (Nov 30, 2026): one card per play, in the table's order; the table prints.
+  let egShown = 24, egRows = [];
+  function egCards(rows) {
+    if (!EG) return;
+    egRows = rows;
+    const BN = { dk: 'DraftKings', fd: 'FanDuel', ka: 'Kalshi' };
+    $('egPlays').innerHTML = rows.slice(0, egShown).map((x) => {
+      const g = games.get(x.p.game);
+      const link = 'index.html#' + new URLSearchParams({ sport: x.p.sport, team: x.p.teamName || '', pid: x.p.pid, stat: x.p.stat, side: x.side, boost: S.boost }).toString();
+      const bet = x.p.stat === 'touchdowns' && x.r.l === 0.5 ? 'Anytime TD: ' + (x.side === 'o' ? 'Yes' : 'No')
+        : x.p.stat === 'touchdowns' ? (x.side === 'o' ? PL.rungLabel(x.r.l, 'o') + ' TDs' : 'Under ' + x.r.l + ' TDs')
+        : (x.side === 'o' ? 'Over ' : 'Under ') + x.r.l + ' ' + x.p.statLabel.toLowerCase();
+      const tm = x.p.team && x.p.team !== '—' ? x.p.team : x.p.sport;
+      const be = 100 * x.be, tp = 100 * x.pTrue;
+      const flag = x.p.pin ? '<span class="flag pos">Pinnacle</span>' : x.p.anchor.n < 2 ? '<span class="flag neg">1 source</span>' : '';
+      return `<a class="card eg-play" href="${link}"><div class="top"><span class="eg-tm sm">${PL.esc(tm)}</span><div class="who"><b>${PL.esc(x.p.player)}</b><small>${g ? PL.esc(g.away.abbr + ' @ ' + g.home.abbr) + ' · ' : ''}${PL.when(x.p.start)}</small></div><span class="eg-eb">${PL.signedPct(x.edge)}</span></div>` +
+        `<div class="bet">${PL.esc(bet)} <span>· ${BN[x.bk]} ${PL.fmtOdds(x.odds)}${x.bk === 'ka' ? ` (${x.side === 'o' ? 'Yes' : 'No'} ${x.r['kp' + x.side]}¢ + fee)` : ''}</span></div>` +
+        `<div class="eg-vs"><i style="width:${be.toFixed(1)}%"></i><em style="left:${be.toFixed(1)}%;width:${Math.max(0, tp - be).toFixed(1)}%"></em></div>` +
+        `<div class="nums"><span>Book implied <b>${PL.pct(x.be)}</b></span><span>True prob <b>${PL.pct(x.pTrue)}</b></span><span>EV per $1 <b class="pos">${(x.ev >= 0 ? '+$' : '−$') + Math.abs(x.ev / 10).toFixed(2)}</b></span></div>` +
+        `<div class="nums"><span>${x.r.n} book${x.r.n === 1 ? '' : 's'} behind the true prob${x.r.sf ? ' · ' + x.r.ns + ' sharp' : ''}</span>${flag}</div></a>`;
+    }).join('');
+    $('egMoreP').hidden = rows.length <= egShown;
+  }
+  $('egMore').onclick = () => { egShown += 48; egCards(egRows); };
   render();
 })();
 </script>
