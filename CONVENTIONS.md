@@ -209,7 +209,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
 ## Site bar (Nov 26, 2026)
 
 Every page (`index.html`, `plays.html`, `results.html`, and the generated wide and Pinnacle pages)
-loads the Weekly Gridiron Board's site bar as the first thing in `<body>`:
+loads +EDGE's site bar as the first thing in `<body>`:
 `<script src="/site-bar.js" data-shell="2"></script>`. The script lives in rhyman7/rhyman7.github.io;
 change the bar there. It gives the pages the Back arrow inside the home-screen app. The bar lists
 Prop Ladder under Tools and has no link to Results. The page tabs are styled as
@@ -229,7 +229,7 @@ must stay pixel-identical.
 
 ## Dark look (Nov 26, 2026)
 
-The pages wear the Weekly Gridiron Board's dark look (the matchup dashboards' graphite and Archivo):
+The pages wear +EDGE's dark look (the matchup dashboards' graphite and Archivo):
 page `#131416`, cards `#1b1d21`, raised `#24272c`, rules `#353a42`, text `#f2f1ee`, secondary
 `#9da2ab`. **+EV is green (`--plus`), an edge worse than −3% is red (`--minus`)**; it was blue and
 orange. Every colour is a token on the first line of `docs/style.css`; pages and scripts use
@@ -280,7 +280,7 @@ ladder).
   first of the three facts on screen (CSS `order`; the markup order is unchanged).
 - **The ladder keeps its 15 columns (Ryan's call, Nov 28, 2026).** The mockup's six-column
   ladder, which dropped the Books and implied-probability columns, is not built.
-- Browser tab titles follow the site's pattern, "Page · Weekly Gridiron Board"; the Wide and
+- Browser tab titles follow the site's pattern, "Page · +EDGE"; the Wide and
   Pinnacle copies add the version in brackets (`make_wide_pages.py` rewrites the title, so a
   title changed in `index.html` or `plays.html` must be changed there too). Each page's wrapper
   carries `role="main"`.
