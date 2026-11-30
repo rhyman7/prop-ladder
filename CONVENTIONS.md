@@ -248,16 +248,23 @@ punctuation or Jr/III) when his props are posted, on any of the three versions. 
 the page opens as usual with a note saying so; the note goes when the reader picks something. The
 value boards' player cards link this way, since they do not have the feed's player id.
 
-## Sweet-spot report (Nov 27, 2026)
+## Sweet-spot report (Nov 27, 2026; two sections since Nov 30, 2026)
 
-`scripts/report.py` prints, as Markdown, every upcoming play in the 9-book log that fits one
-Results selection, judged on the play when first flagged: edge 3-5%, price -100 to -499, any
-sport, book, side and number of books (Ryan's pick; +9.5% +/- 6.8% on 74 graded plays that day,
-negative on Wide and Pinnacle, so a candidate being watched, not a tested edge). Read-only.
+`scripts/report.py` prints, as Markdown, two lists of upcoming plays, judged on the play when
+first flagged. Read-only.
+1. **Sweet spot on the Fixed number** (`data/fixed_plays_log.json`): edge 3-5%, price -100 to
+   -499, any sport, book, side and number of books, with the 9-book number beside each play when
+   the 9-book log has it. Moved off the 9-book log on Nov 30, 2026 (Ryan: Option 1) because the
+   9-book number runs 2-7 points high on alternates and its sweet spot lost on three seasons; the
+   Fixed number is less inflated in backtests, not proven to win. The 9-book sweet spot's live
+   record is still printed on one line for comparison.
+2. **DraftKings Unders, the live test** (`data/plays_log.json`: dk, Under, first edge > 0, 2+
+   books; rule in Project doc `claude/plan-prop-ladder-next-three-2026-11-29.md` part A), added
+   Nov 30, 2026 (Ryan: Option 2), labelled unproven; record counted from Nov 29.
 Ryan's hourly Claude scheduled task "Prop Ladder sweet-spot report" clones the repo, runs it and
-sends the output to his phone; it must never commit, push or change anything. If the selection
-changes, change the constants at the top of the script and the task's wording together. The task
-runs on its own clock, not the refresh's, so a report can land just before a rebuild.
+sends the output to his phone and email; it must never commit, push or change anything. If a
+selection changes, change the script and the task's wording together. The task runs on its own
+clock, not the refresh's, so a report can land just before a rebuild.
 
 ## The shared page frame (Nov 28, 2026)
 
