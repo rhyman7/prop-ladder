@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "5",
+   "teamID": "27",
    "names": {
-    "long": "Cleveland Browns",
-    "short": "CLE"
+    "long": "Tampa Bay Buccaneers",
+    "short": "TB"
    }
   },
   "away": {
-   "teamID": "13",
+   "teamID": "29",
    "names": {
-    "long": "Las Vegas Raiders",
-    "short": "LV"
+    "long": "Carolina Panthers",
+    "short": "CAR"
    }
   }
  },
  "status": {
-  "startsAt": "2026-11-30T01:22:00Z"
+  "startsAt": "2026-12-01T01:15:00Z"
  },
  "players_first3": {
-  "QUINSHON_JUDKINS_NFL": {
-   "name": "Quinshon Judkins",
-   "teamID": "5"
+  "BUCKY_IRVING_NFL": {
+   "name": "Bucky Irving",
+   "teamID": "27"
   },
-  "ASHTON_JEANTY_NFL": {
-   "name": "Ashton Jeanty",
-   "teamID": "13"
+  "CHUBA_HUBBARD_NFL": {
+   "name": "Chuba Hubbard",
+   "teamID": "29"
   },
-  "HAROLD_FANNIN_NFL": {
-   "name": "Harold Fannin Jr.",
-   "teamID": "5"
+  "EMEKA_EGBUKA_NFL": {
+   "name": "Emeka Egbuka",
+   "teamID": "27"
   }
  }
 }
