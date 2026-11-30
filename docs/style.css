@@ -131,3 +131,126 @@ header h1{font-size:28px}
 .m-ladder td::before,.m-plays td::before,table.compact td::before{font-size:13px}
 .sort,.m-more button{min-height:44px}
 }
+
+/* ---- The +EDGE look (Nov 30, 2026; the Picks mockup Ryan approved). The ladder and All +EV plays
+   opt in with data-look="edge" on the site-bar tag, which puts "edge-look" on <html>. Screen only:
+   the pages take the class off before printing, the new pieces are .eg-only, and the tables they
+   replace on screen still print exactly as before. The navy tokens below replace the first line's
+   graphite ones while the look is on. ---- */
+.eg-only{display:none}
+.eg-only[hidden]{display:none!important}
+@media print{.eg-only{display:none!important}}
+@media screen{
+html.edge-look{--ink:#f4f5f7;--muted:#9ba3b8;--faint:#8a93a8;--line:#28324f;--hair:#1f2945;--edge:#28324f;--soft:#1a2340;--bg:#0a0f1e;--panel:#111830;--on-ink:#0a0f1e;--off:#5d6680;--plus-bg:rgba(129,243,147,.14);--plus:#81f393;--accent:#81f393;--minus-bg:rgba(255,107,107,.14);--minus:#ff6b6b;--warn-bg:rgba(242,180,90,.12);--warn:#f2b45a;--chart:#81f393;--eg-deep:#0a0f1e;--eg-dot:#9ba3b8;--eg-num:var(--wgb-narrow,"Archivo Narrow","Arial Narrow",Archivo,sans-serif)}
+html.edge-look body{background:var(--bg)}
+html.edge-look div.eg-only,html.edge-look section.eg-only,html.edge-look p.eg-only{display:block}
+html.edge-look .card,html.edge-look .warn{border-radius:16px}
+html.edge-look .pill{border-radius:999px;height:40px}
+html.edge-look select{border-radius:10px}
+html.edge-look .pill[aria-pressed=true]{background:var(--soft);border-color:var(--plus);color:var(--ink)}
+html.edge-look nav[aria-label=Pages]{gap:8px;padding:6px 0 10px}
+html.edge-look nav[aria-label=Pages] a{padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+html.edge-look nav[aria-label=Pages] a[aria-current=page]{box-shadow:none;background:var(--soft);border-color:var(--plus);color:var(--ink)}
+html.edge-look .hdr-right{border-bottom:0}
+html.edge-look .big{font-family:var(--eg-num);font-weight:700}
+html.edge-look .chip{border-radius:8px;font-family:var(--eg-num)}
+/* the ladder: the side and boost buttons move into the new pieces; the best bet gets its own card;
+   the 15-column table opens from "The ladder as a table" */
+html.edge-look .controls:has(#sides) .field:has(#sides),html.edge-look .controls:has(#sides) .field:has(#boosts){display:none}
+html.edge-look #facts .fact:last-child{display:none}
+html.edge-look:not(.eg-tbl) section[aria-label=Ladder]{display:none}
+.eg-ph{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,var(--soft),var(--panel) 60%)}
+.eg-tm{display:inline-flex;align-items:center;justify-content:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font:700 16px var(--eg-num);color:var(--ink)}
+.eg-tm.sm{width:38px;height:38px;border-radius:10px;font-size:14px}
+.eg-ph b{display:block;font:700 24px/1.05 var(--eg-num)}
+.eg-ph small{color:var(--muted);font-size:13px}
+.eg-ph .src{margin-left:auto;text-align:right;font-size:13px;color:var(--muted)}
+.eg-stats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:12px}
+.eg-stats::-webkit-scrollbar{display:none}
+.eg-stats .pill{flex:none;white-space:nowrap}
+.eg-cols,.eg-cols>div{display:grid;gap:20px;min-width:0;align-content:start}
+.eg-cols{margin-top:16px}
+.eg-card{padding:16px}
+.eg-card h2{margin:0;font-size:18px;font-weight:700}
+.eg-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.eg-sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.eg-sh small,.eg-note{color:var(--muted);font-size:13px}
+.eg-note{margin:10px 0 0}
+.eg-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--bg);border:1px solid var(--line);flex-wrap:wrap}
+.eg-seg button{height:36px;min-width:52px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--muted);font:600 14px Archivo,system-ui,sans-serif;cursor:pointer}
+.eg-seg button[aria-pressed=true]{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.eg-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.eg-legend span{display:inline-flex;gap:6px;align-items:center}
+.eg-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--ink)}
+.eg-legend i.d{width:8px;height:8px;border-radius:50%;background:var(--plus)}
+.eg-legend i.d.n{background:var(--eg-dot)}
+#egChart svg{display:block;width:100%;height:auto;touch-action:manipulation}
+#egChart text{fill:var(--muted);font-size:12px;font-family:Archivo,system-ui,sans-serif}
+#egChart .grid line{stroke:var(--line)}
+.eg-rd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.eg-rd>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.eg-rd span,.eg-rd small{display:block;font-size:13px;color:var(--muted)}
+.eg-rd small.pos{color:var(--plus)}
+.eg-rd b{font:700 19px var(--eg-num)}
+.eg-rh,.eg-rg{display:grid;grid-template-columns:74px minmax(0,1fr) 62px 104px;gap:10px;align-items:center}
+.eg-rh{padding:0 6px 6px;font-size:13px;color:var(--muted);font-weight:700}
+.eg-rh span:nth-child(n+3){text-align:right}
+.eg-rg{width:100%;padding:9px 6px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:14px Archivo,system-ui,sans-serif;text-align:left;cursor:pointer}
+.eg-rg:first-child{border-top:0}
+.eg-rg.on{background:rgba(129,243,147,.07)}
+.eg-rg .l{font:700 16px var(--eg-num)}
+.eg-rg.anchor .l::after{content:"anchor";display:block;font:500 13px Archivo,system-ui,sans-serif;color:var(--muted)}
+.eg-rg .pb{display:grid;gap:4px;min-width:0}
+.eg-rg .pb small,.eg-rg .ev small{font-size:13px;color:var(--muted)}
+.eg-prob{position:relative;height:8px;border-radius:99px;background:var(--soft)}
+.eg-prob i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--ink);opacity:.8}
+.eg-prob b{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1px;border-radius:2px;background:var(--plus)}
+.eg-rg .fo{text-align:right;font:15px var(--eg-num)}
+.eg-rg .ev{text-align:right;min-width:0}
+.eg-rg .ev b{display:block;font:700 15px var(--eg-num)}
+.pos{color:var(--plus)}.neg{color:var(--minus)}.dim{color:var(--muted)}
+.eg-best{display:grid;gap:4px;border-color:rgba(129,243,147,.4);background:linear-gradient(135deg,rgba(129,243,147,.12),var(--panel) 55%)}
+.eg-best .k{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--plus)}
+.eg-best .k.none{color:var(--muted)}
+.eg-best .bet{font:700 28px/1.05 var(--eg-num)}
+.eg-best .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.eg-best .row span{display:block;font-size:13px;color:var(--muted)}
+.eg-best .row b{font:700 20px var(--eg-num)}
+.eg-tbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:700 15px Archivo,system-ui,sans-serif;text-align:left;cursor:pointer}
+.eg-tbtn small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.eg-tbtn::after{content:"+";font-size:20px;color:var(--muted)}
+.eg-tbtn[aria-expanded=true]::after{content:"−"}
+/* one column: the best bet, boost and table button come straight after the chart, before the rung list */
+@media (max-width:999px){.eg-cols{display:flex;flex-direction:column}.eg-cols>div:first-child{display:contents}.eg-cols>div:first-child>section:last-child{order:2}.eg-cols>div.eg-rail{order:1}}
+@media (min-width:1000px){.eg-cols{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.eg-cols>div.eg-rail{position:sticky;top:64px}}
+/* All +EV plays: one card per play; the table is the printed version */
+html.edge-look section[aria-label=Plays]{display:none}
+.eg-plays{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+html.edge-look div.eg-plays{display:grid}
+.eg-play{display:grid;gap:8px;padding:12px 14px;color:var(--ink);text-decoration:none}
+a.eg-play:hover{border-color:var(--plus);color:var(--ink)}
+.eg-play .top{display:flex;gap:10px;align-items:center}
+.eg-play .who{flex:1;min-width:0}
+.eg-play .who b{display:block;font-size:15px}
+.eg-play .who small{color:var(--muted);font-size:13px}
+.eg-eb{font:700 16px var(--eg-num);color:var(--plus);background:var(--plus-bg);border-radius:8px;padding:2px 8px}
+.eg-play .bet{font-weight:700;font-size:14px}
+.eg-play .bet span{color:var(--muted);font-weight:500}
+.eg-vs{position:relative;height:8px;border-radius:99px;background:var(--soft)}
+.eg-vs i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--eg-dot);opacity:.6}
+.eg-vs em{position:absolute;top:0;bottom:0;border-radius:0 99px 99px 0;background:var(--plus)}
+.eg-play .nums{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.eg-play .nums b{color:var(--ink);font:700 15px var(--eg-num)}
+.eg-play .nums b.pos{color:var(--plus)}
+.eg-play .flag{font-size:13px;font-weight:600}
+.eg-more{margin:14px 0 0;text-align:center}
+.eg-sortrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;color:var(--muted)}
+html.edge-look div.eg-sortrow{display:flex}
+}
+@media screen and (max-width:760px){
+.eg-rd{grid-template-columns:repeat(2,minmax(0,1fr))}
+.eg-rh,.eg-rg{grid-template-columns:50px minmax(0,1fr) 50px 78px;gap:6px}
+.eg-rg .pb small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eg-ph b{font-size:20px}
+.eg-best .bet{font-size:24px}
+}

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prop Ladder (Fixed) · Weekly Gridiron Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site.css?v=20261128">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css?v=20261129">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<script src="/site-bar.js" data-shell="2"></script>
+<script src="/site-bar.js" data-shell="2" data-look="edge"></script>
 <div class="wrap full" role="main">
   <header>
     <div>
@@ -37,7 +37,37 @@
   <div id="msg"></div>
   <section class="facts" id="facts" aria-label="Where the true probability comes from"></section>
 
-  <section class="card tbl" aria-label="Ladder">
+  <div class="eg-only" id="egLad">
+    <div class="eg-ph" id="egHead"></div>
+    <div class="eg-stats" id="egStats" role="group" aria-label="Stat"></div>
+    <div class="eg-cols">
+      <div>
+        <section class="card eg-card">
+          <div class="eg-top"><h2>The ladder</h2><div class="eg-seg" id="egSide" role="group" aria-label="Side"></div></div>
+          <div class="eg-legend"><span><i></i>True prob</span><span><i class="d"></i>Book price beats it (+EV)</span><span><i class="d n"></i>Book price, no edge</span></div>
+          <div id="egChart"></div>
+          <div class="eg-rd" id="egRung"></div>
+          <p class="eg-note">Tap a rung to see its price at each book.</p>
+        </section>
+        <section class="card eg-card">
+          <div class="eg-sh"><h2>Every rung</h2><small>Best price of DK, FD and Kalshi</small></div>
+          <div class="eg-rh"><span>Rung</span><span>True prob</span><span>Fair</span><span>EV per $1</span></div>
+          <div id="egRungs"></div>
+        </section>
+      </div>
+      <div class="eg-rail">
+        <section class="card eg-card eg-best" id="egBest"></section>
+        <section class="card eg-card">
+          <div class="eg-sh"><h2>Profit boost</h2></div>
+          <div class="eg-seg" id="egBoost" role="group" aria-label="Profit boost"></div>
+          <p class="eg-note">A boost raises DraftKings and FanDuel's payout on every rung; Kalshi has none.</p>
+        </section>
+        <button type="button" class="eg-tbtn" id="egTbl" aria-expanded="false" aria-controls="ladTable"><span>The ladder as a table<small>Every book's price, implied and edge</small></span></button>
+      </div>
+    </div>
+  </div>
+
+  <section class="card tbl" aria-label="Ladder" id="ladTable">
     <div class="scroll">
       <table class="fit m-ladder">
         <thead><tr id="head">
@@ -63,6 +93,12 @@
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
+  // The +EDGE look is screen only: print the page as it was before it (Nov 30, 2026).
+  const EG = document.documentElement.classList.contains('edge-look');
+  if (EG) {
+    addEventListener('beforeprint', () => document.documentElement.classList.remove('edge-look'));
+    addEventListener('afterprint', () => document.documentElement.classList.add('edge-look'));
+  }
   let data;
   try { data = await PL.load(); } catch (e) { $('stamp').textContent = 'Could not load prices'; $('msg').innerHTML = '<p class="warn">No price data yet. Run the Refresh prices Action in the repo.</p>'; return; }
   $('stamp').textContent = PL.stamp(data.pulledAt) + ({ wide: ' · wide (sharp first)', pinnacle: ' · Pinnacle' }[data.source] || ' · consensus');
@@ -120,7 +156,8 @@
 
     const prop = forPlayer.find((p) => p.stat === S.stat);
     history.replaceState(null, '', '#' + new URLSearchParams({ sport: S.sport || '', team: S.team || '', pid: S.pid || '', stat: S.stat || '', side: S.side, boost: S.boost }).toString());
-    if (!prop) { $('facts').innerHTML = ''; $('rows').innerHTML = '<tr><td class="l" colspan="15">No props for this pick.</td></tr>'; return; }
+    if (!prop) { egProp = null; $('egLad').hidden = true; if (EG) $('msg').innerHTML = '<p class="warn">No props for this pick.</p>'; $('facts').innerHTML = ''; $('rows').innerHTML = '<tr><td class="l" colspan="15">No props for this pick.</td></tr>'; return; }
+    $('egLad').hidden = false;
     table(prop);
   }
 
@@ -175,7 +212,102 @@
       <div class="card fact"><span class="lbl">Best bet on this ladder</span>
         <span class="big ${best ? 'good' : ''}">${best ? best.label + ' at ' + ({ dk: 'DraftKings', fd: 'FanDuel', ka: 'Kalshi' })[best.bk] + ' ' + PL.fmtOdds(best.odds) : 'No +EV rung'}</span>
         <span class="small">${best ? 'Edge ' + PL.signedPct(best.edge) + ', EV ' + PL.money(best.ev) + ' per $10' + (S.boost ? ' with the boost' : '') : 'Try the other side or a profit boost'}</span></div>`;
+    egProp = prop; egDraw(prop);
   }
+
+  // ---- The +EDGE look (Nov 30, 2026): the ladder as a curve, every rung, the best bet, screen only.
+  // Same maths as the table (PL.price, pushes neither win nor loss); EV is shown per $1.
+  const BK = { dk: 'DK', fd: 'FD', ka: 'Kalshi' };
+  let egKey = '', egSel = null;
+  function egPrices(r) {
+    const side = S.side, { pW, pL } = PL.sideProbs(r, side), out = [];
+    for (const bk of ['dk', 'fd', 'ka']) {
+      const odds = r[bk + side];
+      if (odds == null) continue;
+      out.push({ bk, odds, ...PL.price(odds, pW, pL, bk === 'ka' ? 0 : S.boost / 100) });
+    }
+    return out;
+  }
+  const egBest = (r) => egPrices(r).sort((a, b) => b.ev - a.ev)[0] || null;
+  const ev1 = (x) => (x.ev >= 0 ? '+$' : '−$') + Math.abs(x.ev / 10).toFixed(2);
+  const pTrueOf = (r) => { const { pW, pL } = PL.sideProbs(r, S.side); return pW / Math.max(pW + pL, 1e-9); };
+  function egSeg(el, items, cur, onPick) {
+    el.innerHTML = items.map(([v, l]) => `<button type="button" aria-pressed="${v === cur}" data-v="${v}">${l}</button>`).join('');
+    el.onclick = (e) => { const b = e.target.closest('button'); if (b) onPick(b.dataset.v); };
+  }
+  function niceStep(span) { for (const s of [0.5, 1, 2, 5, 10, 25, 50, 100, 250]) if (span / s <= 7) return s; return 500; }
+  function egDraw(prop) {
+    if (!EG) return;
+    const key = [prop.pid, prop.stat, S.side].join('|');
+    if (key !== egKey) { egKey = key; egSel = null; }
+    const R = prop.rungs.filter((r) => r['dk' + S.side] != null || r['fd' + S.side] != null || r['ka' + S.side] != null);
+    const game = data.games.find((g) => g.id === prop.game);
+    const tm = prop.team && prop.team !== '—' ? prop.team : prop.sport;
+    const opp = game ? (game.home.abbr === prop.team ? 'vs ' + game.away.abbr : game.away.abbr === prop.team ? 'at ' + game.home.abbr : game.away.abbr + ' at ' + game.home.abbr) : '';
+    $('egHead').innerHTML = `<span class="eg-tm">${PL.esc(tm)}</span><div><b>${PL.esc(prop.player)}</b><small>${PL.esc([prop.team, opp].filter((x) => x && x !== '—').join(' '))} · ${PL.when(prop.start)} ET</small></div><div class="src">${prop.books} books<br>vig removed</div>`;
+    const forPlayer = props.filter((p) => p.sport === S.sport && p.teamName === S.team && p.pid === S.pid);
+    $('egStats').innerHTML = forPlayer.length > 1 ? forPlayer.map((p) => `<button type="button" class="pill" aria-pressed="${p.stat === S.stat}" data-st="${PL.esc(p.stat)}">${PL.esc(p.statLabel)}</button>`).join('') : '';
+    $('egStats').onclick = (e) => { const b = e.target.closest('button'); if (b) { S.stat = b.dataset.st; render(); } };
+    egSeg($('egSide'), [['o', 'Over'], ['u', 'Under']], S.side, (v) => { S.side = v; render(); });
+    egSeg($('egBoost'), PL.BOOSTS.map((b) => [String(b), b ? b + '%' : 'None']), String(S.boost), (v) => { S.boost = +v; render(); });
+    let bi = -1, bb = null;
+    R.forEach((r, i) => { const b = egBest(r); if (b && b.ev > 0 && (!bb || b.ev > bb.ev)) { bb = b; bi = i; } });
+    if (egSel == null || !R[egSel]) egSel = bi >= 0 ? bi : R.findIndex((r) => r.a) >= 0 ? R.findIndex((r) => r.a) : 0;
+    egChart(R);
+    egRung(R[egSel]);
+    $('egRungs').innerHTML = R.map((r, i) => {
+      const p = pTrueOf(r), b = egBest(r);
+      return `<button type="button" class="eg-rg${i === egSel ? ' on' : ''}${r.a ? ' anchor' : ''}" data-ri="${i}"><span class="l">${PL.rungLabel(r.l, S.side)}</span>` +
+        `<span class="pb"><span class="eg-prob"><i style="width:${(100 * p).toFixed(1)}%"></i>${b ? `<b style="left:${(100 * b.be).toFixed(1)}%"></b>` : ''}</span><small>${PL.pct(p)} · ${r.n} book${r.n === 1 ? '' : 's'}</small></span>` +
+        `<span class="fo">${PL.fair(p)}</span><span class="ev">${b ? `<b class="${b.ev > 0 ? 'pos' : 'neg'}">${ev1(b)}</b><small>${PL.fmtOdds(b.odds)} ${BK[b.bk]}</small>` : '<b class="dim">—</b>'}</span></button>`;
+    }).join('') || '<p class="eg-note">Neither book offers this side.</p>';
+    const name = { dk: 'DraftKings', fd: 'FanDuel', ka: 'Kalshi' };
+    $('egBest').innerHTML = bb
+      ? `<span class="k">Best bet on this ladder</span><span class="bet">${PL.rungLabel(R[bi].l, S.side)}</span><span class="dim" style="font-size:14px">${name[bb.bk]} ${PL.fmtOdds(bb.odds)}${bb.bk === 'ka' ? ' after the fee' : S.boost ? ' with the ' + S.boost + '% boost' : ''}</span>` +
+        `<div class="row"><div><span>True prob</span><b>${PL.pct(bb.pTrue)}</b></div><div><span>Fair odds</span><b>${PL.fair(bb.pTrue)}</b></div><div><span>EV per $1</span><b class="pos">${ev1(bb)}</b></div></div>`
+      : `<span class="k none">Best bet on this ladder</span><span class="bet">No +EV rung</span><p class="eg-note" style="margin:4px 0 0">Try the other side or a profit boost.</p>`;
+  }
+  function egChart(R) {
+    const box = $('egChart');
+    if (!R.length) { box.innerHTML = ''; return; }
+    const W = Math.max(300, box.clientWidth || 340), H = W > 600 ? 320 : 260, pl = 40, pr = 14, pt = 22, pb = 28;
+    const pad = R.length > 1 ? (R[R.length - 1].l - R[0].l) * 0.04 : 1;
+    const l0 = R[0].l >= 0 ? Math.max(0, R[0].l - pad) : R[0].l - pad, l1 = R[R.length - 1].l + pad;
+    const x = (l) => pl + (W - pl - pr) * (l - l0) / (l1 - l0), y = (p) => pt + (H - pt - pb) * (1 - p);
+    let g = '';
+    for (const p of [0, 0.25, 0.5, 0.75, 1]) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(p)}" y2="${y(p)}"/><text x="${pl - 6}" y="${y(p) + 4}" text-anchor="end">${p * 100}%</text>`;
+    const st = niceStep(l1 - l0);
+    for (let l = Math.ceil(l0 / st) * st; l <= l1; l += st) g += `<text x="${x(l).toFixed(1)}" y="${H - 8}" text-anchor="middle">${+l.toFixed(1)}</text>`;
+    const curve = R.map((r, i) => (i ? 'L' : 'M') + x(r.l).toFixed(1) + ' ' + y(pTrueOf(r)).toFixed(1)).join('');
+    const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue('--ink').trim(), plus = css.getPropertyValue('--plus').trim(), dot = css.getPropertyValue('--eg-dot').trim() || ink, deep = css.getPropertyValue('--panel').trim();
+    let dots = '', hits = '';
+    const step = R.length > 1 ? (x(R[R.length - 1].l) - x(R[0].l)) / (R.length - 1) : 40;
+    R.forEach((r, i) => {
+      for (const q of egPrices(r)) {
+        const good = q.edge > 0;
+        dots += `<circle cx="${x(r.l).toFixed(1)}" cy="${y(q.be).toFixed(1)}" r="${good ? 4.5 : 3.5}" fill="${good ? plus : dot}" fill-opacity="${good ? 1 : 0.55}"/>`;
+      }
+      if (r.a) dots += `<text x="${x(r.l).toFixed(1)}" y="${pt - 8}" text-anchor="middle" style="fill:${ink};font-weight:700">Anchor ${r.l}</text>`;
+      const w = Math.max(10, Math.min(36, step));
+      hits += `<rect data-ri="${i}" x="${(x(r.l) - w / 2).toFixed(1)}" y="${pt}" width="${w.toFixed(1)}" height="${H - pt - pb}" fill="transparent" style="cursor:pointer"><title>${PL.rungLabel(r.l, S.side)}</title></rect>`;
+    });
+    const s = R[egSel];
+    const sel = s ? `<line x1="${x(s.l)}" x2="${x(s.l)}" y1="${pt}" y2="${H - pb}" stroke="${plus}" stroke-opacity=".5" stroke-dasharray="3 3"/><circle cx="${x(s.l)}" cy="${y(pTrueOf(s))}" r="6" fill="${deep}" stroke="${ink}" stroke-width="2.5"/>` : '';
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="True probability for every rung, with each book's price"><g class="grid">${g}</g><path d="${curve}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>${dots}${sel}${hits}</svg>`;
+  }
+  function egRung(r) {
+    if (!r) { $('egRung').innerHTML = ''; return; }
+    const p = pTrueOf(r), ps = egPrices(r);
+    const cell = (bk) => { const q = ps.find((z) => z.bk === bk); return `<div><span>${BK[bk]}</span><b>${q ? PL.fmtOdds(q.odds) : '—'}</b>${q ? `<small class="${q.edge > 0 ? 'pos' : ''}">Edge ${PL.signedPct(q.edge)}</small>` : '<small>Not offered</small>'}</div>`; };
+    $('egRung').innerHTML = `<div><span>${PL.rungLabel(r.l, S.side)}</span><b>${PL.pct(p)}</b><small>Fair ${PL.fair(p)}</small></div>` + cell('dk') + cell('fd') + cell('ka');
+  }
+  let egProp = null;
+  const egPick = (e) => { const t = e.target.closest('[data-ri]'); if (t && egProp) { egSel = +t.dataset.ri; egDraw(egProp); } };
+  $('egChart').addEventListener('click', egPick);
+  $('egRungs').addEventListener('click', egPick);
+  $('egTbl').onclick = () => { const on = document.documentElement.classList.toggle('eg-tbl'); $('egTbl').setAttribute('aria-expanded', String(on)); if (on) $('ladTable').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  let egW = 0;
+  window.addEventListener('resize', () => { const w = $('egChart').clientWidth; if (egProp && w !== egW) { egW = w; egDraw(egProp); } });
 
   $('team').onchange = (e) => { S.team = e.target.value; S.pid = S.stat = null; render(); };
   $('player').onchange = (e) => { S.pid = e.target.value; S.stat = null; render(); };

@@ -288,3 +288,29 @@ ladder).
   13px and sort buttons are 44px tall (last block of `docs/style.css`, screen only; print
   compared and unchanged). All +EV plays' filters do not stick while scrolling: the filter card
   is too tall to pin. Back to top comes from the shared `site-bar.js`.
+
+## The +EDGE look (Nov 30, 2026)
+
+The Picks redesign (mockup approved by Ryan, Nov 30: Project file `redesign/picks/mockup.html`). The
+ladder and All +EV plays opt in with `data-look="edge"` on the site-bar tag, which puts `edge-look`
+on `<html>`; `make_wide_pages.py` copies it to the Wide, Pinnacle and Fixed pages. Results does not
+opt in and is unchanged (and still not linked).
+
+- **Screen only.** Each page removes `edge-look` on `beforeprint` and puts it back on `afterprint`; the
+  new pieces are `.eg-only` (never printed). Print was compared against main for the ladder, All +EV
+  plays, the Pinnacle ladder, Fixed plays and Results: identical.
+- **Colours:** the navy tokens are the first rule of the last block of `docs/style.css`, scoped to
+  `html.edge-look` on screen; they override the first line's graphite tokens. Numbers use Archivo Narrow.
+- **Ladder:** player header, stat chips, the ladder as a curve (true prob of each rung, each book's
+  price as a dot, green when it beats the true prob; tap a rung for DK / FD / Kalshi), "Every rung"
+  (true prob, fair, best EV per $1), the "Best bet on this ladder" card and the profit boost. The
+  side and boost buttons in the controls card and the best-bet fact are hidden on screen (mirrored in
+  the new pieces). **The 15-column table is unchanged** and opens from "The ladder as a table"
+  (class `eg-tbl` on `<html>`). Same maths as the table (`PL.price`); EV is shown per $1 there,
+  per $10 in the table.
+- **All +EV plays:** one card per play (24, then "Show more plays", up to the table's 300), with a
+  Sort by switch (best edge, EV per $1, true prob, kickoff) that sets the table's sort. Every filter
+  stays. The table is hidden on screen and prints as before; the phone rules for `m-plays` still apply
+  to it when the look is off.
+- Team badges are the team's abbreviation on a plain block (no logos, no team colours: the feed
+  covers several sports).
