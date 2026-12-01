@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "23",
+   "teamID": "5",
    "names": {
-    "long": "Sacramento Kings",
-    "short": "SAC"
+    "long": "Cleveland Cavaliers",
+    "short": "CLE"
    }
   },
   "away": {
-   "teamID": "3",
+   "teamID": "11",
    "names": {
-    "long": "New Orleans Pelicans",
-    "short": "NO"
+    "long": "Indiana Pacers",
+    "short": "IND"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-01T03:10:00Z"
+  "startsAt": "2026-12-02T00:10:00Z"
  },
  "players_first3": {
-  "DARIUS_ACUFF_NBA": {
-   "name": "Darius Acuff Jr.",
-   "teamID": "23"
+  "DONOVAN_MITCHELL_NBA": {
+   "name": "Donovan Mitchell",
+   "teamID": "5"
   },
-  "JEREMIAH_FEARS_NBA": {
-   "name": "Jeremiah Fears",
-   "teamID": "3"
+  "JARRETT_ALLEN_NBA": {
+   "name": "Jarrett Allen",
+   "teamID": "5"
   },
-  "DOMANTAS_SABONIS_NBA": {
-   "name": "Domantas Sabonis",
-   "teamID": "23"
+  "JAMES_HARDEN_NBA": {
+   "name": "James Harden",
+   "teamID": "5"
   }
  }
 }
