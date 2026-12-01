@@ -19,16 +19,16 @@
   "startsAt": "2026-12-02T00:10:00Z"
  },
  "players_first3": {
+  "ANDREW_NEMBHARD_NBA": {
+   "name": "Andrew Nembhard",
+   "teamID": "11"
+  },
+  "TYRESE_HALIBURTON_NBA": {
+   "name": "Tyrese Haliburton",
+   "teamID": "11"
+  },
   "SAM_MERRILL_NBA": {
    "name": "Sam Merrill",
-   "teamID": "5"
-  },
-  "DONOVAN_MITCHELL_NBA": {
-   "name": "Donovan Mitchell",
-   "teamID": "5"
-  },
-  "JARRETT_ALLEN_NBA": {
-   "name": "Jarrett Allen",
    "teamID": "5"
   }
  }
