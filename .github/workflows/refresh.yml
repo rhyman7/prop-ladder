@@ -39,6 +39,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # the build takes a few minutes; a hung one would block the hourly chain
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -75,6 +76,7 @@ jobs:
     needs: refresh
     if: ${{ always() && vars.REFRESH_CHAIN != 'off' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 90   # waits 49 min, then up to about 21 min of retries
     steps:
       - name: Wait, then start the next refresh
         env:
