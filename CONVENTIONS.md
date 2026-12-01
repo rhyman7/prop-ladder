@@ -130,9 +130,11 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   American odds AFTER the taker fee (0.07 x P x (1-P)), `kpo`/`kpu` the ask in
   cents. Kalshi is a place to bet here, not a true-probability source (the Wide
   version, while it ran, used SportsGameOdds' two-sided Kalshi quotes as a sharp source).
-- No profit boosts on Kalshi. Settlement: on non-Protected markets a player who
-  doesn't play resolves NO (Over loses, Under wins); track.py grades `ka` plays
-  that way, while DK/FD bets on a DNP are void.
+- No profit boosts on Kalshi. Settlement (corrected Dec 1, 2026): a player who never gets
+  in the game settles at Kalshi's own pregame fair price, not NO; a player who plays and
+  records nothing settles on the stat. The fair price isn't logged, so track.py counts
+  those Kalshi plays as void, like DK/FD. (Until Dec 1 they were graded as NO; see Results
+  tracking for the regrade.)
 
 ## Anytime TD (added Nov 28, 2026)
 
@@ -161,10 +163,18 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   its first sighting (`first_*`), and updates `last_*` (price and market true
   probability) on every later refresh before kickoff.
 - Grading (from Nov 29, 2026): ESPN's free box scores (`scripts/espn_grade.py`), 4 hours
-  after kickoff, finding the game through `data/games_index.json`. A player in no box-score
-  category = did not play = void (Kalshi: NO). Football box scores list only players who
-  recorded a stat, so a receiver who played but caught nothing is voided, not graded a loss;
-  longest completion isn't in ESPN's box score, so those plays are voided. Anytime TD = rush,
+  after kickoff, finding the game through `data/games_index.json`. Longest completion isn't
+  in ESPN's box score, so those plays are voided.
+- **A player missing from the box score (from Dec 1, 2026):** NBA and college: did not play,
+  void at every book, Kalshi included. NFL: ESPN's football box score lists only players who
+  recorded a stat, so the play waits (status `await`, counted as pending, up to
+  `SNAP_WAIT_DAYS` = 7) for nflverse's snap counts (`scripts/nfl_snaps.py`; free, from
+  GitHub, usually out within a day or two): any snap = played, graded on the stat as 0 at
+  every book (Over loses, Under wins); no snap = void. The head-to-head logs follow the same
+  rule (`r: "await"`). Until Dec 1 Kalshi non-participants were graded as NO and NFL
+  zero-stat players were voided at DK/FD. `regrade_dnp()` fixed every log once (both eras,
+  head-to-heads not regraded), recorded in `data/regrade_dnp.json`; delete that file only to
+  run it again. Project doc `claude/prop-ladder-kalshi-dnp-check-2026-12-01.md`. Anytime TD = rush,
   receiving, return and interception-return TDs. A play whose game can't be found or finished
   is voided after 4 days. $10 flat at the first price, no boost. (Before: SportsGameOdds'
   `score`.)
