@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "5",
+   "teamID": "14",
    "names": {
-    "long": "Cleveland Cavaliers",
-    "short": "CLE"
+    "long": "Los Angeles Rams",
+    "short": "LAR"
    }
   },
   "away": {
-   "teamID": "11",
+   "teamID": "12",
    "names": {
-    "long": "Indiana Pacers",
-    "short": "IND"
+    "long": "Kansas City Chiefs",
+    "short": "KC"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-02T00:10:00Z"
+  "startsAt": "2026-12-04T01:15:00Z"
  },
  "players_first3": {
-  "ANDREW_NEMBHARD_NBA": {
-   "name": "Andrew Nembhard",
-   "teamID": "11"
+  "BLAKE_CORUM_NFL": {
+   "name": "Blake Corum",
+   "teamID": "14"
   },
-  "TYRESE_HALIBURTON_NBA": {
-   "name": "Tyrese Haliburton",
-   "teamID": "11"
+  "KENNETH_WALKER_NFL": {
+   "name": "Kenneth Walker III",
+   "teamID": "12"
   },
-  "DONOVAN_MITCHELL_NBA": {
-   "name": "Donovan Mitchell",
-   "teamID": "5"
+  "KYREN_WILLIAMS_NFL": {
+   "name": "Kyren Williams",
+   "teamID": "14"
   }
  }
 }
