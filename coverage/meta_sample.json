@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "27",
+   "teamID": "23",
    "names": {
-    "long": "Tampa Bay Buccaneers",
-    "short": "TB"
+    "long": "Sacramento Kings",
+    "short": "SAC"
    }
   },
   "away": {
-   "teamID": "29",
+   "teamID": "3",
    "names": {
-    "long": "Carolina Panthers",
-    "short": "CAR"
+    "long": "New Orleans Pelicans",
+    "short": "NO"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-01T01:15:00Z"
+  "startsAt": "2026-12-01T03:10:00Z"
  },
  "players_first3": {
-  "BUCKY_IRVING_NFL": {
-   "name": "Bucky Irving",
-   "teamID": "27"
+  "DARIUS_ACUFF_NBA": {
+   "name": "Darius Acuff Jr.",
+   "teamID": "23"
   },
-  "CHUBA_HUBBARD_NFL": {
-   "name": "Chuba Hubbard",
-   "teamID": "29"
+  "JEREMIAH_FEARS_NBA": {
+   "name": "Jeremiah Fears",
+   "teamID": "3"
   },
-  "TETAIROA_MCMILLAN_NFL": {
-   "name": "Tetairoa McMillan",
-   "teamID": "29"
+  "DOMANTAS_SABONIS_NBA": {
+   "name": "Domantas Sabonis",
+   "teamID": "23"
   }
  }
 }
