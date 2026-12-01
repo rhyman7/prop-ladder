@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "14",
+   "teamID": "5",
    "names": {
-    "long": "Los Angeles Rams",
-    "short": "LAR"
+    "long": "Cleveland Cavaliers",
+    "short": "CLE"
    }
   },
   "away": {
-   "teamID": "12",
+   "teamID": "11",
    "names": {
-    "long": "Kansas City Chiefs",
-    "short": "KC"
+    "long": "Indiana Pacers",
+    "short": "IND"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-04T01:15:00Z"
+  "startsAt": "2026-12-02T00:10:00Z"
  },
  "players_first3": {
-  "KENNETH_WALKER_NFL": {
-   "name": "Kenneth Walker III",
-   "teamID": "12"
+  "SAM_MERRILL_NBA": {
+   "name": "Sam Merrill",
+   "teamID": "5"
   },
-  "BLAKE_CORUM_NFL": {
-   "name": "Blake Corum",
-   "teamID": "14"
+  "DONOVAN_MITCHELL_NBA": {
+   "name": "Donovan Mitchell",
+   "teamID": "5"
   },
-  "KYREN_WILLIAMS_NFL": {
-   "name": "Kyren Williams",
-   "teamID": "14"
+  "JARRETT_ALLEN_NBA": {
+   "name": "Jarrett Allen",
+   "teamID": "5"
   }
  }
 }
