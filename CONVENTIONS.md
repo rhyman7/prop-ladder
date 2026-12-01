@@ -47,7 +47,7 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   `REFRESH_CHAIN=off` stops it; a 3-hourly cron revives it. The dispatch step retries up to
   6 times (1–6 min apart, ~21 min total), re-checking for another run before each try so a
   dispatch that went through despite an error isn't sent twice (added Nov 29, 2026, after a
-  GitHub 502 broke the chain for 4 hours). FULL run (NFL 7 days, NCAAF 5
+  GitHub 502 broke the chain for 4 hours). Timeouts (Nov 30, 2026): `refresh` 30 min (it takes about 2), `next` 90 min (the wait plus every retry); every manual check has 30, so a hung job never runs GitHub's 6-hour default. FULL run (NFL 7 days, NCAAF 5
   days, NBA/NCAAB 2 days; caps 20/90/30/80) every 6 hours; NEAR runs in between pull only the
   next 30 hours and keep farther games from the last full run (each game and prop carries
   `asOf`, its own pull time). The first Odds API run is always full.
