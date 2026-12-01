@@ -19,17 +19,17 @@
   "startsAt": "2026-12-02T00:10:00Z"
  },
  "players_first3": {
+  "SAM_MERRILL_NBA": {
+   "name": "Sam Merrill",
+   "teamID": "5"
+  },
+  "PEYTON_WATSON_NBA": {
+   "name": "Peyton Watson",
+   "teamID": "5"
+  },
   "JAYLON_TYSON_NBA": {
    "name": "Jaylon Tyson",
    "teamID": "5"
-  },
-  "ANDREW_NEMBHARD_NBA": {
-   "name": "Andrew Nembhard",
-   "teamID": "11"
-  },
-  "TYRESE_HALIBURTON_NBA": {
-   "name": "Tyrese Haliburton",
-   "teamID": "11"
   }
  }
 }
