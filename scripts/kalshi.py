@@ -14,9 +14,12 @@ price it like a sportsbook. Stored on each matching rung as
 Only exact line matches with our ladder are used. Quotes with no real offer
 (ask >= 99c or <= 1c) are skipped.
 
-Settlement differs from sportsbooks: on these (non-"Protected") markets a player
-who does not play resolves NO, so an Over loses and an Under wins. track.py
-grades Kalshi plays that way.
+Settlement differs from sportsbooks: a player who never gets in the game settles at
+Kalshi's own pregame fair price (Kalshi help, "Protected player markets", and its NBA
+contract terms filed Nov 10, 2026), not NO and not a void. That price isn't logged, so
+track.py counts those plays as void (within cents). A player who plays and records
+nothing settles on the stat (0). Until Dec 1, 2026 this file and track.py said a
+non-participant resolves NO; that was wrong, and the logs were regraded.
 """
 import json
 import os

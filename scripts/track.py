@@ -7,9 +7,15 @@ Run after build.py (same workflow). Uses docs/data.json as the current market.
   (first_*); every later refresh before kickoff updates last_* (that book's
   price if still posted, and the market's true probability).
 - Graded: when the game is final, from ESPN's box score (scripts/espn_grade.py; free,
-  no key; SportsGameOdds' `score` until Nov 29, 2026). A player not in the box score
-  = did not play = void. $10 flat at the first price, no boost. Games are found
-  through data/games_index.json (written by build.py).
+  no key; SportsGameOdds' `score` until Nov 29, 2026). $10 flat at the first price, no
+  boost. Games are found through data/games_index.json (written by build.py).
+- A player not in the box score (from Dec 1, 2026): NBA and college = did not play = void
+  at every book, Kalshi included (Kalshi settles a non-participant at its own pregame fair
+  price, which isn't logged; void is within cents of it). NFL box scores leave out players
+  who played and recorded nothing, so the play waits (status "await", up to SNAP_WAIT_DAYS)
+  for nflverse's snap counts (scripts/nfl_snaps.py): played = graded on the stat as 0 at
+  every book; sat out = void. Before Dec 1 Kalshi DNPs were graded as NO and NFL zero-stat
+  players were voided at DK/FD; regrade_dnp() fixed the existing logs once.
 - The SportsGameOdds-era logs (data/sgo/, moved there by archive_sgo.py) log nothing
   new; their plays still pending are graded the same way through data/sgo/games_index.json.
 Log: data/plays_log.json (not served). Summary: docs/results.json, plus
@@ -23,6 +29,7 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
 import espn_grade  # noqa: E402
+import nfl_snaps  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 LOG = os.path.join(ROOT, "data", "plays_log.json")
@@ -104,6 +111,50 @@ def final_score(box, row_name, stat):
     return espn_grade.final_score(box, row_name, stat)
 
 
+SNAP_WAIT_DAYS = 7   # an NFL player missing from the box score waits this long for snap counts
+FOOTBALL_STATS = set(espn_grade.football_stats({}))   # stats ESPN's football box score gives
+
+
+class LazySnaps:
+    """nflverse snap counts, downloaded only if a run needs them (None if unavailable)."""
+    def __init__(self):
+        self.s, self.tried = None, False
+
+    def played(self, start, team, name):
+        if not self.tried:
+            self.tried = True
+            yr = datetime.now(timezone.utc).year
+            self.s = nfl_snaps.load({yr - 1, yr})
+        return self.s.played(start, team, name) if self.s else None
+
+
+SNAPS = LazySnaps()
+
+
+def dnp_outcome(sport, start, team, name, now):
+    """A player missing from a final box score: 'zero' (played, no stats: grade as 0),
+    'void' (did not play), or 'await' (NFL, snap counts not out yet)."""
+    if sport != "NFL":
+        return "void"
+    p = SNAPS.played(start, team, name)
+    if p is None:
+        return "await" if now - parse(start) < timedelta(days=SNAP_WAIT_DAYS) else "void"
+    return "zero" if p else "void"
+
+
+def settle(row, score, now):
+    ln = float(row["line"])
+    res = "push" if score == ln else "win" if (score > ln) == (row["side"] == "o") else "loss"
+    pr = profit10(row["first_odds"])
+    row.update(status="graded", result=res, actual=score, graded_at=now.isoformat(timespec="seconds"),
+               profit=round(pr if res == "win" else -10.0 if res == "loss" else 0.0, 2))
+
+
+def void(row, now):
+    row.update(status="void", result="void", actual=None, graded_at=now.isoformat(timespec="seconds"))
+    row.pop("profit", None)
+
+
 def grade(log, evs, now):
     graded = 0
     for row in log.values():
@@ -114,21 +165,63 @@ def grade(log, evs, now):
             if now - parse(row["start"]) < timedelta(days=GIVE_UP_DAYS):
                 continue
             state = "void"
-        if state == "void" or (state == "dnp" and row["book"] != "ka"):
-            row.update(status="void", result="void", actual=None, graded_at=now.isoformat(timespec="seconds"))
-            graded += 1
-            continue
-        ln = float(row["line"])
         if state == "dnp":
-            # Kalshi (non-Protected): a player who doesn't play resolves NO
-            res = "loss" if row["side"] == "o" else "win"
+            out = dnp_outcome(row["sport"], row["start"], row.get("team"), row["player"], now)
+            if out == "await":
+                row["status"] = "await"
+                continue
+            state, score = ("final", 0.0) if out == "zero" and row["stat"] in FOOTBALL_STATS else ("void", None)
+        if state == "void":
+            void(row, now)
         else:
-            res = "push" if score == ln else "win" if (score > ln) == (row["side"] == "o") else "loss"
-        pr = profit10(row["first_odds"])
-        row.update(status="graded", result=res, actual=score, graded_at=now.isoformat(timespec="seconds"),
-                   profit=round(pr if res == "win" else -10.0 if res == "loss" else 0.0, 2))
+            settle(row, score, now)
         graded += 1
     return graded
+
+
+def resolve_await(log, now):
+    """NFL plays waiting on snap counts: grade as 0 if the player played, else void."""
+    n = 0
+    for row in log.values():
+        if row["status"] != "await":
+            continue
+        out = dnp_outcome(row["sport"], row["start"], row.get("team"), row["player"], now)
+        if out == "await":
+            continue
+        if out == "zero" and row["stat"] in FOOTBALL_STATS:
+            settle(row, 0.0, now)
+        else:
+            void(row, now)
+        n += 1
+    return n
+
+
+def regrade_dnp(log, now):
+    """One-time fix (Dec 1, 2026) of plays graded under the old did-not-play rules:
+    - Kalshi plays graded as NO for a player missing from the box score (actual None):
+      void, unless an NFL player who played (snap counts), whose NO stays right.
+    - NFL DraftKings/FanDuel plays voided for a player missing from the box score who did
+      play: graded as 0. Only rows whose stat the box score gives and whose game has other
+      graded plays (so the box score was read), so a void for a missing game or an
+      unreported stat stays void.
+    Returns (kalshi rows voided, dk/fd rows graded)."""
+    read_games = {r["game"] for r in log.values() if r["status"] == "graded" and r.get("actual") is not None}
+    kv = zg = 0
+    for row in log.values():
+        if row.get("actual") is not None or row["status"] not in ("graded", "void"):
+            continue
+        nfl = row["sport"] == "NFL"
+        if row["book"] == "ka" and row["status"] == "graded":
+            if nfl and SNAPS.played(row["start"], row.get("team"), row["player"]):
+                row["actual"] = 0.0
+                continue
+            void(row, now)
+            kv += 1
+        elif row["book"] != "ka" and row["status"] == "void" and nfl and row["stat"] in FOOTBALL_STATS \
+                and row["game"] in read_games and SNAPS.played(row["start"], row.get("team"), row["player"]):
+            settle(row, 0.0, now)
+            zg += 1
+    return kv, zg
 
 
 def log_compare(compare, cons, wide, use=lambda p, r: r.get("sf")):
@@ -160,7 +253,7 @@ def log_compare(compare, cons, wide, use=lambda p, r: r.get("sf")):
     return n
 
 
-def grade_compare(compare, evs, index):
+def grade_compare(compare, evs, index, now):
     n = 0
     for key, c in compare.items():
         if c.get("r") is not None:
@@ -172,9 +265,25 @@ def grade_compare(compare, evs, index):
         state, score = final_score(evs[game], name, stat)
         if state == "wait":
             continue
-        c["r"] = "v" if state in ("void", "dnp") else (1 if score > float(line) else 0)
+        if state == "dnp":
+            out = dnp_outcome(c.get("sp"), c["s"], None, name, now)
+            if out == "await":
+                c.update(r="await", nm=name)
+                continue
+            state, score = ("final", 0.0) if out == "zero" and stat in FOOTBALL_STATS else ("void", None)
+        c["r"] = "v" if state == "void" else (1 if score > float(line) else 0)
         n += 1
     return n
+
+
+def resolve_await_compare(compare, now):
+    for key, c in compare.items():
+        if c.get("r") != "await":
+            continue
+        out = dnp_outcome(c.get("sp"), c["s"], None, c["nm"], now)
+        if out != "await":
+            c["r"] = 0 if out == "zero" and key.split("|")[2] in FOOTBALL_STATS else "v"
+            c.pop("nm", None)
 
 
 def compare_summary(compare, now):
@@ -201,7 +310,7 @@ def compare_summary(compare, now):
                 "meanGap": round(sum(abs(c[b] - c[a]) for _, c in sub) / len(sub), 4)}
 
     out = {"updatedAt": now.isoformat(timespec="seconds"),
-           "tracked": len(compare), "pending": sum(c.get("r") is None for c in compare.values()),
+           "tracked": len(compare), "pending": sum(c.get("r") in (None, "await") for c in compare.values()),
            "last": stats(rows, "c", "w"), "first": stats(rows, "c1", "w1"), "bySport": []}
     for sp in ("NFL", "CFB", "NBA", "NCAAB"):
         sub = [(k, c) for k, c in rows if c["sp"] == sp]
@@ -325,7 +434,7 @@ def build_results(log, now):
     keep = ("sport", "player", "team", "statLabel", "line", "side", "book", "first_odds", "first_true", "first_edge",
             "first_books", "last_odds", "last_true", "result", "actual", "profit", "start", "first_seen")
     return {"updatedAt": now.isoformat(timespec="seconds"), "since": min((r["first_seen"] for r in log.values()), default=None),
-            "pending": sum(r["status"] == "pending" for r in log.values()),
+            "pending": sum(r["status"] in ("pending", "await") for r in log.values()),
             "voids": sum(r["status"] == "void" for r in log.values()),
             "overall": summarize(rows), "groups": out_groups, "curve": curve,
             "recent": [{**{k: r.get(k) for k in keep}, "b": dim_idx(r)} for r in recent]}
@@ -408,7 +517,13 @@ def run_grading(logs, comps, index, now):
     for log in logs:
         grade(log, boxes, now)
     for comp in comps:
-        grade_compare(comp, boxes, index)
+        grade_compare(comp, boxes, index, now)
+    if any(r["status"] == "await" for log in logs for r in log.values()) or \
+            any(c.get("r") == "await" for comp in comps for c in comp.values()):
+        for log in logs:
+            resolve_await(log, now)
+        for comp in comps:
+            resolve_await_compare(comp, now)
     # plays whose game was never found in the index: void after GIVE_UP_DAYS
     for log in logs:
         for row in log.values():
@@ -416,6 +531,28 @@ def run_grading(logs, comps, index, now):
                     now - parse(row["start"]) > timedelta(days=GIVE_UP_DAYS):
                 row.update(status="void", result="void", actual=None, graded_at=now.isoformat(timespec="seconds"))
     return len(games), len(boxes)
+
+
+REGRADE_MARK = "data/regrade_dnp.json"
+
+
+def run_regrade_once(named_logs, now, mark=None):
+    """Run regrade_dnp() once over every log (Dec 1, 2026). Needs the snap counts: if they
+    can't be downloaded it does nothing and tries again next run. Returns the record main()
+    writes to REGRADE_MARK at the end (None when already done or not possible)."""
+    if mark is None and load(REGRADE_MARK, None):
+        return None
+    if mark is None:
+        SNAPS.played("2026-01-01T00:00:00Z", None, "")   # load the snap counts now
+        if SNAPS.s is None:
+            print("did-not-play regrade: snap counts unavailable, will retry next run")
+            return None
+        mark = {"ranAt": now.isoformat(timespec="seconds"), "logs": {}}
+    for name, log in named_logs:
+        kv, zg = regrade_dnp(log, now)
+        mark["logs"][name] = {"kalshiVoided": kv, "dkfdGradedZero": zg}
+        print(f"did-not-play regrade {name}: {kv} Kalshi plays voided, {zg} DK/FD plays graded as 0")
+    return mark
 
 
 def main():
@@ -442,6 +579,7 @@ def main():
         comps.append((other, comp, log_p, out_p))
     due, found = run_grading([v[2] for v in vers], [c[1] for c in comps], load("data/games_index.json", {}), now)
     print(f"grading: {due} games due, {found} box scores read from ESPN")
+    redo = run_regrade_once([(v[0], v[2]) for v in vers], now)
     for name, data, log, log_p, out_p in vers:
         save(log_p, log)
         save(out_p, build_results(log, now))
@@ -454,9 +592,11 @@ def main():
     alogs = [x for x in alogs if x[1] is not None]
     acomps = [(load(lp, None), lp, op) for lp, op in ARCHIVE_COMPARES]
     acomps = [x for x in acomps if x[0] is not None]
-    pend = sum(r["status"] == "pending" for _, log, _, _ in alogs for r in log.values()) + \
-        sum(c.get("r") is None for comp, _, _ in acomps for c in comp.values())
-    if pend:
+    pend = sum(r["status"] in ("pending", "await") for _, log, _, _ in alogs for r in log.values()) + \
+        sum(c.get("r") in (None, "await") for comp, _, _ in acomps for c in comp.values())
+    if alogs and redo is not None:
+        run_regrade_once([(n, log) for n, log, _, _ in alogs], now, mark=redo)
+    if pend or (redo is not None and alogs):
         due, found = run_grading([x[1] for x in alogs], [x[0] for x in acomps], load(ARCHIVE_INDEX, {}), now)
         print(f"archive grading: {pend} pending, {due} games due, {found} box scores")
         for n, log, lp, op in alogs:
@@ -466,6 +606,8 @@ def main():
         for comp, lp, op in acomps:
             save(lp, comp)
             save(op, compare_summary(comp, now))
+    if redo is not None:
+        save(REGRADE_MARK, redo)   # written last, so a run that fails part way redoes it
 
 
 if __name__ == "__main__":
