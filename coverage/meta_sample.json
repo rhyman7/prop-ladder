@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "10",
+   "teamID": "21",
    "names": {
-    "long": "Houston Rockets",
-    "short": "HOU"
+    "long": "Phoenix Suns",
+    "short": "PHX"
    }
   },
   "away": {
-   "teamID": "28",
+   "teamID": "12",
    "names": {
-    "long": "Toronto Raptors",
-    "short": "TOR"
+    "long": "LA Clippers",
+    "short": "LAC"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-02T01:40:00Z"
+  "startsAt": "2026-12-02T02:10:00Z"
  },
  "players_first3": {
-  "JABARI_SMITH_NBA": {
-   "name": "Jabari Smith Jr",
-   "teamID": "10"
+  "MILES_BRIDGES_NBA": {
+   "name": "Miles Bridges",
+   "teamID": "21"
   },
-  "AMEN_THOMPSON_NBA": {
-   "name": "Amen Thompson",
-   "teamID": "10"
+  "OSO_IGHODARO_NBA": {
+   "name": "Oso Ighodaro",
+   "teamID": "21"
   },
-  "ALPEREN_SENGUN_NBA": {
-   "name": "Alperen Sengun",
-   "teamID": "10"
+  "DILLON_BROOKS_NBA": {
+   "name": "Dillon Brooks",
+   "teamID": "21"
   }
  }
 }
