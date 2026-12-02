@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "20",
+   "teamID": "14",
    "names": {
-    "long": "Philadelphia 76ers",
-    "short": "PHI"
+    "long": "Los Angeles Rams",
+    "short": "LAR"
    }
   },
   "away": {
-   "teamID": "7",
+   "teamID": "12",
    "names": {
-    "long": "Denver Nuggets",
-    "short": "DEN"
+    "long": "Kansas City Chiefs",
+    "short": "KC"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-03T00:10:00Z"
+  "startsAt": "2026-12-04T01:15:00Z"
  },
  "players_first3": {
-  "JAMAL_MURRAY_NBA": {
-   "name": "Jamal Murray",
-   "teamID": "7"
+  "KENNETH_WALKER_NFL": {
+   "name": "Kenneth Walker III",
+   "teamID": "12"
   },
-  "VJ_EDGECOMBE_NBA": {
-   "name": "VJ Edgecombe",
-   "teamID": "20"
+  "BLAKE_CORUM_NFL": {
+   "name": "Blake Corum",
+   "teamID": "14"
   },
-  "CHRISTIAN_BRAUN_NBA": {
-   "name": "Christian Braun",
-   "teamID": "7"
+  "KYREN_WILLIAMS_NFL": {
+   "name": "Kyren Williams",
+   "teamID": "14"
   }
  }
 }
