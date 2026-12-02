@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "9",
+   "teamID": "22",
    "names": {
-    "long": "Golden State Warriors",
-    "short": "GS"
+    "long": "Portland Trail Blazers",
+    "short": "POR"
    }
   },
   "away": {
-   "teamID": "26",
+   "teamID": "16",
    "names": {
-    "long": "Utah Jazz",
-    "short": "UTAH"
+    "long": "Minnesota Timberwolves",
+    "short": "MIN"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-02T03:10:00Z"
+  "startsAt": "2026-12-02T04:10:00Z"
  },
  "players_first3": {
-  "KEYONTE_GEORGE_NBA": {
-   "name": "Keyonte George",
-   "teamID": "26"
+  "DONOVAN_CLINGAN_NBA": {
+   "name": "Donovan Clingan",
+   "teamID": "22"
   },
-  "DARRYN_PETERSON_NBA": {
-   "name": "Darryn Peterson",
-   "teamID": "26"
+  "AYO_DOSUNMU_NBA": {
+   "name": "Ayo Dosunmu",
+   "teamID": "16"
   },
-  "DRAYMOND_GREEN_NBA": {
-   "name": "Draymond Green",
-   "teamID": "9"
+  "JRUE_HOLIDAY_NBA": {
+   "name": "Jrue Holiday",
+   "teamID": "22"
   }
  }
 }
