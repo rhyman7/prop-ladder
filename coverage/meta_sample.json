@@ -3,33 +3,33 @@
   "home": {
    "teamID": "14",
    "names": {
-    "long": "Los Angeles Rams",
-    "short": "LAR"
+    "long": "Miami Heat",
+    "short": "MIA"
    }
   },
   "away": {
-   "teamID": "12",
+   "teamID": "1",
    "names": {
-    "long": "Kansas City Chiefs",
-    "short": "KC"
+    "long": "Atlanta Hawks",
+    "short": "ATL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-04T01:15:00Z"
+  "startsAt": "2026-12-02T00:40:00Z"
  },
  "players_first3": {
-  "KENNETH_WALKER_NFL": {
-   "name": "Kenneth Walker III",
-   "teamID": "12"
-  },
-  "BLAKE_CORUM_NFL": {
-   "name": "Blake Corum",
+  "PELLE_LARSSON_NBA": {
+   "name": "Pelle Larsson",
    "teamID": "14"
   },
-  "KYREN_WILLIAMS_NFL": {
-   "name": "Kyren Williams",
-   "teamID": "14"
+  "NICKEIL_ALEXANDER_WALKER_NBA": {
+   "name": "Nickeil Alexander-Walker",
+   "teamID": "1"
+  },
+  "JALEN_JOHNSON_NBA": {
+   "name": "Jalen Johnson",
+   "teamID": "1"
   }
  }
 }
