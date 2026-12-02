@@ -1,35 +1,22 @@
 {
  "teams": {
   "home": {
-   "teamID": "22",
+   "teamID": "8",
    "names": {
-    "long": "Portland Trail Blazers",
-    "short": "POR"
+    "long": "Detroit Pistons",
+    "short": "DET"
    }
   },
   "away": {
-   "teamID": "16",
+   "teamID": "29",
    "names": {
-    "long": "Minnesota Timberwolves",
-    "short": "MIN"
+    "long": "Memphis Grizzlies",
+    "short": "MEM"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-02T04:10:00Z"
+  "startsAt": "2026-12-03T00:10:00Z"
  },
- "players_first3": {
-  "DONOVAN_CLINGAN_NBA": {
-   "name": "Donovan Clingan",
-   "teamID": "22"
-  },
-  "AYO_DOSUNMU_NBA": {
-   "name": "Ayo Dosunmu",
-   "teamID": "16"
-  },
-  "JRUE_HOLIDAY_NBA": {
-   "name": "Jrue Holiday",
-   "teamID": "22"
-  }
- }
+ "players_first3": {}
 }
