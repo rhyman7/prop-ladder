@@ -19,13 +19,13 @@
   "startsAt": "2026-12-04T01:15:00Z"
  },
  "players_first3": {
-  "BLAKE_CORUM_NFL": {
-   "name": "Blake Corum",
-   "teamID": "14"
-  },
   "KENNETH_WALKER_NFL": {
    "name": "Kenneth Walker III",
    "teamID": "12"
+  },
+  "BLAKE_CORUM_NFL": {
+   "name": "Blake Corum",
+   "teamID": "14"
   },
   "KYREN_WILLIAMS_NFL": {
    "name": "Kyren Williams",
