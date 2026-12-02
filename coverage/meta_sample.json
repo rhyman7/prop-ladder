@@ -23,13 +23,13 @@
    "name": "Jamal Murray",
    "teamID": "7"
   },
+  "VJ_EDGECOMBE_NBA": {
+   "name": "VJ Edgecombe",
+   "teamID": "20"
+  },
   "CHRISTIAN_BRAUN_NBA": {
    "name": "Christian Braun",
    "teamID": "7"
-  },
-  "TYRESE_MAXEY_NBA": {
-   "name": "Tyrese Maxey",
-   "teamID": "20"
   }
  }
 }
