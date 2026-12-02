@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "14",
+   "teamID": "10",
    "names": {
-    "long": "Miami Heat",
-    "short": "MIA"
+    "long": "Houston Rockets",
+    "short": "HOU"
    }
   },
   "away": {
-   "teamID": "1",
+   "teamID": "28",
    "names": {
-    "long": "Atlanta Hawks",
-    "short": "ATL"
+    "long": "Toronto Raptors",
+    "short": "TOR"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-02T00:40:00Z"
+  "startsAt": "2026-12-02T01:40:00Z"
  },
  "players_first3": {
-  "PELLE_LARSSON_NBA": {
-   "name": "Pelle Larsson",
-   "teamID": "14"
+  "JABARI_SMITH_NBA": {
+   "name": "Jabari Smith Jr",
+   "teamID": "10"
   },
-  "NICKEIL_ALEXANDER_WALKER_NBA": {
-   "name": "Nickeil Alexander-Walker",
-   "teamID": "1"
+  "AMEN_THOMPSON_NBA": {
+   "name": "Amen Thompson",
+   "teamID": "10"
   },
-  "JALEN_JOHNSON_NBA": {
-   "name": "Jalen Johnson",
-   "teamID": "1"
+  "ALPEREN_SENGUN_NBA": {
+   "name": "Alperen Sengun",
+   "teamID": "10"
   }
  }
 }
