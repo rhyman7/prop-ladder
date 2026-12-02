@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "21",
+   "teamID": "9",
    "names": {
-    "long": "Phoenix Suns",
-    "short": "PHX"
+    "long": "Golden State Warriors",
+    "short": "GS"
    }
   },
   "away": {
-   "teamID": "12",
+   "teamID": "26",
    "names": {
-    "long": "LA Clippers",
-    "short": "LAC"
+    "long": "Utah Jazz",
+    "short": "UTAH"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-02T02:10:00Z"
+  "startsAt": "2026-12-02T03:10:00Z"
  },
  "players_first3": {
-  "MILES_BRIDGES_NBA": {
-   "name": "Miles Bridges",
-   "teamID": "21"
+  "KEYONTE_GEORGE_NBA": {
+   "name": "Keyonte George",
+   "teamID": "26"
   },
-  "OSO_IGHODARO_NBA": {
-   "name": "Oso Ighodaro",
-   "teamID": "21"
+  "DARRYN_PETERSON_NBA": {
+   "name": "Darryn Peterson",
+   "teamID": "26"
   },
-  "DILLON_BROOKS_NBA": {
-   "name": "Dillon Brooks",
-   "teamID": "21"
+  "DRAYMOND_GREEN_NBA": {
+   "name": "Draymond Green",
+   "teamID": "9"
   }
  }
 }
