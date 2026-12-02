@@ -1,0 +1,644 @@
+{
+ "league": "NBA",
+ "written": "2026-12-02",
+ "accounting": {
+  "2024": {
+   "rungs_graded_no_push": 807544,
+   "rungs_with_main_line": 807544,
+   "games": 1319,
+   "props": 159013,
+   "rungs_built": 823349,
+   "not_graded_no_box_score": 15805,
+   "pushes_dropped": 0,
+   "graded_share": 0.9808
+  },
+  "2025": {
+   "rungs_graded_no_push": 1227561,
+   "rungs_with_main_line": 1227561,
+   "games": 1320,
+   "props": 138310,
+   "rungs_built": 1256041,
+   "not_graded_no_box_score": 28480,
+   "pushes_dropped": 0,
+   "graded_share": 0.9773
+  },
+  "2026": {
+   "rungs_graded_no_push": 1355721,
+   "rungs_with_main_line": 1355721,
+   "games": 1320,
+   "props": 142891,
+   "rungs_built": 1389516,
+   "not_graded_no_box_score": 33795,
+   "pushes_dropped": 0,
+   "graded_share": 0.9757
+  }
+ },
+ "params": {
+  "A": {
+   "sport_delta": 0.0371,
+   "delta_by_stat": {
+    "points+rebounds": 0.0497,
+    "points": 0.0236,
+    "points+rebounds+assists": 0.0598,
+    "points+assists": 0.0508,
+    "rebounds": 0.0161,
+    "assists": -0.032,
+    "rebounds+assists": 0.0562,
+    "threePointersMade": -0.0213,
+    "steals": 0.0866,
+    "blocks": 0.0422,
+    "turnovers": 0.0909,
+    "blocks+steals": 0.1301
+   }
+  },
+  "B": {
+   "sport": [
+    0.0458,
+    1.1216
+   ],
+   "delta_beta_by_stat": {
+    "points+rebounds": [
+     0.0499,
+     0.9882
+    ],
+    "points": [
+     0.0236,
+     0.9625
+    ],
+    "points+rebounds+assists": [
+     0.0602,
+     1.0166
+    ],
+    "points+assists": [
+     0.0512,
+     1.0347
+    ],
+    "rebounds": [
+     0.0161,
+     1.4463
+    ],
+    "assists": [
+     -0.0329,
+     1.5053
+    ],
+    "rebounds+assists": [
+     0.0567,
+     1.4269
+    ],
+    "threePointersMade": [
+     -0.0221,
+     1.4687
+    ],
+    "steals": [
+     0.0904,
+     1.5986
+    ],
+    "blocks": [
+     0.0439,
+     1.5211
+    ],
+    "turnovers": [
+     0.0909,
+     20.0002
+    ],
+    "blocks+steals": [
+     0.1301,
+     20.4971
+    ]
+   }
+  },
+  "current_beta": {
+   "sport_beta": 1.1266,
+   "by_stat": {
+    "points+rebounds": 0.9926,
+    "points": 0.9638,
+    "points+rebounds+assists": 1.0231,
+    "points+assists": 1.0407,
+    "rebounds": 1.4467,
+    "assists": 1.4992,
+    "rebounds+assists": 1.4193,
+    "threePointersMade": 1.4641,
+    "steals": 1.6299,
+    "blocks": 1.5372,
+    "turnovers": 20.0,
+    "blocks+steals": 20.0
+   }
+  }
+ },
+ "tuning_brier_vs_current": {
+  "A": [
+   -9.7e-05,
+   2.9e-05
+  ],
+  "B": [
+   -9.7e-05,
+   2.9e-05
+  ]
+ },
+ "chosen": "A",
+ "measures": {
+  "1_brier_tune": [
+   -9.7e-05,
+   2.9e-05
+  ],
+  "2_brier_hold": [
+   -3.7e-05,
+   3.3e-05
+  ],
+  "3_logloss_hold": -5.9e-05,
+  "4_bad_bands_hold": {
+   "version": 4,
+   "current": 8,
+   "bands_version": [
+    [
+     "0-9",
+     199222,
+     0.0489,
+     0.0547,
+     true
+    ],
+    [
+     "10-19",
+     187028,
+     0.149,
+     0.1505,
+     false
+    ],
+    [
+     "20-29",
+     154310,
+     0.248,
+     0.2482,
+     false
+    ],
+    [
+     "30-39",
+     128700,
+     0.3488,
+     0.3478,
+     false
+    ],
+    [
+     "40-49",
+     137559,
+     0.4529,
+     0.4491,
+     false
+    ],
+    [
+     "50-59",
+     122861,
+     0.5501,
+     0.5431,
+     true
+    ],
+    [
+     "60-69",
+     127557,
+     0.6504,
+     0.648,
+     false
+    ],
+    [
+     "70-79",
+     146453,
+     0.7521,
+     0.7577,
+     false
+    ],
+    [
+     "80-89",
+     137833,
+     0.8422,
+     0.8565,
+     true
+    ],
+    [
+     "90-99",
+     14198,
+     0.9125,
+     0.9284,
+     true
+    ]
+   ],
+   "bands_current": [
+    [
+     "0-9",
+     195855,
+     0.0488,
+     0.0537,
+     true
+    ],
+    [
+     "10-19",
+     180580,
+     0.1498,
+     0.1472,
+     false
+    ],
+    [
+     "20-29",
+     153989,
+     0.2482,
+     0.242,
+     true
+    ],
+    [
+     "30-39",
+     128274,
+     0.3489,
+     0.339,
+     true
+    ],
+    [
+     "40-49",
+     127013,
+     0.4506,
+     0.4389,
+     true
+    ],
+    [
+     "50-59",
+     133633,
+     0.547,
+     0.5302,
+     true
+    ],
+    [
+     "60-69",
+     127468,
+     0.6505,
+     0.6397,
+     true
+    ],
+    [
+     "70-79",
+     147108,
+     0.7522,
+     0.7498,
+     false
+    ],
+    [
+     "80-89",
+     145443,
+     0.8432,
+     0.8527,
+     true
+    ],
+    [
+     "90-99",
+     16358,
+     0.9134,
+     0.9257,
+     true
+    ]
+   ]
+  },
+  "5_sweet_hold": {
+   "version": {
+    "n": 1023,
+    "roi": 0.0202,
+    "se": 0.0277
+   },
+   "current": {
+    "n": 745,
+    "roi": 0.0081,
+    "se": 0.032
+   },
+   "nine_book": {
+    "n": 3196,
+    "roi": -0.0375,
+    "se": 0.012
+   }
+  },
+  "6_allev_hold": {
+   "version": {
+    "n": 74901,
+    "roi": -0.0302,
+    "se": 0.0094
+   },
+   "current": {
+    "n": 56066,
+    "roi": -0.0387,
+    "se": 0.0096
+   },
+   "nine_book": {
+    "n": 157103,
+    "roi": -0.0815,
+    "se": 0.0064
+   }
+  },
+  "by_edge_hold": {
+   "version": {
+    "0-1%": {
+     "n": 46890,
+     "roi": -0.0378,
+     "se": 0.0104
+    },
+    "1-2%": {
+     "n": 17579,
+     "roi": -0.0252,
+     "se": 0.015
+    },
+    "2-3%": {
+     "n": 6414,
+     "roi": -0.0323,
+     "se": 0.0211
+    },
+    "3-5%": {
+     "n": 3441,
+     "roi": 0.0251,
+     "se": 0.0281
+    },
+    "5-100%": {
+     "n": 577,
+     "roi": 0.127,
+     "se": 0.0657
+    }
+   },
+   "current": {
+    "0-1%": {
+     "n": 34334,
+     "roi": -0.0524,
+     "se": 0.0108
+    },
+    "1-2%": {
+     "n": 12734,
+     "roi": -0.0276,
+     "se": 0.0165
+    },
+    "2-3%": {
+     "n": 5022,
+     "roi": -0.039,
+     "se": 0.023
+    },
+    "3-5%": {
+     "n": 3301,
+     "roi": 0.0289,
+     "se": 0.0304
+    },
+    "5-100%": {
+     "n": 675,
+     "roi": 0.1244,
+     "se": 0.0638
+    }
+   }
+  },
+  "better": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "measures_better": 6,
+  "passes": true,
+  "betting_signal": false
+ },
+ "reported": {
+  "other_version_hold_brier_vs_current": {
+   "B": [
+    -3.3e-05,
+    3.3e-05
+   ]
+  },
+  "vs_nine_book_hold_brier": {
+   "cur": [
+    -0.000398,
+    5.9e-05
+   ],
+   "A": [
+    -0.000435,
+    8.6e-05
+   ]
+  },
+  "murphy_hold": {
+   "po": {
+    "reliability": 0.000525,
+    "resolution": 0.074353,
+    "uncertainty": 0.244293
+   },
+   "cur": {
+    "reliability": 8.1e-05,
+    "resolution": 0.074237,
+    "uncertainty": 0.244293
+   },
+   "A": {
+    "reliability": 3.8e-05,
+    "resolution": 0.074215,
+    "uncertainty": 0.244293
+   }
+  },
+  "by_stat": {
+   "points+rebounds": {
+    "tune_n": 368941,
+    "hold_n": 249900,
+    "tune": [
+     -0.000111,
+     4.4e-05
+    ],
+    "hold": [
+     -7.1e-05,
+     5e-05
+    ]
+   },
+   "points": {
+    "tune_n": 357421,
+    "hold_n": 260407,
+    "tune": [
+     -4e-05,
+     1.9e-05
+    ],
+    "hold": [
+     -2.1e-05,
+     2e-05
+    ]
+   },
+   "points+rebounds+assists": {
+    "tune_n": 301377,
+    "hold_n": 225313,
+    "tune": [
+     -0.000149,
+     6.3e-05
+    ],
+    "hold": [
+     -5.9e-05,
+     6.9e-05
+    ]
+   },
+   "points+assists": {
+    "tune_n": 294900,
+    "hold_n": 177960,
+    "tune": [
+     -0.000106,
+     5.3e-05
+    ],
+    "hold": [
+     -7.1e-05,
+     6.4e-05
+    ]
+   },
+   "rebounds": {
+    "tune_n": 226535,
+    "hold_n": 145185,
+    "tune": [
+     -3.4e-05,
+     1e-05
+    ],
+    "hold": [
+     -1e-05,
+     1.2e-05
+    ]
+   },
+   "assists": {
+    "tune_n": 139340,
+    "hold_n": 105998,
+    "tune": [
+     2.1e-05,
+     2.3e-05
+    ],
+    "hold": [
+     3.4e-05,
+     2.3e-05
+    ]
+   },
+   "rebounds+assists": {
+    "tune_n": 124960,
+    "hold_n": 64436,
+    "tune": [
+     -0.00017,
+     6e-05
+    ],
+    "hold": [
+     -3.9e-05,
+     8.6e-05
+    ]
+   },
+   "threePointersMade": {
+    "tune_n": 119443,
+    "hold_n": 85456,
+    "tune": [
+     1.7e-05,
+     1.4e-05
+    ],
+    "hold": [
+     3.1e-05,
+     1.4e-05
+    ]
+   },
+   "steals": {
+    "tune_n": 43080,
+    "hold_n": 21335,
+    "tune": [
+     -0.000388,
+     9.5e-05
+    ],
+    "hold": [
+     7e-06,
+     0.00013
+    ]
+   },
+   "blocks": {
+    "tune_n": 28605,
+    "hold_n": 17607,
+    "tune": [
+     -0.000102,
+     5.7e-05
+    ],
+    "hold": [
+     -0.000249,
+     6.6e-05
+    ]
+   },
+   "turnovers": {
+    "tune_n": 16495,
+    "hold_n": 50,
+    "tune": [
+     -0.000486,
+     0.000176
+    ],
+    "hold": [
+     -0.002597,
+     0.003231
+    ]
+   },
+   "blocks+steals": {
+    "tune_n": 14008,
+    "hold_n": 2074,
+    "tune": [
+     -0.000984,
+     0.000256
+    ],
+    "hold": [
+     0.000368,
+     0.000702
+    ]
+   }
+  },
+  "by_distance_hold": {
+   "40%+ below main": {
+    "n": 114222,
+    "said_current": 0.8289,
+    "said_version": 0.8263,
+    "cleared": 0.8386,
+    "brier_vs_current": [
+     2.2e-05,
+     1.7e-05
+    ]
+   },
+   "20-40% below": {
+    "n": 198867,
+    "said_current": 0.7771,
+    "said_version": 0.7703,
+    "cleared": 0.7771,
+    "brier_vs_current": [
+     5.5e-05,
+     4e-05
+    ]
+   },
+   "5-20% below": {
+    "n": 162742,
+    "said_current": 0.6399,
+    "said_version": 0.6298,
+    "cleared": 0.6301,
+    "brier_vs_current": [
+     -9.1e-05,
+     7.6e-05
+    ]
+   },
+   "within 5%": {
+    "n": 186121,
+    "said_current": 0.4957,
+    "said_version": 0.4871,
+    "cleared": 0.4789,
+    "brier_vs_current": [
+     -0.000144,
+     5.8e-05
+    ]
+   },
+   "above main": {
+    "n": 693769,
+    "said_current": 0.1952,
+    "said_version": 0.1904,
+    "cleared": 0.1923,
+    "brier_vs_current": [
+     -3.3e-05,
+     2.9e-05
+    ]
+   }
+  },
+  "main_line_rungs_hold": {
+   "n": 142891,
+   "said_9book": 0.494,
+   "said_current": 0.494,
+   "said_version": 0.4867,
+   "cleared": 0.4777,
+   "brier_vs_current": [
+    -0.000103,
+    4.4e-05
+   ]
+  }
+ },
+ "verdict": "PASSES (weak: 2025-26 was already seen)"
+}
