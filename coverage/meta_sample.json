@@ -1,22 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "8",
+   "teamID": "14",
    "names": {
-    "long": "Detroit Pistons",
-    "short": "DET"
+    "long": "Los Angeles Rams",
+    "short": "LAR"
    }
   },
   "away": {
-   "teamID": "29",
+   "teamID": "12",
    "names": {
-    "long": "Memphis Grizzlies",
-    "short": "MEM"
+    "long": "Kansas City Chiefs",
+    "short": "KC"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-03T00:10:00Z"
+  "startsAt": "2026-12-04T01:15:00Z"
  },
- "players_first3": {}
+ "players_first3": {
+  "KENNETH_WALKER_NFL": {
+   "name": "Kenneth Walker III",
+   "teamID": "12"
+  },
+  "BLAKE_CORUM_NFL": {
+   "name": "Blake Corum",
+   "teamID": "14"
+  },
+  "KYREN_WILLIAMS_NFL": {
+   "name": "Kyren Williams",
+   "teamID": "14"
+  }
+ }
 }
