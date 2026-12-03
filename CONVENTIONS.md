@@ -331,3 +331,19 @@ opt in and is unchanged (and still not linked).
   to it when the look is off.
 - Team badges are the team's abbreviation on a plain block (no logos, no team colours: the feed
   covers several sports).
+
+## Referee log (data only, added Dec 3, 2026)
+
+- `scripts/refs_log.py`, workflow **Referee log** (`.github/workflows/refs-log.yml`): daily at 15:40 UTC, plus a
+  by-hand `backfill` mode (start/end dates) for past NBA seasons. Free ESPN public API, no key, **no Odds API
+  credits**. Touches no page, play log or Results.
+- Writes `data/refs/`: `nba_games.csv` and `ncaab_games.csv` (officials, score, fouls and free-throw attempts by
+  team; `date` is the UTC start date), `nba_players.csv.gz` and `ncaab_players.csv.gz` (minutes, points, free
+  throws, fouls per player), and `nba_assignments.csv` (every row of official.nba.com/referee-assignments as
+  posted, with `fetched_at`, so a test can use only crews known before tip-off). ESPN sometimes lists only two
+  of three college officials.
+- Why: Ryan's Dec 3, 2026 referee question (Project doc `claude/referee-tendencies-evidence-2026-12-03.md`)
+  found no history of NBA or college referee assignments in any repo. The log feeds a look at NBA referees
+  and points/free-throw props; any use on the pages follows the pre-set test rule and needs Ryan's OK.
+- Planned for rhyman7/bb-value-board; kept here because that repo couldn't be attached in the Dec 3 session.
+  Moving it later is a file move plus the workflow.
