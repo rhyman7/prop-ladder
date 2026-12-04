@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
 [hidden]{display:none!important}
+@media screen{#groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,760px),1fr))}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:12px}
 .cardhead{padding:14px 16px 0;margin:0;font-size:15px;font-weight:700}
@@ -68,11 +69,12 @@
 
   <footer class="legend">
     <span>Expected win % = average true probability when first flagged; if the true probabilities are right, actual should track it.</span>
-    <span>CLV = market true prob at the last refresh before kickoff − the first price's implied prob. Positive = the market moved your way.</span>
-    <span>± = one standard error, counting all rungs of one player's stat in one game as a single bet (they win or lose together). Under a few hundred props per row, results are mostly noise.</span>
+    <span><b>CLV vs Pinnacle close</b> = Pinnacle's no-vig chance for the side, from its last line before kickoff, − the first price's implied chance. Counted only where the play's rung is Pinnacle's own line (Pinnacle posts one line per prop, so most alternate rungs have none). Under it, how many plays have one.</span>
+    <span><b>Model drift</b> = this page's own model chance at the last refresh − the first price's implied chance. It measures our number against itself, so it is not closing line value.</span>
+    <span><b>±</b> = one standard error, treating every play in the same game as one bet (players and stats in one game rise and fall together). Under a few hundred plays per row, results are mostly noise.</span>
   </footer>
 </div>
-<script src="common.js?v=20261127"></script>
+<script src="common.js?v=20261203"></script>
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
@@ -117,6 +119,10 @@
   const cls = (x) => x > 0 ? 'pos' : x < 0 ? 'neg' : '';
   const pctOr = (x) => x == null ? '—' : PL.pct(x);
   const roi = (s) => s.roi == null ? '—' : PL.signedPct(s.roi) + (s.roiSE != null ? ' <span class="m" style="font-weight:400">± ' + (s.roiSE * 100).toFixed(1) + '%</span>' : '');
+  // CLV against Pinnacle's close (fix A2, Dec 3, 2026); older files have no pclv
+  const pct2 = (x) => x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(2) + '%';
+  const pclvBig = (s) => s.pclv == null ? '—' : pct2(s.pclv) + (s.pclvSE != null ? ' <span class="m" style="font-weight:400">± ' + (s.pclvSE * 100).toFixed(2) + '%</span>' : '');
+  const pclvCell = (s) => s.pclv == null ? '—' : pct2(s.pclv) + '<br><span class="m" style="font-weight:400">' + s.pclvN + ' plays</span>';
   const since = R.since ? new Date(R.since).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }) : '—';
   // Per-play rows for the filter buttons (written by track.py beside results.json). Without
   // them, or if they come from a different refresh, the page shows the unfiltered summary only.
@@ -201,7 +207,8 @@
       kp('Profit', money(O.profit), `Expected ${money(O.expProfit)} from the edges`, O.profit > 0 ? 'good' : ''),
       kp('ROI', roi(O), 'Per $ staked, flat $10'),
       kp('Win rate', pctOr(O.winRate), `Expected ${pctOr(O.expWinRate)}`),
-      kp('Closing line value', PL.signedPct(O.clv), `${PL.pct(O.beatClose, 0)} of plays beat the last price`),
+      kp('CLV vs Pinnacle close', pclvBig(O), O.pclvN ? `${O.pclvN.toLocaleString('en-US')} of ${O.n.toLocaleString('en-US')} plays (${PL.pct(O.pclvN / O.n, 1)}) have a Pinnacle close · ${PL.pct(O.pclvBeat, 0)} beat it` : 'No play here has a Pinnacle close', cls(O.pclv)),
+      kp('Model drift', pct2(O.clv), 'Our own number, not a close'),
     ].join('') : '';
 
     // cumulative profit chart (inline SVG)
@@ -222,13 +229,13 @@
 
     $('groups').innerHTML = groups.map((g, gi) => `
     <div class="card tbl"><h2 class="cardhead" style="padding-bottom:8px">${g.name}</h2><div class="scroll"><table class="compact">
-      <thead><tr id="ghead${gi}"><th class="l" scope="col" data-k="ord" data-first="asc">Group</th><th scope="col" data-k="n">Plays</th><th scope="col" data-k="w">W-L</th><th scope="col" data-k="win">Win %</th><th scope="col" data-k="exp">Exp.</th><th scope="col" data-k="profit">Profit</th><th scope="col" data-k="roi">ROI</th><th scope="col" data-k="clv">CLV</th></tr></thead>
+      <thead><tr id="ghead${gi}"><th class="l" scope="col" data-k="ord" data-first="asc">Group</th><th scope="col" data-k="n">Plays</th><th scope="col" data-k="w">W-L</th><th scope="col" data-k="win">Win %</th><th scope="col" data-k="exp">Exp.</th><th scope="col" data-k="profit">Profit</th><th scope="col" data-k="roi">ROI</th><th scope="col" data-k="pclv">Pinnacle CLV</th><th scope="col" data-k="clv">Model drift</th></tr></thead>
       <tbody id="grows${gi}"></tbody>
     </table></div></div>`).join('');
     groups.forEach((g, gi) => {
-      const rows = g.rows.map((s, i) => ({ k: { ord: i, n: s.n, w: s.w, win: s.winRate, exp: s.expWinRate, profit: s.profit, roi: s.roi, clv: s.clv },
+      const rows = g.rows.map((s, i) => ({ k: { ord: i, n: s.n, w: s.w, win: s.winRate, exp: s.expWinRate, profit: s.profit, roi: s.roi, pclv: s.pclv, clv: s.clv },
         html: `<tr><th class="l b" scope="row">${PL.esc(s.label)}</th><td>${s.n}</td><td class="m">${s.w}-${s.l}${s.p ? '-' + s.p : ''}</td>
-        <td>${pctOr(s.winRate)}</td><td class="m">${pctOr(s.expWinRate)}</td><td class="${cls(s.profit)}">${money(s.profit)}</td><td class="${cls(s.roi)}">${roi(s)}</td><td class="${cls(s.clv)}">${PL.signedPct(s.clv)}</td></tr>` }));
+        <td>${pctOr(s.winRate)}</td><td class="m">${pctOr(s.expWinRate)}</td><td class="${cls(s.profit)}">${money(s.profit)}</td><td class="${cls(s.roi)}">${roi(s)}</td><td class="${cls(s.pclv)}">${pclvCell(s)}</td><td>${pct2(s.clv)}</td></tr>` }));
       const S = GS[g.name] || (GS[g.name] = { sort: { key: 'ord', dir: 'asc' } });
       const draw = () => { PL.sortHeaders($('ghead' + gi), S, draw); $('grows' + gi).innerHTML = PL.sortRows(rows, S.sort).map((x) => x.html).join(''); };
       draw();
