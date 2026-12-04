@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "2335",
+   "teamID": "1",
    "names": {
-    "long": "Liberty Flames",
-    "short": "LIB"
+    "long": "Atlanta Falcons",
+    "short": "ATL"
    }
   },
   "away": {
-   "teamID": "55",
+   "teamID": "8",
    "names": {
-    "long": "Jacksonville State Gamecocks",
-    "short": "JXST"
+    "long": "Detroit Lions",
+    "short": "DET"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-04T23:00:00Z"
+  "startsAt": "2026-12-06T18:00:00Z"
  },
  "players_first3": {
-  "KAM_DAVIS_NCAAF": {
-   "name": "Kam Davis",
-   "teamID": "2335"
+  "JAHMYR_GIBBS_NFL": {
+   "name": "Jahmyr Gibbs",
+   "teamID": "8"
   },
-  "CADEN_CREEL_NCAAF": {
-   "name": "Caden Creel",
-   "teamID": "55"
+  "BIJAN_ROBINSON_NFL": {
+   "name": "Bijan Robinson",
+   "teamID": "1"
   },
-  "ETHAN_VASKO_NCAAF": {
-   "name": "Ethan Vasko",
-   "teamID": "2335"
+  "AMON_RA_ST_BROWN_NFL": {
+   "name": "Amon-Ra St. Brown",
+   "teamID": "8"
   }
  }
 }
