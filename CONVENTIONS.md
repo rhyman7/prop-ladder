@@ -12,7 +12,7 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   Code and data keep their old names (`pTrue`, `p`, the play logs); only page text changed. Keep
   the new words in any page text added later. Each page opens with the **Tested box**
   (`aside.tested`, screen and print, styles at the end of `style.css`): dated live and backtest
-  figures, written in the page, recomputed by hand (SE clustered by game, player and stat). The
+  figures, written in the page, recomputed by hand (SE clustered by game since fix A2, Dec 3, 2026). The
   Fixed, Pinnacle and Wide copies swap in their own live line (`LIVE` in `make_wide_pages.py`):
   change the box in `index.html`, `plays.html` and that script together.
 - `results.html` — Results: how the logged All +EV plays did. Separate page:
@@ -195,8 +195,29 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   (SportsGameOdds)": 9-book, Wide (trial), Pinnacle.
 - Log `data/plays_log.json` (never edited by hand); summary `docs/results.json`
   for `results.html`: record, profit, ROI ± 1 SE, actual vs expected win rate,
-  CLV (last true prob − first price's implied), by edge, books, sport, book,
+  CLV against Pinnacle's close and Model drift, by edge, books, sport, book,
   side and price.
+- **Margin of error and CLV (fix A2, Dec 3, 2026):**
+  - Every ± on Results is one standard error **clustered by game** (every play in one game
+    counts as one bet): ROI in `summarize()` and `PL.sumPlays`, and the head-to-head Brier gap
+    in `compare_summary()` (each prop's rungs averaged first, as before). Before Dec 3 the
+    cluster was the prop (game + player + stat): 9-book ± 1.9% then, ± 2.6% by game.
+  - **CLV vs Pinnacle close** (`pclv`, `pclvSE`, `pclvN`, `pclvBeat`; `pin_clv()`): Pinnacle's
+    no-vig chance for the side at its last line before kickoff, minus the first price's implied
+    chance. Counted only where the play's rung is Pinnacle's own line (Pinnacle posts one line
+    per prop), so most alternate rungs have none; the page says how many plays have one. Each
+    play carries `pin_l`, `pin_p` (P(over)) and `pin_at`, updated by `record_pin_close()` from
+    `docs/pinnacle/data.json` on every refresh, in all three logs. Plays logged before Dec 4,
+    2026 got theirs from `data/pin_close_backfill.json` (rebuilt from the git history of
+    `docs/pinnacle/data.json`; can be deleted once all of those plays are graded).
+  - **Model drift** (key `clv`, `beatClose`, kept for old files): the page's own model chance at
+    the last refresh minus the first price's implied. It compares our number with itself, so
+    the page never calls it CLV.
+  - `results_plays.json` rows carry the game index (column 23) and the Pinnacle CLV × 1e6 or
+    null (column 24). `PL.sumPlays` clusters by column 23 and falls back to the prop (column 11)
+    on older files (the SportsGameOdds archive until its next rewrite).
+  - On screen the breakdown tables sit one per row unless the window is very wide (the extra
+    column did not fit two across); print is unchanged.
 - **Filter buttons (Nov 27, 2026):** Results has one group of buttons per
   breakdown table (several can be on in a group; All clears it). With any on,
   the summary cards, profit chart, breakdown tables and the graded-plays list
@@ -216,7 +237,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   (`TRUE_FILTER`), has buttons only and no table. The other breakdowns and buttons both come from `DIMS` in
   `track.py`: add or change a breakdown there only. The browser's maths is
   `PL.sumPlays` in `common.js` and must match `summarize()` in `track.py`
-  (checked Nov 27 against all 68 table rows of the three versions).
+  (checked Nov 27 against all 68 table rows of the three versions; again Dec 3, 2026 for fix A2: all 22 rows of the 9-book version).
 
 ## Other
 

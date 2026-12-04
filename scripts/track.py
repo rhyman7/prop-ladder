@@ -294,14 +294,19 @@ def compare_summary(compare, now):
             return None
         bs = lambda p, y: (p - y) ** 2
         ll = lambda p, y: -math.log(min(max(p if y else 1 - p, 1e-4), 1))
-        # cluster by prop (game|player|stat): rungs of one prop are not independent
+        # each prop (game|player|stat) is one unit, its rungs averaged; the SE is clustered by
+        # game (fix A2, Dec 3, 2026; by prop before): props in one game are not independent
         by = {}
         for k, c in sub:
             by.setdefault(k.rsplit("|", 1)[0], []).append(bs(c[b], c["r"]) - bs(c[a], c["r"]))
-        d = [sum(v) / len(v) for v in by.values()]
-        mu = sum(d) / len(d)
-        se = (sum((x - mu) ** 2 for x in d) / (len(d) - 1)) ** .5 / len(d) ** .5 if len(d) > 1 else None
-        return {"rungs": len(sub), "props": len(by),
+        d = {k: sum(v) / len(v) for k, v in by.items()}
+        mu = sum(d.values()) / len(d)
+        gs = {}
+        for k, x in d.items():
+            gs[k.split("|")[0]] = gs.get(k.split("|")[0], 0.0) + x - mu
+        G = len(gs)
+        se = (G / (G - 1) * sum(v * v for v in gs.values())) ** .5 / len(d) if G > 1 else None
+        return {"rungs": len(sub), "props": len(by), "games": G,
                 "brier9": round(sum(bs(c[a], c["r"]) for _, c in sub) / len(sub), 5),
                 "brierWide": round(sum(bs(c[b], c["r"]) for _, c in sub) / len(sub), 5),
                 "logloss9": round(sum(ll(c[a], c["r"]) for _, c in sub) / len(sub), 4),
@@ -338,6 +343,16 @@ def bucket_price(a):
     return "+200 or more"
 
 
+def pin_clv(r):
+    """CLV against Pinnacle's close: Pinnacle's no-vig chance for this side at its last line
+    before kickoff, minus the first price's implied chance. Only when the play's rung IS
+    Pinnacle's line (Pinnacle posts one line per prop); else None. (Fix A2, Dec 3, 2026.)"""
+    if r.get("pin_l") is None or float(r["pin_l"]) != float(r["line"]):
+        return None
+    p = r["pin_p"] if r["side"] == "o" else 1 - r["pin_p"]
+    return p - imp(r["first_odds"])
+
+
 def summarize(rows):
     n = len(rows)
     if not n:
@@ -350,14 +365,15 @@ def summarize(rows):
     exp_w = sum(r["first_true"] for r in rows if r["result"] in ("win", "loss"))
     exp_profit = sum(r["first_true"] * profit10(r["first_odds"]) - (1 - r["first_true"]) * 10
                      for r in rows if r["result"] in ("win", "loss"))
+    # "Model drift" (key clv, kept for old files): this page's own number at the last
+    # refresh minus the first price's implied. Not closing line value.
     clv = [r["last_true"] - imp(r["first_odds"]) for r in rows]
-    # SE of ROI clustered by prop (game|player|stat): rungs of one prop win or
-    # lose together, so treating them as independent overstates certainty.
+    # SE of ROI clustered by game (fix A2, Dec 3, 2026; by prop before): every play in one
+    # game rises and falls together, so treating them as independent overstates certainty.
     by = {}
     for r in rows:
         if r["result"] in ("win", "loss"):
-            k = (r["game"], r["pid"], r["stat"])
-            t = by.setdefault(k, [0.0, 0.0])
+            t = by.setdefault(r["game"], [0.0, 0.0])
             t[0] += r["profit"]
             t[1] += 10.0
     se = None
@@ -365,10 +381,23 @@ def summarize(rows):
         roi = profit / staked
         resid = [pf - roi * stk for pf, stk in by.values()]
         se = round((len(by) / (len(by) - 1) * sum(x * x for x in resid)) ** 0.5 / staked, 4)
+    # CLV against Pinnacle's close, where the play has one; SE clustered by game
+    pc = [(r["game"], x) for r in rows for x in [pin_clv(r)] if x is not None]
+    pclv = pse = pbeat = None
+    if pc:
+        pclv = sum(x for _, x in pc) / len(pc)
+        pbeat = round(sum(x > 0 for _, x in pc) / len(pc), 4)
+        g = {}
+        for k, x in pc:
+            g[k] = g.get(k, 0.0) + x - pclv
+        if len(g) > 1:
+            pse = round((len(g) / (len(g) - 1) * sum(v * v for v in g.values())) ** 0.5 / len(pc), 4)
+        pclv = round(pclv, 4)
     return {"n": n, "w": w, "l": l, "p": pu, "profit": round(profit, 2), "roi": round(profit / staked, 4) if staked else None, "roiSE": se,
             "winRate": round(w / (w + l), 4) if w + l else None, "expWinRate": round(exp_w / (w + l), 4) if w + l else None,
             "expProfit": round(exp_profit, 2), "clv": round(sum(clv) / n, 4),
-            "beatClose": round(sum(c > 0 for c in clv) / n, 4)}
+            "beatClose": round(sum(c > 0 for c in clv) / n, 4),
+            "pclv": pclv, "pclvSE": pse, "pclvN": len(pc), "pclvBeat": pbeat}
 
 
 BOOK_NAMES = {"dk": "DraftKings", "fd": "FanDuel", "ka": "Kalshi"}
@@ -445,15 +474,16 @@ def build_plays(log, now):
     redo its numbers and its list of plays for any combination of the filter
     buttons. Row: the six DIMS label indexes, first price, first true prob x
     1e4, last true prob x 1e6, result (0 loss, 1 win, 2 push, 3 void), game-day
-    index, prop index (game|player|stat, for the clustered standard error),
+    index, prop index (game|player|stat),
     then for the list: player, team and stat indexes, line, first edge x 1e4,
     first books, last price, actual, kickoff index, Price-button index,
-    True-prob-button index.
+    True-prob-button index, game index (the clustered standard errors, fix A2),
+    CLV against Pinnacle's close x 1e6 (null when the play has none).
     `filters` lists the button groups: name, labels and the row column each
     reads (the tables' own columns, except Price). `updatedAt` must equal
     results.json's: the page ignores this file when they differ."""
     rows = sorted((r for r in log.values() if r["status"] in ("graded", "void")), key=lambda r: r["start"])
-    days, props, players, teams, stats, starts, out = {}, {}, {}, {}, {}, {}, []
+    days, props, players, teams, stats, starts, games, out = {}, {}, {}, {}, {}, {}, {}, []
     ix = lambda table, v: table.setdefault(v, len(table))
     for r in rows:
         out.append(dim_idx(r) + [
@@ -462,7 +492,8 @@ def build_plays(log, now):
             ix(props, (r["game"], r["pid"], r["stat"])),
             ix(players, r["player"]), ix(teams, r.get("team") or ""), ix(stats, r["statLabel"]), r["line"],
             round(r["first_edge"] * 1e4), r["first_books"], r.get("last_odds"), r.get("actual"), ix(starts, r["start"]),
-            price_filter_idx(r["first_odds"]), true_filter_idx(r["first_true"])])
+            price_filter_idx(r["first_odds"]), true_filter_idx(r["first_true"]),
+            ix(games, r["game"]), None if pin_clv(r) is None else round(pin_clv(r) * 1e6)])
     filters = [{"name": n, "labels": l, "col": i} for i, (n, _, l) in enumerate(DIMS)]
     filters[-1] = {"name": "Price", "labels": [l for l, _ in PRICE_FILTER], "col": 21}
     filters.append({"name": "True prob when first flagged", "labels": TRUE_FILTER, "col": 22})
@@ -536,6 +567,36 @@ def run_grading(logs, comps, index, now):
 REGRADE_MARK = "data/regrade_dnp.json"
 
 
+PIN_BACKFILL = "data/pin_close_backfill.json"   # one-time, from git history (fix A2, Dec 3, 2026)
+
+
+def pin_closes(pin_data):
+    """Pinnacle's line and no-vig P(over) per prop in this pull, for games not yet started:
+    'game|pid|stat' -> [asOf, line, p]."""
+    out = {}
+    if not pin_data:
+        return out
+    for p in pin_data.get("props", []):
+        pin, at = p.get("pin"), p.get("asOf", pin_data.get("pulledAt"))
+        if pin and p.get("start") and at and parse(at) < parse(p["start"]):
+            out[f'{p["game"]}|{p["pid"]}|{p["stat"]}'] = [at, pin["l"], pin["p"]]
+    return out
+
+
+def record_pin_close(log, closes):
+    """Keep on each play Pinnacle's latest pre-kickoff line and no-vig P(over) for its prop
+    (pin_l, pin_p, pin_at): the close for the Pinnacle CLV on Results. Records only."""
+    n = 0
+    for row in log.values():
+        c = closes.get(f'{row["game"]}|{row["pid"]}|{row["stat"]}')
+        if not c or parse(c[0]) >= parse(row["start"]):
+            continue
+        if row.get("pin_at") is None or parse(c[0]) > parse(row["pin_at"]):
+            row["pin_at"], row["pin_l"], row["pin_p"] = c
+            n += 1
+    return n
+
+
 def run_regrade_once(named_logs, now, mark=None):
     """Run regrade_dnp() once over every log (Dec 1, 2026). Needs the snap counts: if they
     can't be downloaded it does nothing and tries again next run. Returns the record main()
@@ -567,6 +628,11 @@ def main():
         vers.append((name, data, log, log_p, out_p))
         print(f"{name}: logged {added} new plays, updated {updated}")
     d = {v[0]: v[1] for v in vers}
+    # Pinnacle's close for every play (fix A2): the one-time backfill, then this pull
+    closes = load(PIN_BACKFILL, {}).get("closes", {})
+    closes.update(pin_closes(d.get("pinnacle")))
+    for name, _, log, _, _ in vers:
+        print(f"{name}: Pinnacle close recorded on {record_pin_close(log, closes)} plays")
     for name, path in EXTRA_DATA.items():
         x = load(path, None)
         if x is not None:

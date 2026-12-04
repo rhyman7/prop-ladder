@@ -58,7 +58,9 @@ const PL = (() => {
     });
   }
   // Results page: the same summary track.py's summarize() makes, from results_plays.json rows
-  // ([6 breakdown indexes, first price, true x1e4, last true x1e6, result 0/1/2/3, day, prop, …]).
+  // ([6 breakdown indexes, first price, true x1e4, last true x1e6, result 0/1/2/3, day, prop, …,
+  // game at 23, Pinnacle CLV x1e6 or null at 24]). ROI SE clustered by game (fix A2, Dec 3, 2026;
+  // files from before then have no column 23 and fall back to the prop).
   // Void plays (result 3) are left out, as they are there.
   const r4 = (x) => Math.round(x * 1e4) / 1e4;
   function cents(a) {            // profit on $10 in cents, rounded like Python (halves to even)
@@ -71,16 +73,18 @@ const PL = (() => {
     const n = rows.length;
     if (!n) return null;
     let w = 0, l = 0, p = 0, pc = 0, expW = 0, expP = 0, clv = 0, beat = 0;
-    const by = new Map(), daily = days ? days.map(() => 0) : null;
+    const by = new Map(), daily = days ? days.map(() => 0) : null, pin = [];
     for (const r of rows) {
       const a = r[6], t = r[7] / 1e4, win = a > 0 ? a / 10 : 1000 / -a;
       const c = r[8] / 1e6 - (a > 0 ? 100 / (a + 100) : -a / (-a + 100));
       clv += c; if (c > 0) beat++;
+      if (r[24] != null) pin.push([r[23], r[24] / 1e6]);
       if (r[9] === 2) { p++; continue; }
       const pf = r[9] === 1 ? cents(a) : -1000;
       if (r[9] === 1) w++; else l++;
       pc += pf; expW += t; expP += t * win - (1 - t) * 10;
-      const k = by.get(r[11]) || [0, 0]; k[0] += pf / 100; k[1] += 10; by.set(r[11], k);
+      const g = r[23] != null ? r[23] : r[11];
+      const k = by.get(g) || [0, 0]; k[0] += pf / 100; k[1] += 10; by.set(g, k);
       if (daily) daily[r[10]] += pf;
     }
     const staked = 10 * (w + l), profit = pc / 100;
@@ -92,7 +96,14 @@ const PL = (() => {
     }
     const out = { n, w, l, p, profit, roi: staked ? r4(profit / staked) : null, roiSE: se,
       winRate: w + l ? r4(w / (w + l)) : null, expWinRate: w + l ? r4(expW / (w + l)) : null,
-      expProfit: Math.round(expP * 100) / 100, clv: r4(clv / n), beatClose: r4(beat / n) };
+      expProfit: Math.round(expP * 100) / 100, clv: r4(clv / n), beatClose: r4(beat / n),
+      pclv: null, pclvSE: null, pclvN: pin.length, pclvBeat: null };
+    if (pin.length) {             // CLV against Pinnacle's close, SE clustered by game (as track.py)
+      const mu = pin.reduce((s, x) => s + x[1], 0) / pin.length, g = new Map();
+      for (const [k, x] of pin) g.set(k, (g.get(k) || 0) + x - mu);
+      out.pclv = r4(mu); out.pclvBeat = r4(pin.filter((x) => x[1] > 0).length / pin.length);
+      if (g.size > 1) { let ss = 0; for (const v of g.values()) ss += v * v; out.pclvSE = r4(Math.sqrt(g.size / (g.size - 1) * ss) / pin.length); }
+    }
     if (daily) {
       const seen = new Set(rows.map((r) => r[10])); let run = 0; out.curve = [];
       days.forEach((d, i) => { if (seen.has(i)) { run += daily[i]; out.curve.push({ date: d, profit: run / 100 }); } });
