@@ -79,13 +79,13 @@ td[colspan]{grid-column:1/-1}td[colspan]::before{content:none!important}
 .m-ladder th{font-size:20px;align-self:center}
 .m-ladder td.na:nth-child(n+5){display:none}
 .m-ladder td:nth-child(13){grid-column:1/span 2}
-.m-ladder tr>:nth-child(2)::before{content:"True prob"}.m-ladder tr>:nth-child(3)::before{content:"Fair odds"}.m-ladder tr>:nth-child(4)::before{content:"Books"}.m-ladder tr>:nth-child(5)::before{content:"DK price"}.m-ladder tr>:nth-child(6)::before{content:"DK implied"}.m-ladder tr>:nth-child(7)::before{content:"DK edge"}.m-ladder tr>:nth-child(8)::before{content:"DK EV / $10"}.m-ladder tr>:nth-child(9)::before{content:"FD price"}.m-ladder tr>:nth-child(10)::before{content:"FD implied"}.m-ladder tr>:nth-child(11)::before{content:"FD edge"}.m-ladder tr>:nth-child(12)::before{content:"FD EV / $10"}.m-ladder tr>:nth-child(13)::before{content:"Kalshi (after fee)"}.m-ladder tr>:nth-child(14)::before{content:"Kalshi edge"}.m-ladder tr>:nth-child(15)::before{content:"Kalshi EV / $10"}
+.m-ladder tr>:nth-child(2)::before{content:"Model chance"}.m-ladder tr>:nth-child(3)::before{content:"Fair odds"}.m-ladder tr>:nth-child(4)::before{content:"Books"}.m-ladder tr>:nth-child(5)::before{content:"DK price"}.m-ladder tr>:nth-child(6)::before{content:"DK implied"}.m-ladder tr>:nth-child(7)::before{content:"DK edge"}.m-ladder tr>:nth-child(8)::before{content:"DK EV / $10"}.m-ladder tr>:nth-child(9)::before{content:"FD price"}.m-ladder tr>:nth-child(10)::before{content:"FD implied"}.m-ladder tr>:nth-child(11)::before{content:"FD edge"}.m-ladder tr>:nth-child(12)::before{content:"FD EV / $10"}.m-ladder tr>:nth-child(13)::before{content:"Kalshi (after fee)"}.m-ladder tr>:nth-child(14)::before{content:"Kalshi edge"}.m-ladder tr>:nth-child(15)::before{content:"Kalshi EV / $10"}
 .m-plays tr{grid-template-columns:repeat(3,minmax(0,1fr))}
 .m-plays td:nth-child(1){grid-column:1;grid-row:1;align-self:center}
 .m-plays td:nth-child(2){grid-column:2/-1;grid-row:1;font-size:16px;align-self:center}
 .m-plays td:nth-child(3),.m-plays td:nth-child(10){grid-column:1/-1}
 .m-plays td.wr{min-width:0}
-.m-plays tr>:nth-child(4)::before{content:"Book"}.m-plays tr>:nth-child(5)::before{content:"Price"}.m-plays tr>:nth-child(6)::before{content:"Book implied"}.m-plays tr>:nth-child(7)::before{content:"True prob"}.m-plays tr>:nth-child(8)::before{content:"EV / $10"}.m-plays tr>:nth-child(9)::before{content:"Books"}.m-plays tr>:nth-child(10)::before{content:"Game"}
+.m-plays tr>:nth-child(4)::before{content:"Book"}.m-plays tr>:nth-child(5)::before{content:"Price"}.m-plays tr>:nth-child(6)::before{content:"Book implied"}.m-plays tr>:nth-child(7)::before{content:"Model chance"}.m-plays tr>:nth-child(8)::before{content:"EV / $10"}.m-plays tr>:nth-child(9)::before{content:"Books"}.m-plays tr>:nth-child(10)::before{content:"Game"}
 .m-plays tbody:not(.all) tr:nth-child(n+26){display:none}
 .m-more{display:block;margin:0;padding:8px 16px 16px}
 
@@ -254,3 +254,13 @@ html.edge-look div.eg-sortrow{display:flex}
 .eg-ph b{font-size:20px}
 .eg-best .bet{font-size:24px}
 }
+
+/* ---- Tested box (fix A1, Dec 2026): the record of the model chance, on the ladder and the
+   model-edge plays page, screen and print. Figures are written in the page (dated); the Fixed
+   and Pinnacle copies get their own live line from make_wide_pages.py. */
+.tested{margin:0 0 16px;padding:14px 18px;border-left:4px solid var(--warn);font-size:14px;line-height:1.5}
+.tested p{margin:0 0 6px;color:var(--muted)}
+.tested p.t-head{color:var(--ink);font-size:15px}
+.tested p.t-head b{color:var(--warn)}
+.tested b{color:var(--ink)}
+.tested p.t-foot{margin:0;font-size:13px}

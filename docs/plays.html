@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>All +EV plays · Prop Ladder · +EDGE</title>
+<title>Model-edge plays · Prop Ladder · +EDGE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css?v=20261129">
@@ -15,14 +15,21 @@
   <header>
     <div>
       <div class="wgb-eyebrow">Picks · Prop Ladder</div>
-      <h1>All +EV plays</h1>
-      <p class="sub">Every rung where the true probability beats the book's implied probability, best edge first.</p>
+      <h1>Model-edge plays</h1>
+      <p class="sub">Every rung where the model chance beats the book's implied probability, biggest edge first. Not proven: see below.</p>
     </div>
     <div class="hdr-right">
-      <nav aria-label="Pages"><a href="index.html">Prop Ladder</a><a href="plays.html" aria-current="page">All +EV plays</a></nav>
+      <nav aria-label="Pages"><a href="index.html">Prop Ladder</a><a href="plays.html" aria-current="page">Model-edge plays</a></nav>
       <p class="stamp" id="stamp">Loading prices…</p>
     </div>
   </header>
+
+  <aside class="card tested" id="tested" aria-label="How these numbers have done">
+    <p class="t-head"><b>Tested: these edges have lost money.</b> Use this page to compare prices, not as a list of bets.</p>
+    <p>Live, Nov 29 – Dec 3, 2026: <b>−6.4% ± 1.9%</b> per bet on 23,147 graded plays (DraftKings −10.3%, FanDuel −9.1%, Kalshi +0.9%). The model chance said 53.4%, the plays won 51.3%, and the books' own prices said 52.7%: it runs about 2 points high, in 9 of 10 bands.</p>
+    <p>Backtest, past ladders 60 minutes before each game: every sport lost on all model-edge plays (NFL −9.8%, NBA −7.0%, college football −15.2%, college basketball −7.2%) and on the sweet spot (edge 3–5%, −100 to −499; NBA −4.0% ± 0.7% on 11,346 plays).</p>
+    <p class="t-foot">Figures as of Dec 3, 2026. A fix to the number is being tested.</p>
+  </aside>
 
   <section class="card controls" aria-label="Filters">
     <div class="field"><span class="lbl">Sport</span><div class="pills" id="sports"></div></div>
@@ -33,7 +40,7 @@
     <div class="field"><span class="lbl">Book</span><div class="pills" id="books"></div></div>
     <div class="field"><span class="lbl">Minimum edge</span><div class="pills" id="mins"></div></div>
     <div class="field"><span class="lbl">Price</span><div class="pills" id="prices"></div><span class="hint">Pick one or more ranges</span></div>
-    <div class="field"><span class="lbl">Books behind true prob</span><div class="pills" id="basis"></div><span class="hint">More books = a firmer number</span></div>
+    <div class="field"><span class="lbl">Books behind model chance</span><div class="pills" id="basis"></div><span class="hint">More books = a firmer number</span></div>
     <div class="field"><span class="lbl">Profit boost</span><div class="pills" id="boosts"></div></div>
   </section>
 
@@ -49,7 +56,7 @@
       <table class="fit m-plays">
         <thead><tr id="head">
           <th scope="col" data-k="edge">Edge</th><th scope="col" class="l wr" data-k="player" data-first="asc">Player</th><th scope="col" class="l wr" data-k="bet" data-first="asc">Bet</th><th scope="col" class="l" data-k="book" data-first="asc">Book</th>
-          <th scope="col" data-k="price">Price</th><th scope="col" class="wr" data-k="be">Book implied</th><th scope="col" class="wr" data-k="p">True prob</th><th scope="col" data-k="ev">EV / $10</th>
+          <th scope="col" data-k="price">Price</th><th scope="col" class="wr" data-k="be">Book implied</th><th scope="col" class="wr" data-k="p">Model chance</th><th scope="col" data-k="ev">EV / $10</th>
           <th scope="col" data-k="n">Books</th><th scope="col" class="l" data-k="game" data-first="asc">Game</th>
         </tr></thead>
         <tbody id="rows"></tbody>
@@ -60,10 +67,10 @@
   </section>
 
   <footer class="legend">
-    <span>Edge = true prob − book implied (after the boost). Click a player for the full ladder.</span>
-    <span>"1 source" = only one book quotes both sides of that prop, so its true probability rests on that single book. Treat those edges as rough.</span>
+    <span>Edge = model chance − book implied (after the boost). Click a player for the full ladder.</span>
+    <span>"1 source" = only one book quotes both sides of that prop, so its model chance rests on that single book. Treat those edges as rough.</span>
     <span>Kalshi (NFL and NBA only): price includes Kalshi's taker fee; no boosts. If the player doesn't play, Kalshi settles No: Overs lose.</span>
-    <span>True prob = median of the books posting that rung, each with its own vig removed. Untested so far: logging results will show how well it holds.</span>
+    <span>Model chance = median of the books posting that rung, each with its own vig removed. Tested: it runs high and its edges have lost (box above).</span>
   </footer>
 </div>
 <script src="common.js"></script>
@@ -202,7 +209,7 @@
     }).join('');
     egShown = 24; egCards(sorted.slice(0, MAX_ROWS));
     if (EG) {
-      const SO = [['edge', 'Best edge', 'desc'], ['ev', 'EV per $1', 'desc'], ['p', 'True prob', 'desc'], ['game', 'Kickoff', 'asc']];
+      const SO = [['edge', 'Best edge', 'desc'], ['ev', 'EV per $1', 'desc'], ['p', 'Model chance', 'desc'], ['game', 'Kickoff', 'asc']];
       $('egSort').innerHTML = SO.map(([k, l]) => `<button type="button" aria-pressed="${S.sort.key === k}" data-k="${k}">${l}</button>`).join('');
       $('egSort').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const o = SO.find((x) => x[0] === b.dataset.k); S.sort = { key: o[0], dir: o[2] }; render(); };
     }
@@ -226,8 +233,8 @@
       return `<a class="card eg-play" href="${link}"><div class="top"><span class="eg-tm sm">${PL.esc(tm)}</span><div class="who"><b>${PL.esc(x.p.player)}</b><small>${g ? PL.esc(g.away.abbr + ' @ ' + g.home.abbr) + ' · ' : ''}${PL.when(x.p.start)}</small></div><span class="eg-eb">${PL.signedPct(x.edge)}</span></div>` +
         `<div class="bet">${PL.esc(bet)} <span>· ${BN[x.bk]} ${PL.fmtOdds(x.odds)}${x.bk === 'ka' ? ` (${x.side === 'o' ? 'Yes' : 'No'} ${x.r['kp' + x.side]}¢ + fee)` : ''}</span></div>` +
         `<div class="eg-vs"><i style="width:${be.toFixed(1)}%"></i><em style="left:${be.toFixed(1)}%;width:${Math.max(0, tp - be).toFixed(1)}%"></em></div>` +
-        `<div class="nums"><span>Book implied <b>${PL.pct(x.be)}</b></span><span>True prob <b>${PL.pct(x.pTrue)}</b></span><span>EV per $1 <b class="pos">${(x.ev >= 0 ? '+$' : '−$') + Math.abs(x.ev / 10).toFixed(2)}</b></span></div>` +
-        `<div class="nums"><span>${x.r.n} book${x.r.n === 1 ? '' : 's'} behind the true prob${x.r.sf ? ' · ' + x.r.ns + ' sharp' : ''}</span>${flag}</div></a>`;
+        `<div class="nums"><span>Book implied <b>${PL.pct(x.be)}</b></span><span>Model chance <b>${PL.pct(x.pTrue)}</b></span><span>EV per $1 <b class="pos">${(x.ev >= 0 ? '+$' : '−$') + Math.abs(x.ev / 10).toFixed(2)}</b></span></div>` +
+        `<div class="nums"><span>${x.r.n} book${x.r.n === 1 ? '' : 's'} behind the model chance${x.r.sf ? ' · ' + x.r.ns + ' sharp' : ''}</span>${flag}</div></a>`;
     }).join('');
     $('egMoreP').hidden = rows.length <= egShown;
   }
