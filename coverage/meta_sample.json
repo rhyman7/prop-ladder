@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "14",
+   "teamID": "2335",
    "names": {
-    "long": "Los Angeles Rams",
-    "short": "LAR"
+    "long": "Liberty Flames",
+    "short": "LIB"
    }
   },
   "away": {
-   "teamID": "12",
+   "teamID": "55",
    "names": {
-    "long": "Kansas City Chiefs",
-    "short": "KC"
+    "long": "Jacksonville State Gamecocks",
+    "short": "JXST"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-04T01:15:00Z"
+  "startsAt": "2026-12-04T23:00:00Z"
  },
  "players_first3": {
-  "BLAKE_CORUM_NFL": {
-   "name": "Blake Corum",
-   "teamID": "14"
+  "KAM_DAVIS_NCAAF": {
+   "name": "Kam Davis",
+   "teamID": "2335"
   },
-  "KENNETH_WALKER_NFL": {
-   "name": "Kenneth Walker III",
-   "teamID": "12"
+  "ETHAN_VASKO_NCAAF": {
+   "name": "Ethan Vasko",
+   "teamID": "2335"
   },
-  "KYREN_WILLIAMS_NFL": {
-   "name": "Kyren Williams",
-   "teamID": "14"
+  "DESHAWN_PURDIE_NCAAF": {
+   "name": "Deshawn Purdie",
+   "teamID": "2335"
   }
  }
 }
