@@ -262,7 +262,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
 - Ryan bets DraftKings and FanDuel ($10 units, with profit boosts) and, from
   Nov 25, 2026, Kalshi (asked for; check it is available in his state).
 - Coverage and fairOdds checks: `scripts/coverage_test.py`,
-  `scripts/fairodds_check.py` (manual Actions, reports in `coverage/`).
+  `scripts/fairodds_check.py` (were manual Actions, retired Dec 4, 2026 by fix D5; scripts and reports in `coverage/` kept).
 - Mockup: Prop Ladder design canvas on claude.ai (Nov 24, 2026).
 
 ## Site bar (Nov 26, 2026)
@@ -386,3 +386,13 @@ opt in and is unchanged (and still not linked).
 - The Referee log (NBA and college basketball officials, fouls and free throws, and the NBA's posted
   assignments) now lives in **rhyman7/bb-value-board** (`scripts/refs_log.py`, workflow **Referee log**,
   `data/refs/`). It ran here briefly on Dec 3, 2026; no data was saved here before the move.
+
+## Retired workflows (fix D5, Dec 4, 2026)
+
+Ryan approved the list in the Project doc `claude/d5-workflow-inventory-2026-12-04.md`. These by-hand
+probe and debug Actions were finished; their workflow files are deleted and their scripts kept under
+`scripts/`, so any can be re-added from git history: Coverage test (`coverage_test.py`), Debug odd IDs
+(`debug_ids.py`), Debug one prop (`debug_prop.py`), ESPN probe (`espn_probe.py`), fairOdds check
+(`fairodds_check.py`), Kalshi discovery (`kalshi_discover.py`), PinnOdds probe (`pinnodds_probe.py`;
+PinnOdds is no longer used). **Refresh prices** and **Past ladders pull** (backtest data for fix E1) stay.
+
