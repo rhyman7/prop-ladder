@@ -16,6 +16,9 @@ Run after build.py (same workflow). Uses docs/data.json as the current market.
   for nflverse's snap counts (scripts/nfl_snaps.py): played = graded on the stat as 0 at
   every book; sat out = void. Before Dec 1 Kalshi DNPs were graded as NO and NFL zero-stat
   players were voided at DK/FD; regrade_dnp() fixed the existing logs once.
+- Re-check (fix B7, Dec 3, 2026): graded and void plays, and head-to-head rungs, are settled
+  again from a fresh box score at 28 and 52 hours after kickoff, to catch stat corrections; a
+  changed result is re-settled and noted on the row (run_recheck()).
 - The SportsGameOdds-era logs (data/sgo/, moved there by archive_sgo.py) log nothing
   new; their plays still pending are graded the same way through data/sgo/games_index.json.
 Log: data/plays_log.json (not served). Summary: docs/results.json, plus
@@ -194,6 +197,129 @@ def resolve_await(log, now):
             void(row, now)
         n += 1
     return n
+
+
+# Re-check after stat corrections (fix B7, Dec 3, 2026). ESPN's box score is read once, about
+# 4 hours after kickoff, and stats are sometimes corrected later (the Dec 3 review found about
+# 19 flipped results). Each graded or void play, and each head-to-head rung, is settled again
+# from a fresh box score at RECHECK_H hours after kickoff (one pass per entry), with the same
+# rules as the first settlement. A changed result is re-settled and noted on the row.
+RECHECK_H = (28, 52)      # hours after kickoff: about 1 and 2 days after the first grading
+RECHECK_MIN_GAP_H = 12    # never re-check a play graded less than this long ago
+MAX_RECHECK = int(os.environ.get("MAX_RECHECK", 40))   # games re-read per run (ESPN is free)
+RECHECK_STOP_DAYS = 9     # games_index.json keeps 10 days; a game ESPN can't serve is dropped after this
+
+
+def recheck_due(start, graded_at, done, now):
+    """True when the entry's next re-check pass is due (done = passes already run)."""
+    age = now - parse(start)
+    if done >= len(RECHECK_H) or age < timedelta(hours=RECHECK_H[done]) or age > timedelta(days=RECHECK_STOP_DAYS):
+        return False
+    return graded_at is None or now - parse(graded_at) >= timedelta(hours=RECHECK_MIN_GAP_H)
+
+
+def recheck_games(logs, comps, index, now):
+    games = {r["game"] for log in logs for r in log.values() if r["status"] in ("graded", "void")
+             and r.get("graded_at") and recheck_due(r["start"], r["graded_at"], r.get("rechk", 0), now)}
+    games |= {k.split("|")[0] for comp in comps for k, c in comp.items()
+              if c.get("r") in (0, 1, "v") and recheck_due(c["s"], None, c.get("rk", 0), now)}
+    return sorted((g for g in games if g in index), key=lambda g: index[g].get("start") or "")[:MAX_RECHECK]
+
+
+def resettle(row, box, now):
+    """Settle one graded/void play again from a fresh box score. Returns the change note, or
+    None when the result stands. 'skip' when the box can't say yet (try the pass again)."""
+    state, score = final_score(box, row["player"], row["stat"])
+    if state == "wait":
+        return "skip"
+    if state == "dnp":
+        out = dnp_outcome(row["sport"], row["start"], row.get("team"), row["player"], now)
+        if out == "await":
+            return "skip"
+        state, score = ("final", 0.0) if out == "zero" and row["stat"] in FOOTBALL_STATS else ("void", None)
+    if state == "void":
+        new = ("void", None)
+    else:
+        ln = float(row["line"])
+        new = ("push" if score == ln else "win" if (score > ln) == (row["side"] == "o") else "loss", score)
+    old = (row["result"], row.get("actual"), row.get("profit"))
+    if new[0] == old[0]:
+        if new[1] != old[1]:
+            row["actual"] = new[1]   # corrected stat, same result: keep the stat, nothing to note
+        return None
+    if state == "void":
+        void(row, now)
+    else:
+        settle(row, score, now)
+    note = {"at": now.isoformat(timespec="seconds"), "from": old[0], "fromActual": old[1], "fromProfit": old[2],
+            "to": row["result"], "toActual": row.get("actual")}
+    row.setdefault("corrections", []).append(note)
+    return note
+
+
+def recheck_compare(key, c, box, now):
+    game, pid, stat, line = key.split("|")
+    name = c.get("nm") or ((c.get("_idx") or {}).get(pid))
+    state, score = final_score(box, name, stat) if name else ("wait", None)
+    if state == "wait":
+        return "skip"
+    if state == "dnp":
+        out = dnp_outcome(c.get("sp"), c["s"], None, name, now)
+        if out == "await":
+            return "skip"
+        state, score = ("final", 0.0) if out == "zero" and stat in FOOTBALL_STATS else ("void", None)
+    r = "v" if state == "void" else (1 if score > float(line) else 0)
+    if r == c["r"]:
+        return None
+    c.setdefault("rc", []).append([c["r"], now.isoformat(timespec="seconds")])
+    c["r"] = r
+    return r
+
+
+def run_recheck(named_logs, comps, index, now):
+    """One re-check pass for every entry that is due (fix B7). Returns {log name: [changes]}."""
+    games = recheck_games([l for _, l in named_logs], comps, index, now)
+    if not games:
+        return {}
+    boxes = espn_grade.fetch_boxes(games, index)
+    changes = {}
+    for name, log in named_logs:
+        for row in log.values():
+            if row["game"] not in boxes or row["status"] not in ("graded", "void") or not row.get("graded_at"):
+                continue
+            k = row.get("rechk", 0)
+            if not recheck_due(row["start"], row["graded_at"], k, now):
+                continue
+            note = resettle(row, boxes[row["game"]], now)
+            if note == "skip":
+                continue
+            row["rechk"] = k + 1
+            if note:
+                changes.setdefault(name, []).append((row, note))
+    for comp in comps:
+        for key, c in comp.items():
+            game = key.split("|")[0]
+            if game not in boxes or c.get("r") not in (0, 1, "v"):
+                continue
+            k = c.get("rk", 0)
+            if not recheck_due(c["s"], None, k, now):
+                continue
+            c["_idx"] = (index.get(game) or {}).get("players") or {}
+            ch = recheck_compare(key, c, boxes[game], now)
+            c.pop("_idx", None)
+            if ch == "skip":
+                continue
+            c["rk"] = k + 1
+            if ch is not None:
+                changes.setdefault("head-to-head", []).append((key, ch))
+    print(f"re-check after stat corrections: {len(games)} games re-read, {len(boxes)} box scores")
+    for name, ch in changes.items():
+        print(f"  {name}: {len(ch)} result(s) changed")
+        if name != "head-to-head":
+            for row, n in ch[:50]:
+                print(f"    {row['player']} {row['statLabel']} {row['line']} {row['side']} {row['book']}: "
+                      f"{n['from']} ({n['fromActual']}) -> {n['to']} ({n['toActual']})")
+    return changes
 
 
 def regrade_dnp(log, now):
@@ -643,8 +769,10 @@ def main():
         if "9-book" in d and other in d:
             print(f"compare {other}: {log_compare(comp, d['9-book'], d[other], use)} rungs updated, {len(comp)} tracked")
         comps.append((other, comp, log_p, out_p))
-    due, found = run_grading([v[2] for v in vers], [c[1] for c in comps], load("data/games_index.json", {}), now)
+    index = load("data/games_index.json", {})
+    due, found = run_grading([v[2] for v in vers], [c[1] for c in comps], index, now)
     print(f"grading: {due} games due, {found} box scores read from ESPN")
+    run_recheck([(v[0], v[2]) for v in vers], [c[1] for c in comps], index, now)
     redo = run_regrade_once([(v[0], v[2]) for v in vers], now)
     for name, data, log, log_p, out_p in vers:
         save(log_p, log)
