@@ -1,0 +1,714 @@
+{
+ "accounting": {
+  "plays": 33713,
+  "push_out": 1,
+  "status_graded": 23167,
+  "status_pending": 9522,
+  "status_void": 1024,
+  "unmatched_sport_A": 0,
+  "usable": 23166
+ },
+ "chosen": null,
+ "gaps_A": {
+  "CFB": [
+   0.0148,
+   0.0184,
+   0.0304,
+   0.0381,
+   0.0396,
+   0.0389,
+   0.0565,
+   0.066,
+   0.0661,
+   0.0673
+  ],
+  "NBA": [
+   0.0038,
+   0.0066,
+   0.0131,
+   0.0135,
+   0.0164,
+   0.0197,
+   0.0305,
+   0.0349,
+   0.0448,
+   0.0506
+  ],
+  "NCAAB": [
+   0.0108,
+   0.01,
+   0.015,
+   0.014,
+   0.0179,
+   0.0234,
+   0.0416,
+   0.0513,
+   0.0551,
+   0.0568
+  ],
+  "NCAAF": [
+   0.0148,
+   0.0184,
+   0.0304,
+   0.0381,
+   0.0396,
+   0.0389,
+   0.0565,
+   0.066,
+   0.0661,
+   0.0673
+  ],
+  "NFL": [
+   0.0071,
+   0.0083,
+   0.007,
+   0.0147,
+   0.02,
+   0.0241,
+   0.0418,
+   0.0496,
+   0.0476,
+   0.0396
+  ]
+ },
+ "gaps_B": {
+  "CFB": [
+   0.0156,
+   -0.0072,
+   -0.0274,
+   0.0238,
+   0.0519,
+   -0.0208,
+   0.02,
+   -0.0007,
+   0.017,
+   0.0366
+  ],
+  "NBA": [
+   0.0153,
+   -0.0011,
+   -0.0124,
+   0.0145,
+   0.0729,
+   -0.0052,
+   0.0204,
+   0.007,
+   0.0296,
+   0.0369
+  ],
+  "NCAAB": [
+   0.0156,
+   -0.0072,
+   -0.0274,
+   0.0238,
+   0.0519,
+   -0.0208,
+   0.02,
+   -0.0007,
+   0.017,
+   0.0366
+  ],
+  "NCAAF": [
+   0.0156,
+   -0.0072,
+   -0.0274,
+   0.0238,
+   0.0519,
+   -0.0208,
+   0.02,
+   -0.0007,
+   0.017,
+   0.0366
+  ],
+  "NFL": [
+   0.0159,
+   -0.0146,
+   -0.0274,
+   0.0238,
+   0.0519,
+   -0.0208,
+   0.0146,
+   -0.0195,
+   -0.0224,
+   0.0366
+  ]
+ },
+ "settings": {
+  "cut": "2026-12-02T00:00:00Z",
+  "forward": [
+   "2026-12-04T05:00:00Z",
+   "2026-12-17T23:59:59Z"
+  ],
+  "min_B": 300,
+  "min_band": 200,
+  "nboot": 2000,
+  "seed": 20261203
+ },
+ "tuning": {
+  "A": {
+   "bad_bands_cur": 2,
+   "bad_bands_ver": 1,
+   "bands_cur": [
+    {
+     "band": "0-9",
+     "cleared": 0.0348,
+     "n": 1926,
+     "off": true,
+     "se": 0.0058,
+     "stated": 0.0504
+    },
+    {
+     "band": "10-19",
+     "cleared": 0.1532,
+     "n": 1142,
+     "off": false,
+     "se": 0.0194,
+     "stated": 0.146
+    },
+    {
+     "band": "20-29",
+     "cleared": 0.2725,
+     "n": 723,
+     "off": false,
+     "se": 0.0274,
+     "stated": 0.2451
+    },
+    {
+     "band": "30-39",
+     "cleared": 0.3253,
+     "n": 624,
+     "off": false,
+     "se": 0.0208,
+     "stated": 0.3492
+    },
+    {
+     "band": "40-49",
+     "cleared": 0.4,
+     "n": 705,
+     "off": false,
+     "se": 0.029,
+     "stated": 0.4519
+    },
+    {
+     "band": "50-59",
+     "cleared": 0.5718,
+     "n": 745,
+     "off": false,
+     "se": 0.0184,
+     "stated": 0.551
+    },
+    {
+     "band": "60-69",
+     "cleared": 0.6321,
+     "n": 1003,
+     "off": false,
+     "se": 0.0235,
+     "stated": 0.6521
+    },
+    {
+     "band": "70-79",
+     "cleared": 0.7555,
+     "n": 1358,
+     "off": false,
+     "se": 0.0203,
+     "stated": 0.7548
+    },
+    {
+     "band": "80-89",
+     "cleared": 0.8357,
+     "n": 2021,
+     "off": false,
+     "se": 0.0199,
+     "stated": 0.8527
+    },
+    {
+     "band": "90-99",
+     "cleared": 0.9002,
+     "n": 1593,
+     "off": true,
+     "se": 0.0156,
+     "stated": 0.9367
+    }
+   ],
+   "bands_ver": [
+    {
+     "band": "0-9",
+     "cleared": 0.038,
+     "n": 2024,
+     "off": false,
+     "se": 0.0056,
+     "stated": 0.0473
+    },
+    {
+     "band": "10-19",
+     "cleared": 0.1701,
+     "n": 1164,
+     "off": false,
+     "se": 0.022,
+     "stated": 0.1479
+    },
+    {
+     "band": "20-29",
+     "cleared": 0.2731,
+     "n": 703,
+     "off": false,
+     "se": 0.0218,
+     "stated": 0.2491
+    },
+    {
+     "band": "30-39",
+     "cleared": 0.3445,
+     "n": 627,
+     "off": false,
+     "se": 0.0246,
+     "stated": 0.3514
+    },
+    {
+     "band": "40-49",
+     "cleared": 0.4232,
+     "n": 723,
+     "off": false,
+     "se": 0.0292,
+     "stated": 0.451
+    },
+    {
+     "band": "50-59",
+     "cleared": 0.5735,
+     "n": 898,
+     "off": false,
+     "se": 0.016,
+     "stated": 0.5558
+    },
+    {
+     "band": "60-69",
+     "cleared": 0.6746,
+     "n": 1134,
+     "off": false,
+     "se": 0.0213,
+     "stated": 0.6506
+    },
+    {
+     "band": "70-79",
+     "cleared": 0.7941,
+     "n": 1748,
+     "off": true,
+     "se": 0.0172,
+     "stated": 0.7541
+    },
+    {
+     "band": "80-89",
+     "cleared": 0.8707,
+     "n": 2297,
+     "off": false,
+     "se": 0.0171,
+     "stated": 0.8528
+    },
+    {
+     "band": "90-99",
+     "cleared": 0.9119,
+     "n": 522,
+     "off": false,
+     "se": 0.0211,
+     "stated": 0.9166
+    }
+   ],
+   "better": {
+    "bad_bands": true,
+    "brier": false,
+    "roi_dk": true,
+    "roi_fd": true,
+    "roi_ka": true
+   },
+   "better_1se": {
+    "bad_bands": true,
+    "brier": false,
+    "roi_dk": false,
+    "roi_fd": false,
+    "roi_ka": true
+   },
+   "book_minus_current": -9.4e-05,
+   "book_minus_current_se": 0.000174,
+   "brier_gap": 0.000126,
+   "brier_se": 0.000761,
+   "by_sport": {
+    "NBA": {
+     "brier_gap": -0.000369,
+     "brier_se": 0.00097,
+     "n": 7862,
+     "n_ver": 1042,
+     "roi_cur": -0.0414,
+     "roi_ver": 0.189
+    },
+    "NCAAB": {
+     "brier_gap": -0.003971,
+     "brier_se": 0.002013,
+     "n": 119,
+     "n_ver": 33,
+     "roi_cur": -0.0645,
+     "roi_ver": -0.4939
+    },
+    "NFL": {
+     "brier_gap": 0.001259,
+     "brier_se": 0.001257,
+     "n": 3859,
+     "n_ver": 665,
+     "roi_cur": -0.0643,
+     "roi_ver": 0.0642
+    }
+   },
+   "dropped": 10100,
+   "games": 39,
+   "logloss_gap": -0.000927,
+   "logloss_se": 0.002969,
+   "murphy_cur": {
+    "reliability": 0.000571,
+    "resolution": 0.101922,
+    "uncertainty": 0.249676
+   },
+   "murphy_ver": {
+    "reliability": 0.000524,
+    "resolution": 0.101787,
+    "uncertainty": 0.249676
+   },
+   "n": 11840,
+   "roi": {
+    "dk": {
+     "cur": -0.1113,
+     "gap": 0.0543,
+     "n_cur": 4089,
+     "n_ver": 443,
+     "se": 0.1469,
+     "ver": -0.057
+    },
+    "fd": {
+     "cur": -0.0828,
+     "gap": 0.1567,
+     "n_cur": 3643,
+     "n_ver": 396,
+     "se": 0.1578,
+     "ver": 0.0739
+    },
+    "ka": {
+     "cur": 0.0426,
+     "gap": 0.2008,
+     "n_cur": 4108,
+     "n_ver": 901,
+     "se": 0.1312,
+     "ver": 0.2435
+    }
+   },
+   "sweet_cur": {
+    "n": 140,
+    "roi": -0.0201,
+    "se": 0.0572
+   },
+   "sweet_ver": {
+    "n": 6,
+    "roi": -0.5118,
+    "se": 0.3088
+   },
+   "version_minus_book": 0.00022,
+   "version_minus_book_se": 0.000635
+  },
+  "B": {
+   "bad_bands_cur": 2,
+   "bad_bands_ver": 0,
+   "bands_cur": [
+    {
+     "band": "0-9",
+     "cleared": 0.0348,
+     "n": 1926,
+     "off": true,
+     "se": 0.0058,
+     "stated": 0.0504
+    },
+    {
+     "band": "10-19",
+     "cleared": 0.1532,
+     "n": 1142,
+     "off": false,
+     "se": 0.0194,
+     "stated": 0.146
+    },
+    {
+     "band": "20-29",
+     "cleared": 0.2725,
+     "n": 723,
+     "off": false,
+     "se": 0.0274,
+     "stated": 0.2451
+    },
+    {
+     "band": "30-39",
+     "cleared": 0.3253,
+     "n": 624,
+     "off": false,
+     "se": 0.0208,
+     "stated": 0.3492
+    },
+    {
+     "band": "40-49",
+     "cleared": 0.4,
+     "n": 705,
+     "off": false,
+     "se": 0.029,
+     "stated": 0.4519
+    },
+    {
+     "band": "50-59",
+     "cleared": 0.5718,
+     "n": 745,
+     "off": false,
+     "se": 0.0184,
+     "stated": 0.551
+    },
+    {
+     "band": "60-69",
+     "cleared": 0.6321,
+     "n": 1003,
+     "off": false,
+     "se": 0.0235,
+     "stated": 0.6521
+    },
+    {
+     "band": "70-79",
+     "cleared": 0.7555,
+     "n": 1358,
+     "off": false,
+     "se": 0.0203,
+     "stated": 0.7548
+    },
+    {
+     "band": "80-89",
+     "cleared": 0.8357,
+     "n": 2021,
+     "off": false,
+     "se": 0.0199,
+     "stated": 0.8527
+    },
+    {
+     "band": "90-99",
+     "cleared": 0.9002,
+     "n": 1593,
+     "off": true,
+     "se": 0.0156,
+     "stated": 0.9367
+    }
+   ],
+   "bands_ver": [
+    {
+     "band": "0-9",
+     "cleared": 0.0375,
+     "n": 1975,
+     "off": false,
+     "se": 0.006,
+     "stated": 0.0368
+    },
+    {
+     "band": "10-19",
+     "cleared": 0.1537,
+     "n": 1093,
+     "off": false,
+     "se": 0.0198,
+     "stated": 0.1451
+    },
+    {
+     "band": "20-29",
+     "cleared": 0.29,
+     "n": 1000,
+     "off": false,
+     "se": 0.0255,
+     "stated": 0.2507
+    },
+    {
+     "band": "30-39",
+     "cleared": 0.3538,
+     "n": 783,
+     "off": false,
+     "se": 0.0249,
+     "stated": 0.3548
+    },
+    {
+     "band": "40-49",
+     "cleared": 0.4585,
+     "n": 301,
+     "off": false,
+     "se": 0.0353,
+     "stated": 0.4284
+    },
+    {
+     "band": "50-59",
+     "cleared": 0.566,
+     "n": 954,
+     "off": false,
+     "se": 0.0171,
+     "stated": 0.5565
+    },
+    {
+     "band": "60-69",
+     "cleared": 0.6622,
+     "n": 891,
+     "off": false,
+     "se": 0.0253,
+     "stated": 0.648
+    },
+    {
+     "band": "70-79",
+     "cleared": 0.7948,
+     "n": 2032,
+     "off": false,
+     "se": 0.0211,
+     "stated": 0.7543
+    },
+    {
+     "band": "80-89",
+     "cleared": 0.8571,
+     "n": 2190,
+     "off": false,
+     "se": 0.0179,
+     "stated": 0.8596
+    },
+    {
+     "band": "90-99",
+     "cleared": 0.9082,
+     "n": 621,
+     "off": false,
+     "se": 0.0219,
+     "stated": 0.9176
+    }
+   ],
+   "better": {
+    "bad_bands": true,
+    "brier": false,
+    "roi_dk": true,
+    "roi_fd": true,
+    "roi_ka": true
+   },
+   "better_1se": {
+    "bad_bands": true,
+    "brier": false,
+    "roi_dk": true,
+    "roi_fd": true,
+    "roi_ka": false
+   },
+   "book_minus_current": -9.4e-05,
+   "book_minus_current_se": 0.000174,
+   "brier_gap": 0.000662,
+   "brier_se": 0.000782,
+   "by_sport": {
+    "NBA": {
+     "brier_gap": 0.000777,
+     "brier_se": 0.001145,
+     "n": 7862,
+     "n_ver": 2127,
+     "roi_cur": -0.0414,
+     "roi_ver": -0.0073
+    },
+    "NCAAB": {
+     "brier_gap": -0.000976,
+     "brier_se": 0.001267,
+     "n": 119,
+     "n_ver": 105,
+     "roi_cur": -0.0645,
+     "roi_ver": -0.0218
+    },
+    "NFL": {
+     "brier_gap": 0.000476,
+     "brier_se": 0.000727,
+     "n": 3859,
+     "n_ver": 1984,
+     "roi_cur": -0.0643,
+     "roi_ver": 0.0663
+    }
+   },
+   "dropped": 7624,
+   "games": 39,
+   "logloss_gap": 0.000598,
+   "logloss_se": 0.00295,
+   "murphy_cur": {
+    "reliability": 0.000571,
+    "resolution": 0.101922,
+    "uncertainty": 0.249676
+   },
+   "murphy_ver": {
+    "reliability": 0.00047,
+    "resolution": 0.101184,
+    "uncertainty": 0.249676
+   },
+   "n": 11840,
+   "roi": {
+    "dk": {
+     "cur": -0.1113,
+     "gap": 0.0845,
+     "n_cur": 4089,
+     "n_ver": 1239,
+     "se": 0.0493,
+     "ver": -0.0268
+    },
+    "fd": {
+     "cur": -0.0828,
+     "gap": 0.1355,
+     "n_cur": 3643,
+     "n_ver": 1177,
+     "se": 0.0525,
+     "ver": 0.0527
+    },
+    "ka": {
+     "cur": 0.0426,
+     "gap": 0.0046,
+     "n_cur": 4108,
+     "n_ver": 1800,
+     "se": 0.0359,
+     "ver": 0.0472
+    }
+   },
+   "sweet_cur": {
+    "n": 140,
+    "roi": -0.0201,
+    "se": 0.0572
+   },
+   "sweet_ver": {
+    "n": 86,
+    "roi": 0.0086,
+    "se": 0.0682
+   },
+   "version_minus_book": 0.000756,
+   "version_minus_book_se": 0.00068
+  }
+ },
+ "verdict": "nothing passed tuning; holdout not read",
+ "windows": {
+  "forward": {
+   "by_sport_book": {},
+   "games": 0,
+   "n": 0
+  },
+  "holdout": {
+   "by_sport_book": {
+    "NBA|dk": 3337,
+    "NBA|fd": 3789,
+    "NBA|ka": 3222,
+    "NCAAB|dk": 749,
+    "NCAAB|fd": 229,
+    "NCAAB|ka": 0
+   },
+   "games": 46,
+   "n": 11326
+  },
+  "tuning": {
+   "by_sport_book": {
+    "NBA|dk": 2673,
+    "NBA|fd": 2900,
+    "NBA|ka": 2289,
+    "NCAAB|dk": 119,
+    "NCAAB|fd": 0,
+    "NCAAB|ka": 0,
+    "NFL|dk": 1297,
+    "NFL|fd": 743,
+    "NFL|ka": 1819
+   },
+   "games": 39,
+   "n": 11840
+  }
+ }
+}

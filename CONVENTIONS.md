@@ -88,7 +88,12 @@ separate build with its own pages and its own play log, so the two stay comparab
 The true probabilities were tested in the Nov 29 backtest and the Dec 3 review: they run high in
 nearly every band and their edges lost, and the pages say so (the Tested box). Any
 change to the method follows the project's pre-set test rule once there is a
-logged history to test on. A past-ladder history for the backtest is pulled by
+logged history to test on. **Fix E1 (Dec 3, 2026), not kept:** lowering each play's number by its
+band's measured gap (from the backtest, or from the live log) calibrated better and its fewer plays
+did better on the live tuning window, but Brier got worse for both versions, so the holdout was not
+read and nothing changed (`experiments/e1_band_shrink/RESULTS.md`; plan and results in the Project
+docs `claude/plan-prop-ladder-band-shrink-2026-12-03.md` and
+`claude/prop-ladder-band-shrink-results-2026-12-03.md`). Test scripts live in `experiments/`. A past-ladder history for the backtest is pulled by
 `scripts/history_pull.py` (workflow **Past ladders pull**, Nov 29, 2026): NFL 2023-2025 and NBA
 2023-24 to 2025-26, the same ten books and markets, 60 minutes before each game, into
 `data/history/<LEAGUE>_<season>.csv.gz`. Data only: it touches no page, play log or Results.
