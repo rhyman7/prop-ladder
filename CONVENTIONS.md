@@ -188,6 +188,19 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   receiving, return and interception-return TDs. A play whose game can't be found or finished
   is voided after 4 days. $10 flat at the first price, no boost. (Before: SportsGameOdds'
   `score`.)
+- **Re-check after stat corrections (fix B7, Dec 3, 2026):** ESPN sometimes corrects a stat
+  after the first read (the Dec 3 review found about 19 flipped results: 6 in the 9-book log,
+  3 in Fixed, 10 in Pinnacle). `run_recheck()` in `track.py`, every refresh right after
+  grading, settles each graded or void play and each head-to-head rung again from a fresh box
+  score at 28 and 52 hours after kickoff (`RECHECK_H`; at least 12 hours after it was graded),
+  with the same rules as the first settlement. A changed result is re-settled (profit too) and
+  noted on the row: plays get `corrections` (a list of `{at, from, fromActual, fromProfit, to,
+  toActual}`) and `rechk` (passes run); head-to-head rungs get `rc` (`[old r, at]`) and `rk`.
+  A corrected stat that leaves the result unchanged only updates `actual`. Each change is
+  printed in the run's summary. At most `MAX_RECHECK` = 40 games a run, oldest first; nothing
+  older than 9 days (`RECHECK_STOP_DAYS`; `games_index.json` keeps 10). The first runs after
+  the merge re-checked every play still in the index (back to Nov 29). Records only: no change
+  to which plays are logged. ESPN is free; no Odds API credits.
 - **The SportsGameOdds record (to Nov 29, 2026)** was moved to `data/sgo/` and `docs/sgo/` by
   `scripts/archive_sgo.py` on the first Odds API refresh; its pending plays are graded the same
   way, matched on team names (`data/sgo/games_index.json`). The new logs started empty. The
