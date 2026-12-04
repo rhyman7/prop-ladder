@@ -2,10 +2,19 @@
 
 Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
 
-- `index.html` — Prop Ladder: Sport → Team → Player → Stat, the true probability
+- `index.html` — Prop Ladder: Sport → Team → Player → Stat, the model chance
   of every rung against DraftKings and FanDuel, with a profit-boost selector.
-- `plays.html` — All +EV plays: every rung and side where the true probability
-  beats the book's implied probability, best edge first.
+- `plays.html` — Model-edge plays (titled "All +EV plays" until Dec 3, 2026): every rung and side
+  where the model chance beats the book's implied probability, biggest edge first.
+- **Labels (fix A1, Dec 3, 2026):** the pages call the number "Model chance" (it was "True prob")
+  and a rung that beats the book a "model edge", never "+EV" or "best bet" ("Biggest model edge
+  on this ladder"). The Dec 3 review found the number runs about 2 points high and its edges lose.
+  Code and data keep their old names (`pTrue`, `p`, the play logs); only page text changed. Keep
+  the new words in any page text added later. Each page opens with the **Tested box**
+  (`aside.tested`, screen and print, styles at the end of `style.css`): dated live and backtest
+  figures, written in the page, recomputed by hand (SE clustered by game, player and stat). The
+  Fixed, Pinnacle and Wide copies swap in their own live line (`LIVE` in `make_wide_pages.py`):
+  change the box in `index.html`, `plays.html` and that script together.
 - `results.html` — Results: how the logged All +EV plays did. Separate page:
   Ryan does NOT want the Prop Ladder pages to link to it (no nav link either way).
 
@@ -76,7 +85,8 @@ separate build with its own pages and its own play log, so the two stay comparab
 3. **Pricing (browser):** implied = 10 / (10 + profit after boost); edge =
    true − implied; EV per $10 counts pushes as neither win nor loss.
 
-The true probabilities are **untested** and the pages say so. Any
+The true probabilities were tested in the Nov 29 backtest and the Dec 3 review: they run high in
+nearly every band and their edges lost, and the pages say so (the Tested box). Any
 change to the method follows the project's pre-set test rule once there is a
 logged history to test on. A past-ladder history for the backtest is pulled by
 `scripts/history_pull.py` (workflow **Past ladders pull**, Nov 29, 2026): NFL 2023-2025 and NBA

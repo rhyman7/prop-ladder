@@ -16,14 +16,21 @@
     <div>
       <div class="wgb-eyebrow">Picks</div>
       <h1>Prop Ladder <span class="tag dark" style="font-size:14px;vertical-align:middle">Pinnacle</span></h1>
-      <p class="sub">Pinnacle version: Pinnacle's vig-free line sets the true probability, and the market's ladder is shifted to match it at every rung.</p>
+      <p class="sub">Pinnacle version: Pinnacle's vig-free line sets the model chance, and the market's ladder is shifted to match it at every rung.</p>
     </div>
     <a class="wgb-how" href="#legend">New here? How to read this page</a>
     <div class="hdr-right">
-      <nav aria-label="Pages"><a href="index.html" aria-current="page">Prop Ladder</a><a href="plays.html">All +EV plays</a></nav>
+      <nav aria-label="Pages"><a href="index.html" aria-current="page">Prop Ladder</a><a href="plays.html">Model-edge plays</a></nav>
       <p class="stamp" id="stamp">Loading prices…</p>
     </div>
   </header>
+
+  <aside class="card tested" id="tested" aria-label="How these numbers have done">
+    <p class="t-head"><b>Tested: these edges have lost money.</b> Use this page to compare prices, not as a list of bets.</p>
+    <p>Live, Nov 29 – Dec 3, 2026 (this version): <b>−4.7% ± 2.5%</b> per bet on 15,249 graded plays (DraftKings −9.6%, FanDuel −3.8%, Kalshi −0.1%). The model chance said 55.5%, the plays won 53.6%, and the books' own prices said 54.6%: high in 9 of 10 bands.</p>
+    <p>Backtest, past ladders 60 minutes before each game: every sport lost on all model-edge plays (NFL −9.8%, NBA −7.0%, college football −15.2%, college basketball −7.2%) and on the sweet spot (edge 3–5%, −100 to −499; NBA −4.0% ± 0.7% on 11,346 plays).</p>
+    <p class="t-foot">Figures as of Dec 3, 2026. A fix to the number is being tested.</p>
+  </aside>
 
   <section class="card controls" aria-label="Choose a prop">
     <div class="field"><span class="lbl">Sport</span><div class="pills" id="sports"></div></div>
@@ -35,7 +42,7 @@
   </section>
 
   <div id="msg"></div>
-  <section class="facts" id="facts" aria-label="Where the true probability comes from"></section>
+  <section class="facts" id="facts" aria-label="Where the model chance comes from"></section>
 
   <div class="eg-only" id="egLad">
     <div class="eg-ph" id="egHead"></div>
@@ -44,14 +51,14 @@
       <div>
         <section class="card eg-card">
           <div class="eg-top"><h2>The ladder</h2><div class="eg-seg" id="egSide" role="group" aria-label="Side"></div></div>
-          <div class="eg-legend"><span><i></i>True prob</span><span><i class="d"></i>Book price beats it (+EV)</span><span><i class="d n"></i>Book price, no edge</span></div>
+          <div class="eg-legend"><span><i></i>Model chance</span><span><i class="d"></i>Book price beats it (model edge)</span><span><i class="d n"></i>Book price, no edge</span></div>
           <div id="egChart"></div>
           <div class="eg-rd" id="egRung"></div>
           <p class="eg-note">Tap a rung to see its price at each book.</p>
         </section>
         <section class="card eg-card">
           <div class="eg-sh"><h2>Every rung</h2><small>Best price of DK, FD and Kalshi</small></div>
-          <div class="eg-rh"><span>Rung</span><span>True prob</span><span>Fair</span><span>EV per $1</span></div>
+          <div class="eg-rh"><span>Rung</span><span>Model chance</span><span>Fair</span><span>EV per $1</span></div>
           <div id="egRungs"></div>
         </section>
       </div>
@@ -71,7 +78,7 @@
     <div class="scroll">
       <table class="fit m-ladder">
         <thead><tr id="head">
-          <th scope="col" class="l" data-k="rung" data-first="asc">Rung</th><th class="wr" scope="col" data-k="p">True prob</th><th class="wr" scope="col" data-k="fair">Fair odds</th><th scope="col" class="sep" data-k="n">Books</th>
+          <th scope="col" class="l" data-k="rung" data-first="asc">Rung</th><th class="wr" scope="col" data-k="p">Model chance</th><th class="wr" scope="col" data-k="fair">Fair odds</th><th scope="col" class="sep" data-k="n">Books</th>
           <th class="wr" scope="col" data-k="dkPrice">DK price</th><th class="wr" scope="col" data-k="dkBe">DK implied</th><th class="wr" scope="col" data-k="dkEdge">DK edge</th><th scope="col" class="wr sep" data-k="dkEv">DK EV / $10</th>
           <th class="wr" scope="col" data-k="fdPrice">FD price</th><th class="wr" scope="col" data-k="fdBe">FD implied</th><th class="wr" scope="col" data-k="fdEdge">FD edge</th><th scope="col" class="wr sep" data-k="fdEv">FD EV / $10</th>
           <th scope="col" class="wr" data-k="kaPrice">Kalshi (after fee)</th><th class="wr" scope="col" data-k="kaEdge">Kalshi edge</th><th class="wr" scope="col" data-k="kaEv">Kalshi EV / $10</th>
@@ -82,11 +89,11 @@
   </section>
 
   <footer class="legend" id="legend">
-    <span><span class="sw" style="background:var(--plus-bg);border:1px solid var(--plus)"></span>+EV at that book</span>
+    <span><span class="sw" style="background:var(--plus-bg);border:1px solid var(--plus)"></span>Model edge at that book (not proven)</span>
     <span><span class="sw" style="background:var(--minus-bg);border:1px solid var(--minus)"></span>Edge worse than −3%</span>
-    <span>Edge = true prob − book implied (after the boost). Shaded row = anchor line. — = not offered.</span>
+    <span>Edge = model chance − book implied (after the boost). Shaded row = anchor line. — = not offered.</span>
     <span>Kalshi (NFL and NBA only): price = the ask plus Kalshi's taker fee. If the player never gets in the game, Kalshi settles at its own pregame fair price (about your money back, not a void); a player who plays and records nothing settles on the stat. Profit boosts don't apply to Kalshi.</span>
-    <span>Books = how many books' prices (vig removed) make that rung's true probability. Grey = one book only.</span>
+    <span>Books = how many books' prices (vig removed) make that rung's model chance. Grey = one book only.</span>
   </footer>
 </div>
 <script src="../common.js"></script>
@@ -195,7 +202,7 @@
     const isPin = data.source === 'pinnacle';
     const miss = missing ? `<p class="warn" style="margin-bottom:8px">No props are posted for ${PL.esc(missing)} right now, so this is another player. Pick one above.</p>` : '';
     $('msg').innerHTML = miss + (isPin && !prop.pin ? `<p class="warn"><b>No Pinnacle line</b> for this prop, so these are the 9-book numbers. Pinnacle-based props are the ones with a Pinnacle anchor.</p>`
-      : (a.n < 2 && !prop.pin) ? `<p class="warn"><b>1 source:</b> only one book quotes both sides of this prop, so its vig-free number rests on that single book${data.source === 'wide' ? ' (often an exchange)' : ''}. DraftKings, FanDuel and Kalshi prices below are real, but treat the true probabilities and edges as rough.</p>` : '');
+      : (a.n < 2 && !prop.pin) ? `<p class="warn"><b>1 source:</b> only one book quotes both sides of this prop, so its vig-free number rests on that single book${data.source === 'wide' ? ' (often an exchange)' : ''}. DraftKings, FanDuel and Kalshi prices below are real, but treat the model chances and edges as rough.</p>` : '');
     $('rows').innerHTML = PL.sortRows(rows, S.sort).map((x) => x.html).join('') || '<tr><td class="l" colspan="15">Neither book offers this side.</td></tr>';
     const curveTxt = isPin && prop.pin
       ? `Pinnacle sets the anchor; every rung is the 9-book market ladder shifted to match Pinnacle at its line`
@@ -209,8 +216,8 @@
         <span class="small">Fair ${PL.fmtOdds(a.fair)} · ${a.pooled && !prop.pin ? 'Yes-only prices from ' + a.n + ' books; each book\'s usual anytime-TD vig removed' : prop.pin ? "Pinnacle's line, vig removed" + (prop.pin.risk ? ' · Pinnacle limit $' + Number(prop.pin.risk).toLocaleString() : '') : a.n >= 2 ? 'median of ' + a.n + ' books quoting both sides, vig removed' : 'only 1 book quotes both sides: weak anchor'}</span></div>
       <div class="card fact"><span class="lbl">Source</span><span><span class="tag dark">${isPin ? (prop.pin ? 'Pinnacle' : 'No Pinnacle line · 9-book') : data.source === 'wide' ? 'Wide · sharp first' : 'Consensus'}</span> <span class="tag">${PL.esc(vs)}</span></span>
         <span class="small">${PL.esc(curveTxt)} · ${PL.when(prop.start)} ET</span></div>
-      <div class="card fact"><span class="lbl">Best bet on this ladder</span>
-        <span class="big ${best ? 'good' : ''}">${best ? best.label + ' at ' + ({ dk: 'DraftKings', fd: 'FanDuel', ka: 'Kalshi' })[best.bk] + ' ' + PL.fmtOdds(best.odds) : 'No +EV rung'}</span>
+      <div class="card fact"><span class="lbl">Biggest model edge on this ladder</span>
+        <span class="big ${best ? 'good' : ''}">${best ? best.label + ' at ' + ({ dk: 'DraftKings', fd: 'FanDuel', ka: 'Kalshi' })[best.bk] + ' ' + PL.fmtOdds(best.odds) : 'No model-edge rung'}</span>
         <span class="small">${best ? 'Edge ' + PL.signedPct(best.edge) + ', EV ' + PL.money(best.ev) + ' per $10' + (S.boost ? ' with the boost' : '') : 'Try the other side or a profit boost'}</span></div>`;
     egProp = prop; egDraw(prop);
   }
@@ -263,9 +270,9 @@
     }).join('') || '<p class="eg-note">Neither book offers this side.</p>';
     const name = { dk: 'DraftKings', fd: 'FanDuel', ka: 'Kalshi' };
     $('egBest').innerHTML = bb
-      ? `<span class="k">Best bet on this ladder</span><span class="bet">${PL.rungLabel(R[bi].l, S.side)}</span><span class="dim" style="font-size:14px">${name[bb.bk]} ${PL.fmtOdds(bb.odds)}${bb.bk === 'ka' ? ' after the fee' : S.boost ? ' with the ' + S.boost + '% boost' : ''}</span>` +
-        `<div class="row"><div><span>True prob</span><b>${PL.pct(bb.pTrue)}</b></div><div><span>Fair odds</span><b>${PL.fair(bb.pTrue)}</b></div><div><span>EV per $1</span><b class="pos">${ev1(bb)}</b></div></div>`
-      : `<span class="k none">Best bet on this ladder</span><span class="bet">No +EV rung</span><p class="eg-note" style="margin:4px 0 0">Try the other side or a profit boost.</p>`;
+      ? `<span class="k">Biggest model edge on this ladder</span><span class="bet">${PL.rungLabel(R[bi].l, S.side)}</span><span class="dim" style="font-size:14px">${name[bb.bk]} ${PL.fmtOdds(bb.odds)}${bb.bk === 'ka' ? ' after the fee' : S.boost ? ' with the ' + S.boost + '% boost' : ''}</span>` +
+        `<div class="row"><div><span>Model chance</span><b>${PL.pct(bb.pTrue)}</b></div><div><span>Fair odds</span><b>${PL.fair(bb.pTrue)}</b></div><div><span>EV per $1</span><b class="pos">${ev1(bb)}</b></div></div>`
+      : `<span class="k none">Biggest model edge on this ladder</span><span class="bet">No model-edge rung</span><p class="eg-note" style="margin:4px 0 0">Try the other side or a profit boost.</p>`;
   }
   function egChart(R) {
     const box = $('egChart');
@@ -293,7 +300,7 @@
     });
     const s = R[egSel];
     const sel = s ? `<line x1="${x(s.l)}" x2="${x(s.l)}" y1="${pt}" y2="${H - pb}" stroke="${plus}" stroke-opacity=".5" stroke-dasharray="3 3"/><circle cx="${x(s.l)}" cy="${y(pTrueOf(s))}" r="6" fill="${deep}" stroke="${ink}" stroke-width="2.5"/>` : '';
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="True probability for every rung, with each book's price"><g class="grid">${g}</g><path d="${curve}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>${dots}${sel}${hits}</svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Model chance for every rung, with each book's price"><g class="grid">${g}</g><path d="${curve}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>${dots}${sel}${hits}</svg>`;
   }
   function egRung(r) {
     if (!r) { $('egRung').innerHTML = ''; return; }
