@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "1",
+   "teamID": "2084",
    "names": {
-    "long": "Atlanta Falcons",
-    "short": "ATL"
+    "long": "Buffalo Bulls",
+    "short": "BUF"
    }
   },
   "away": {
-   "teamID": "8",
+   "teamID": "2649",
    "names": {
-    "long": "Detroit Lions",
-    "short": "DET"
+    "long": "Toledo Rockets",
+    "short": "TOL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-06T18:00:00Z"
+  "startsAt": "2026-12-05T17:00:00Z"
  },
  "players_first3": {
-  "JAHMYR_GIBBS_NFL": {
-   "name": "Jahmyr Gibbs",
-   "teamID": "8"
+  "CJ_MILLER_NCAAF": {
+   "name": "CJ Miller",
+   "teamID": "2649"
   },
-  "BIJAN_ROBINSON_NFL": {
-   "name": "Bijan Robinson",
-   "teamID": "1"
+  "CONNOR_WALENDZAK_NCAAF": {
+   "name": "Connor Walendzak",
+   "teamID": null
   },
-  "AMON_RA_ST_BROWN_NFL": {
-   "name": "Amon-Ra St. Brown",
-   "teamID": "8"
+  "MESSIAH_BURCH_NCAAF": {
+   "name": "Messiah Burch",
+   "teamID": "2084"
   }
  }
 }
