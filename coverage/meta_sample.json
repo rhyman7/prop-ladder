@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "254",
+   "teamID": "167",
    "names": {
-    "long": "Utah Utes",
-    "short": "UTAH"
+    "long": "New Mexico Lobos",
+    "short": "UNM"
    }
   },
   "away": {
-   "teamID": "2641",
+   "teamID": "2449",
    "names": {
-    "long": "Texas Tech Red Raiders",
-    "short": "TTU"
+    "long": "North Dakota State Bison",
+    "short": "NDSU"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-05T01:05:00Z"
+  "startsAt": "2026-12-05T02:10:00Z"
  },
  "players_first3": {
-  "JKOBY_WILLIAMS_NCAAF": {
-   "name": "J'Koby Williams",
-   "teamID": null
+  "KIEFER_SIBLEY_NCAAF": {
+   "name": "Kiefer Sibley",
+   "teamID": "167"
   },
-  "DEVON_DAMPIER_NCAAF": {
-   "name": "Devon Dampier",
-   "teamID": "254"
+  "SCOTTRE_HUMPHREY_NCAAF": {
+   "name": "Scottre Humphrey",
+   "teamID": "167"
   },
-  "WAYSHAWN_PARKER_NCAAF": {
-   "name": "Wayshawn Parker",
-   "teamID": "254"
+  "LUKE_MOGA_NCAAF": {
+   "name": "Luke Moga",
+   "teamID": "167"
   }
  }
 }
