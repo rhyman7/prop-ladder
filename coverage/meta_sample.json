@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "167",
+   "teamID": "2084",
    "names": {
-    "long": "New Mexico Lobos",
-    "short": "UNM"
+    "long": "Buffalo Bulls",
+    "short": "BUF"
    }
   },
   "away": {
-   "teamID": "2449",
+   "teamID": "2649",
    "names": {
-    "long": "North Dakota State Bison",
-    "short": "NDSU"
+    "long": "Toledo Rockets",
+    "short": "TOL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-05T02:10:00Z"
+  "startsAt": "2026-12-05T17:00:00Z"
  },
  "players_first3": {
-  "KIEFER_SIBLEY_NCAAF": {
-   "name": "Kiefer Sibley",
-   "teamID": "167"
+  "CJ_MILLER_NCAAF": {
+   "name": "CJ Miller",
+   "teamID": "2649"
   },
-  "SCOTTRE_HUMPHREY_NCAAF": {
-   "name": "Scottre Humphrey",
-   "teamID": "167"
+  "CONNOR_WALENDZAK_NCAAF": {
+   "name": "Connor Walendzak",
+   "teamID": null
   },
-  "LUKE_MOGA_NCAAF": {
-   "name": "Luke Moga",
-   "teamID": "167"
+  "MESSIAH_BURCH_NCAAF": {
+   "name": "Messiah Burch",
+   "teamID": "2084"
   }
  }
 }
