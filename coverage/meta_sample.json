@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "1",
+   "teamID": "68",
    "names": {
-    "long": "Atlanta Falcons",
-    "short": "ATL"
+    "long": "Boise State Broncos",
+    "short": "BOIS"
    }
   },
   "away": {
-   "teamID": "8",
+   "teamID": "21",
    "names": {
-    "long": "Detroit Lions",
-    "short": "DET"
+    "long": "San Diego State Aztecs",
+    "short": "SDSU"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-06T18:00:00Z"
+  "startsAt": "2026-12-05T01:00:00Z"
  },
  "players_first3": {
-  "JAHMYR_GIBBS_NFL": {
-   "name": "Jahmyr Gibbs",
-   "teamID": "8"
+  "DYLAN_RILEY_NCAAF": {
+   "name": "Dylan Riley",
+   "teamID": "68"
   },
-  "BIJAN_ROBINSON_NFL": {
-   "name": "Bijan Robinson",
-   "teamID": "1"
+  "SIRE_GAINES_NCAAF": {
+   "name": "Sire Gaines",
+   "teamID": "68"
   },
-  "AMON_RA_ST_BROWN_NFL": {
-   "name": "Amon-Ra St. Brown",
-   "teamID": "8"
+  "LUCKY_SUTTON_NCAAF": {
+   "name": "Lucky Sutton",
+   "teamID": "21"
   }
  }
 }
