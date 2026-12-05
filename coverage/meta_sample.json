@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "68",
+   "teamID": "254",
    "names": {
-    "long": "Boise State Broncos",
-    "short": "BOIS"
+    "long": "Utah Utes",
+    "short": "UTAH"
    }
   },
   "away": {
-   "teamID": "21",
+   "teamID": "2641",
    "names": {
-    "long": "San Diego State Aztecs",
-    "short": "SDSU"
+    "long": "Texas Tech Red Raiders",
+    "short": "TTU"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-05T01:00:00Z"
+  "startsAt": "2026-12-05T01:05:00Z"
  },
  "players_first3": {
-  "DYLAN_RILEY_NCAAF": {
-   "name": "Dylan Riley",
-   "teamID": "68"
+  "JKOBY_WILLIAMS_NCAAF": {
+   "name": "J'Koby Williams",
+   "teamID": null
   },
-  "SIRE_GAINES_NCAAF": {
-   "name": "Sire Gaines",
-   "teamID": "68"
+  "DEVON_DAMPIER_NCAAF": {
+   "name": "Devon Dampier",
+   "teamID": "254"
   },
-  "LUCKY_SUTTON_NCAAF": {
-   "name": "Lucky Sutton",
-   "teamID": "21"
+  "WAYSHAWN_PARKER_NCAAF": {
+   "name": "Wayshawn Parker",
+   "teamID": "254"
   }
  }
 }
