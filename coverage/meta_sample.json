@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "1",
+   "teamID": "22",
    "names": {
-    "long": "Atlanta Falcons",
-    "short": "ATL"
+    "long": "Arizona Cardinals",
+    "short": "ARI"
    }
   },
   "away": {
-   "teamID": "8",
+   "teamID": "21",
    "names": {
-    "long": "Detroit Lions",
-    "short": "DET"
+    "long": "Philadelphia Eagles",
+    "short": "PHI"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-06T18:00:00Z"
+  "startsAt": "2026-12-06T21:05:00Z"
  },
  "players_first3": {
-  "JAHMYR_GIBBS_NFL": {
-   "name": "Jahmyr Gibbs",
-   "teamID": "8"
+  "TYLER_ALLGEIER_NFL": {
+   "name": "Tyler Allgeier",
+   "teamID": "22"
   },
-  "BIJAN_ROBINSON_NFL": {
-   "name": "Bijan Robinson",
-   "teamID": "1"
+  "SAQUON_BARKLEY_NFL": {
+   "name": "Saquon Barkley",
+   "teamID": "21"
   },
-  "AMON_RA_ST_BROWN_NFL": {
-   "name": "Amon-Ra St. Brown",
-   "teamID": "8"
+  "DEVONTA_SMITH_NFL": {
+   "name": "DeVonta Smith",
+   "teamID": "21"
   }
  }
 }
