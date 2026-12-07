@@ -19,12 +19,12 @@
   "startsAt": "2026-12-08T01:15:00Z"
  },
  "players_first3": {
-  "ZACH_CHARBONNET_NFL": {
-   "name": "Zach Charbonnet",
-   "teamID": "26"
-  },
   "JAXON_SMITH_NJIGBA_NFL": {
    "name": "Jaxon Smith-Njigba",
+   "teamID": "26"
+  },
+  "ZACH_CHARBONNET_NFL": {
+   "name": "Zach Charbonnet",
    "teamID": "26"
   },
   "JAVONTE_WILLIAMS_NFL": {
