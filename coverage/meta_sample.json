@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "23",
+   "teamID": "26",
    "names": {
-    "long": "Pittsburgh Steelers",
-    "short": "PIT"
+    "long": "Seattle Seahawks",
+    "short": "SEA"
    }
   },
   "away": {
-   "teamID": "34",
+   "teamID": "6",
    "names": {
-    "long": "Houston Texans",
-    "short": "HOU"
+    "long": "Dallas Cowboys",
+    "short": "DAL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-07T01:22:00Z"
+  "startsAt": "2026-12-08T01:15:00Z"
  },
  "players_first3": {
-  "JAYLEN_WARREN_NFL": {
-   "name": "Jaylen Warren",
-   "teamID": "23"
+  "ZACH_CHARBONNET_NFL": {
+   "name": "Zach Charbonnet",
+   "teamID": "26"
   },
-  "DAVID_MONTGOMERY_NFL": {
-   "name": "David Montgomery",
-   "teamID": "34"
+  "JAXON_SMITH_NJIGBA_NFL": {
+   "name": "Jaxon Smith-Njigba",
+   "teamID": "26"
   },
-  "NICO_COLLINS_NFL": {
-   "name": "Nico Collins",
-   "teamID": "34"
+  "JAVONTE_WILLIAMS_NFL": {
+   "name": "Javonte Williams",
+   "teamID": "6"
   }
  }
 }
