@@ -23,12 +23,12 @@
    "name": "Jayson Tatum",
    "teamID": "2"
   },
-  "DYSON_DANIELS_NBA": {
-   "name": "Dyson Daniels",
-   "teamID": "1"
-  },
   "JALEN_JOHNSON_NBA": {
    "name": "Jalen Johnson",
+   "teamID": "1"
+  },
+  "DYSON_DANIELS_NBA": {
+   "name": "Dyson Daniels",
    "teamID": "1"
   }
  }
