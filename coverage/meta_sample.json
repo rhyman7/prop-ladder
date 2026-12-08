@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "17",
+   "teamID": "1",
    "names": {
-    "long": "New England Patriots",
-    "short": "NE"
+    "long": "Atlanta Hawks",
+    "short": "ATL"
    }
   },
   "away": {
-   "teamID": "16",
+   "teamID": "2",
    "names": {
-    "long": "Minnesota Vikings",
-    "short": "MIN"
+    "long": "Boston Celtics",
+    "short": "BOS"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-11T01:15:00Z"
+  "startsAt": "2026-12-09T00:10:00Z"
  },
  "players_first3": {
-  "RHAMONDRE_STEVENSON_NFL": {
-   "name": "Rhamondre Stevenson",
-   "teamID": "17"
+  "JAYSON_TATUM_NBA": {
+   "name": "Jayson Tatum",
+   "teamID": "2"
   },
-  "AARON_JONES_NFL": {
-   "name": "Aaron Jones",
-   "teamID": "16"
+  "JALEN_JOHNSON_NBA": {
+   "name": "Jalen Johnson",
+   "teamID": "1"
   },
-  "JUSTIN_JEFFERSON_NFL": {
-   "name": "Justin Jefferson",
-   "teamID": "16"
+  "DYSON_DANIELS_NBA": {
+   "name": "Dyson Daniels",
+   "teamID": "1"
   }
  }
 }
