@@ -43,7 +43,17 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   roster is listed under his game ("X at Y (team not matched)") on the Prop Ladder page; the
   All +EV plays Teams filter lists real teams only. Team names: exact, else the same nickname ("Los Angeles
   Clippers" = ESPN's "LA Clippers"). Team props (D/ST, "Defense") are skipped, as before.
-  Grading uses the same last-name fallback within the game's box score.
+  Grading is stricter (from Dec 7, 2026; `espn_grade.fallback_name`): exact name first; a
+  basketball player ESPN lists as did-not-play is "dnp" by exact name; the last-name fallback
+  only takes one player on the play's own team with the same first initial, or a pair in
+  `NICKNAMES` (feed name -> box name, e.g. Zonovan -> Bam Knight; add a pair when a nickname
+  with a different first letter grades as dnp). Before Dec 7 it took any one player in the box
+  with that last name, either team: Scottie Barnes (sat out Dec 2) was graded on Harrison
+  Barnes's line and Robert Williams (Dec 1) on Cody Williams's. `NAME_FIX` in `track.py`
+  voided those 155 plays (9-book 71, Fixed 35, Pinnacle 49) and 469 head-to-head rungs once,
+  each play noting the change in `corrections` (`why`), recorded in
+  `data/regrade_name_fix.json` (delete it only to run it again). Found by checking every
+  ESPN-era basketball play against hoopR box scores; football showed no case (CFB not checked).
 - `data/games_index.json` (build.py): every game pulled, its ESPN team ids and its players'
   names, kept 10 days, for grading. `data/pinnacle_quotes.json` (build.py): Pinnacle's main
   line per prop, vig removed, for scripts/pinnacle.py.
