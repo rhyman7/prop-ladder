@@ -11,6 +11,12 @@ Limits:
   played but caught nothing is therefore voided rather than graded a loss.
 - ESPN has no longest completion in football box scores: those props are voided.
 - Anytime TD = rushing + receiving + kick and punt return + interception return TDs.
+- Names (Dec 7, 2026): an exact name first. A basketball player ESPN lists as did-not-play is
+  "dnp" by exact name. The last-name fallback (nicknames: "Herb" Jones = Herbert Jones) only
+  takes a player on the play's own team with the same first initial, or a pair in NICKNAMES.
+  Before this, it took any one player in the box with that last name, either team, so a
+  player who sat out could be graded on someone else's line (Scottie Barnes on Harrison
+  Barnes, Dec 2; Robert Williams on Cody Williams, Dec 1).
 """
 import json
 import os
@@ -24,6 +30,8 @@ from oddsapi import LEAGUES, espn, norm  # noqa: E402
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 ET = timezone(timedelta(hours=-5))
 SCOREBOARD_EXTRA = {"NCAAF": "&groups=80&limit=400", "NCAAB": "&groups=50&limit=500"}
+# Nicknames whose first letter differs from the name the odds feed uses: feed name -> ESPN box name.
+NICKNAMES = {"zonovan knight": "bam knight"}
 VOID_STATES = {"STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_CANCELLED", "STATUS_FORFEIT", "STATUS_SUSPENDED"}
 
 
@@ -87,7 +95,8 @@ def basketball_stats(s):
 
 
 def read_box(summary, league):
-    """{"state": final|wait|void, "stats": {norm name: {statID: n}}}"""
+    """{"state": final|wait|void, "stats": {norm name: {statID: n}}, "teams": {norm name: team
+    abbreviation}, "dnp": {norm names listed as did-not-play (basketball)}}"""
     try:
         st = summary["header"]["competitions"][0]["status"]["type"]
     except Exception:
@@ -97,15 +106,18 @@ def read_box(summary, league):
     if not st.get("completed"):
         return {"state": "wait", "stats": {}}
     football = league in ("NFL", "NCAAF")
-    per = {}
+    per, teams, dnp = {}, {}, set()
     for team in (summary.get("boxscore") or {}).get("players") or []:
+        abbr = (team.get("team") or {}).get("abbreviation")
         for cat in team.get("statistics") or []:
             keys = cat.get("keys") or []
             for a in cat.get("athletes") or []:
                 name = norm((a.get("athlete") or {}).get("displayName"))
                 if not name:
                     continue
+                teams.setdefault(name, abbr)
                 if not football and (a.get("didNotPlay") or not a.get("stats")):
+                    dnp.add(name)
                     continue
                 vals = dict(zip(keys, a.get("stats") or []))
                 if football:
@@ -113,7 +125,7 @@ def read_box(summary, league):
                 else:
                     per[name] = vals
     stats = {n: (football_stats(c) if football else basketball_stats(c)) for n, c in per.items()}
-    return {"state": "final", "stats": stats}
+    return {"state": "final", "stats": stats, "teams": teams, "dnp": dnp - set(stats)}
 
 
 def find_event(league, g):
@@ -153,16 +165,32 @@ def fetch_boxes(game_ids, index):
     return out
 
 
-def final_score(box, name, stat):
-    """('final'|'void'|'dnp'|'wait', score) for one player's stat, like the old SGO version."""
+def fallback_name(box, nn, team=None):
+    """The box-score name a feed name stands for when it isn't in the box exactly: one player
+    with the same last name, on the play's team when it is known, and with the same first
+    initial unless the pair is in NICKNAMES. None when there is no such single player."""
+    alias = NICKNAMES.get(nn)
+    if alias in box["stats"]:
+        return alias
+    teams = box.get("teams") or {}
+    known = team and team not in ("\u2014", "-")
+    same = [k for k in box["stats"] if k.split()[-1:] == nn.split()[-1:] and k[:1] == nn[:1]
+            and (not known or teams.get(k) in (None, team))]
+    return same[0] if len(same) == 1 else None
+
+
+def final_score(box, name, stat, team=None):
+    """('final'|'void'|'dnp'|'wait', score) for one player's stat, like the old SGO version.
+    team: the play's team abbreviation (ESPN's), when known."""
     if box["state"] != "final":
         return box["state"], None
     nn = norm(name)
     s = box["stats"].get(nn)
+    if s is None and nn in (box.get("dnp") or ()):
+        return "dnp", None
     if s is None and nn:
-        # nicknames ("Bam" Knight / Zonovan Knight): a last name only one player in the box has
-        same = [v for k, v in box["stats"].items() if k.split()[-1:] == nn.split()[-1:]]
-        s = same[0] if len(same) == 1 else None
+        k = fallback_name(box, nn, team)
+        s = box["stats"].get(k) if k else None
     if s is None:
         return "dnp", None
     v = s.get(stat)

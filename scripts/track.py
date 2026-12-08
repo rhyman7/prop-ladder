@@ -110,8 +110,8 @@ def due_games(logs, compare, now):
 GIVE_UP_DAYS = 4   # a pending play whose game can't be found or finished by then is voided
 
 
-def final_score(box, row_name, stat):
-    return espn_grade.final_score(box, row_name, stat)
+def final_score(box, row_name, stat, team=None):
+    return espn_grade.final_score(box, row_name, stat, team)
 
 
 SNAP_WAIT_DAYS = 7   # an NFL player missing from the box score waits this long for snap counts
@@ -163,7 +163,7 @@ def grade(log, evs, now):
     for row in log.values():
         if row["status"] != "pending" or row["game"] not in evs:
             continue
-        state, score = final_score(evs[row["game"]], row["player"], row["stat"])
+        state, score = final_score(evs[row["game"]], row["player"], row["stat"], row.get("team"))
         if state == "wait":
             if now - parse(row["start"]) < timedelta(days=GIVE_UP_DAYS):
                 continue
@@ -229,7 +229,7 @@ def recheck_games(logs, comps, index, now):
 def resettle(row, box, now):
     """Settle one graded/void play again from a fresh box score. Returns the change note, or
     None when the result stands. 'skip' when the box can't say yet (try the pass again)."""
-    state, score = final_score(box, row["player"], row["stat"])
+    state, score = final_score(box, row["player"], row["stat"], row.get("team"))
     if state == "wait":
         return "skip"
     if state == "dnp":
@@ -692,6 +692,46 @@ def run_grading(logs, comps, index, now):
 
 REGRADE_MARK = "data/regrade_dnp.json"
 
+# One-time fix (Dec 7, 2026): plays graded on another player's box-score line by the old
+# last-name fallback (espn_grade.fallback_name). Each (game, pid) sat out: every play is void
+# (did not play = void at every book) and every head-to-head rung is "v". Found by checking
+# every ESPN-era basketball play against hoopR box scores; no football case found.
+NAME_FIX = [("f25c768a00d5a173b1e5e22a7176427c", "SCOTTIE_BARNES_NBA"),   # Dec 2 TOR at SA: Harrison Barnes's line
+            ("88fb69b40d4a7179985fb13ef4952d2e", "ROBERT_WILLIAMS_NBA")]  # Dec 1 MIN at POR: Cody Williams's line
+NAME_FIX_MARK = "data/regrade_name_fix.json"
+
+
+def run_name_fix_once(named_logs, comps, now):
+    """Void the NAME_FIX plays and head-to-head rungs once. Returns the record main() writes
+    to NAME_FIX_MARK at the end (None when already done)."""
+    if load(NAME_FIX_MARK, None):
+        return None
+    bad = set(NAME_FIX)
+    mark = {"ranAt": now.isoformat(timespec="seconds"), "players": [list(p) for p in NAME_FIX], "logs": {}, "compare": {}}
+    for name, log in named_logs:
+        n, prof = 0, 0.0
+        for row in log.values():
+            if (row["game"], row["pid"]) in bad and row["status"] in ("graded", "await"):
+                old = (row.get("result"), row.get("actual"), row.get("profit"))
+                prof += row.get("profit") or 0.0
+                void(row, now)
+                row.setdefault("corrections", []).append({"at": now.isoformat(timespec="seconds"), "from": old[0],
+                                                          "fromActual": old[1], "fromProfit": old[2], "to": "void",
+                                                          "toActual": None, "why": "graded on another player's line"})
+                n += 1
+        mark["logs"][name] = {"voided": n, "profitRemoved": round(prof, 2)}
+        print(f"name fix {name}: {n} plays voided ({prof:+.2f} profit removed)")
+    for other, comp in comps:
+        n = 0
+        for key, c in comp.items():
+            if tuple(key.split("|")[:2]) in bad and c.get("r") not in (None, "v"):
+                c.setdefault("rc", []).append([c["r"], now.isoformat(timespec="seconds")])
+                c["r"] = "v"
+                n += 1
+        mark["compare"][other] = n
+        print(f"name fix compare {other}: {n} rungs voided")
+    return mark
+
 
 PIN_BACKFILL = "data/pin_close_backfill.json"   # one-time, from git history (fix A2, Dec 3, 2026)
 
@@ -774,6 +814,7 @@ def main():
     print(f"grading: {due} games due, {found} box scores read from ESPN")
     run_recheck([(v[0], v[2]) for v in vers], [c[1] for c in comps], index, now)
     redo = run_regrade_once([(v[0], v[2]) for v in vers], now)
+    namefix = run_name_fix_once([(v[0], v[2]) for v in vers], [(c[0], c[1]) for c in comps], now)
     for name, data, log, log_p, out_p in vers:
         save(log_p, log)
         save(out_p, build_results(log, now))
@@ -802,6 +843,8 @@ def main():
             save(op, compare_summary(comp, now))
     if redo is not None:
         save(REGRADE_MARK, redo)   # written last, so a run that fails part way redoes it
+    if namefix is not None:
+        save(NAME_FIX_MARK, namefix)   # written last, like REGRADE_MARK
 
 
 if __name__ == "__main__":
