@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "26",
+   "teamID": "17",
    "names": {
-    "long": "Seattle Seahawks",
-    "short": "SEA"
+    "long": "New England Patriots",
+    "short": "NE"
    }
   },
   "away": {
-   "teamID": "6",
+   "teamID": "16",
    "names": {
-    "long": "Dallas Cowboys",
-    "short": "DAL"
+    "long": "Minnesota Vikings",
+    "short": "MIN"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-08T01:15:00Z"
+  "startsAt": "2026-12-11T01:15:00Z"
  },
  "players_first3": {
-  "ZACH_CHARBONNET_NFL": {
-   "name": "Zach Charbonnet",
-   "teamID": "26"
+  "RHAMONDRE_STEVENSON_NFL": {
+   "name": "Rhamondre Stevenson",
+   "teamID": "17"
   },
-  "JAXON_SMITH_NJIGBA_NFL": {
-   "name": "Jaxon Smith-Njigba",
-   "teamID": "26"
+  "JUSTIN_JEFFERSON_NFL": {
+   "name": "Justin Jefferson",
+   "teamID": "16"
   },
-  "JAVONTE_WILLIAMS_NFL": {
-   "name": "Javonte Williams",
-   "teamID": "6"
+  "AARON_JONES_NFL": {
+   "name": "Aaron Jones",
+   "teamID": "16"
   }
  }
 }
