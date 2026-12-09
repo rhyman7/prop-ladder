@@ -1,22 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "2692",
+   "teamID": "30",
    "names": {
-    "long": "Weber State Wildcats",
-    "short": "WEB"
+    "long": "Charlotte Hornets",
+    "short": "CHA"
    }
   },
   "away": {
-   "teamID": "265",
+   "teamID": "18",
    "names": {
-    "long": "Washington State Cougars",
-    "short": "WSU"
+    "long": "New York Knicks",
+    "short": "NY"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-09T19:00:00Z"
+  "startsAt": "2026-12-11T00:10:00Z"
  },
- "players_first3": {}
+ "players_first3": {
+  "NAZ_REID_NBA": {
+   "name": "Naz Reid",
+   "teamID": "30"
+  },
+  "MIKAL_BRIDGES_NBA": {
+   "name": "Mikal Bridges",
+   "teamID": "18"
+  },
+  "JOSH_HART_NBA": {
+   "name": "Josh Hart",
+   "teamID": "18"
+  }
+ }
 }
