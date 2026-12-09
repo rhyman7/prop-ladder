@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "30",
+   "teamID": "17",
    "names": {
-    "long": "Charlotte Hornets",
-    "short": "CHA"
+    "long": "New England Patriots",
+    "short": "NE"
    }
   },
   "away": {
-   "teamID": "18",
+   "teamID": "16",
    "names": {
-    "long": "New York Knicks",
-    "short": "NY"
+    "long": "Minnesota Vikings",
+    "short": "MIN"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-11T00:10:00Z"
+  "startsAt": "2026-12-11T01:15:00Z"
  },
  "players_first3": {
-  "NAZ_REID_NBA": {
-   "name": "Naz Reid",
-   "teamID": "30"
+  "RHAMONDRE_STEVENSON_NFL": {
+   "name": "Rhamondre Stevenson",
+   "teamID": "17"
   },
-  "MIKAL_BRIDGES_NBA": {
-   "name": "Mikal Bridges",
-   "teamID": "18"
+  "JUSTIN_JEFFERSON_NFL": {
+   "name": "Justin Jefferson",
+   "teamID": "16"
   },
-  "JOSH_HART_NBA": {
-   "name": "Josh Hart",
-   "teamID": "18"
+  "AARON_JONES_NFL": {
+   "name": "Aaron Jones",
+   "teamID": "16"
   }
  }
 }
