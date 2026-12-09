@@ -1,22 +1,22 @@
 {
  "teams": {
   "home": {
-   "teamID": "2529",
+   "teamID": "2692",
    "names": {
-    "long": "Sacred Heart Pioneers",
-    "short": "SHU"
+    "long": "Weber State Wildcats",
+    "short": "WEB"
    }
   },
   "away": {
-   "teamID": "2349",
+   "teamID": "265",
    "names": {
-    "long": "UMass Lowell River Hawks",
-    "short": "UML"
+    "long": "Washington State Cougars",
+    "short": "WSU"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-09T16:00:00Z"
+  "startsAt": "2026-12-09T19:00:00Z"
  },
  "players_first3": {}
 }
