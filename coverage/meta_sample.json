@@ -1,22 +1,22 @@
 {
  "teams": {
   "home": {
-   "teamID": "9",
+   "teamID": "2529",
    "names": {
-    "long": "Arizona State Sun Devils",
-    "short": "ASU"
+    "long": "Sacred Heart Pioneers",
+    "short": "SHU"
    }
   },
   "away": {
-   "teamID": "2382",
+   "teamID": "2349",
    "names": {
-    "long": "Mercer Bears",
-    "short": "MER"
+    "long": "UMass Lowell River Hawks",
+    "short": "UML"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-09T03:00:00Z"
+  "startsAt": "2026-12-09T16:00:00Z"
  },
  "players_first3": {}
 }
