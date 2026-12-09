@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "1",
+   "teamID": "29",
    "names": {
-    "long": "Atlanta Hawks",
-    "short": "ATL"
+    "long": "Memphis Grizzlies",
+    "short": "MEM"
    }
   },
   "away": {
-   "teamID": "2",
+   "teamID": "24",
    "names": {
-    "long": "Boston Celtics",
-    "short": "BOS"
+    "long": "San Antonio Spurs",
+    "short": "SA"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-09T00:15:00Z"
+  "startsAt": "2026-12-09T02:40:00Z"
  },
  "players_first3": {
-  "JAYSON_TATUM_NBA": {
-   "name": "Jayson Tatum",
-   "teamID": "2"
+  "CAM_SPENCER_NBA": {
+   "name": "Cam Spencer",
+   "teamID": "29"
   },
-  "JALEN_JOHNSON_NBA": {
-   "name": "Jalen Johnson",
-   "teamID": "1"
+  "STEPHON_CASTLE_NBA": {
+   "name": "Stephon Castle",
+   "teamID": "24"
   },
-  "DYSON_DANIELS_NBA": {
-   "name": "Dyson Daniels",
-   "teamID": "1"
+  "DEAARON_FOX_NBA": {
+   "name": "De'Aaron Fox",
+   "teamID": "24"
   }
  }
 }
