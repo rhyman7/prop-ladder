@@ -315,6 +315,40 @@ def convert(league, ev, home, away, rost, now):
     return out, pin
 
 
+# Kalshi's player-prop ladders through The Odds API (from Dec 10, 2026; Project doc
+# claude/plan-prop-ladder-kalshi-via-oddsapi-2026-12-10.md). Their own call per game: adding Kalshi to the
+# 10-book call would make it 11 books, two regions, doubling that call's cost. The price is Kalshi's ask
+# (checked Dec 10: within 1 cent of Kalshi's own API on 98.6% of 1,838 sides). Kalshi has player props only
+# for the NFL and NBA. pull() appends (event id, league, commence_time, player name, statID, line,
+# "over"/"under", American price) to KALSHI_ROWS and {event id: commence_time} to KALSHI_GAMES (games whose
+# Kalshi call worked); build.py writes data/kalshi_quotes.json.
+KALSHI_LEAGUES = {"NFL", "NBA"}
+KALSHI_ROWS = []
+KALSHI_GAMES = {}
+
+
+def kalshi_odds(league, sport, event):
+    body = odds_api(f"/sports/{sport}/events/{event['id']}/odds",
+                    {"markets": ",".join(markets(league)), "bookmakers": "kalshi", "oddsFormat": "american", "dateFormat": "iso"})
+    if not isinstance(body, dict) or body.get("error"):
+        print(f"{league} {event['id']}: Kalshi {body.get('error') if isinstance(body, dict) else 'bad response'}", file=sys.stderr)
+        return False
+    for bk in body.get("bookmakers") or []:
+        for m in bk.get("markets", []):
+            stat, _ = stat_of(league, m["key"])
+            if not stat:
+                continue
+            for o in m.get("outcomes", []):
+                side = {"over": "over", "under": "under", "yes": "over", "no": "under"}.get(str(o.get("name")).lower())
+                line = o.get("point")
+                if line is None and stat == "touchdowns":
+                    line = 0.5
+                if side and line is not None and o.get("price") is not None and o.get("description"):
+                    KALSHI_ROWS.append((event["id"], league, event["commence_time"], o["description"], stat, float(line), side, o["price"]))
+    KALSHI_GAMES[event["id"]] = event["commence_time"]
+    return True
+
+
 def pull(league, cap, days, now, hours=None, budget=None):
     """(events in build.py's shape, Pinnacle quotes [(sport label, stat, name, ET date, line, p_over)],
     games index rows). Stops before `budget` credits."""
@@ -342,6 +376,8 @@ def pull(league, cap, days, now, hours=None, budget=None):
         ev, pin = convert(league, body, home, away, rost, now)
         out.append(ev)
         pins += [(e["commence_time"], ev["eventID"]) + x for x in pin]
+        if league in KALSHI_LEAGUES and not (budget is not None and Usage.used >= budget):
+            kalshi_odds(league, sport, e)
         index.append({"id": e["id"], "league": league, "start": e["commence_time"],
                       "home": home["id"] if home else None, "away": away["id"] if away else None,
                       "homeName": e["home_team"], "awayName": e["away_team"]})

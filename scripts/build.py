@@ -451,6 +451,31 @@ def build_prop(o, u, books=None, sharp=None, alt_ratio=None):
             "books": len(ks), "rungs": rungs}
 
 
+def write_kalshi_quotes(now):
+    """data/kalshi_quotes.json: Kalshi's ask per player-prop rung from The Odds API (oddsapi.kalshi_odds; from
+    Dec 10, 2026), keyed by Odds API event id. A game pulled this run is replaced (an empty list when Kalshi
+    had nothing); a game not pulled (a NEAR run) keeps its last quotes and their pull time, as its DK/FD
+    prices do; started games are dropped. scripts/kalshi.py attaches them to docs/data.json."""
+    path = os.path.join(ROOT, "data", "kalshi_quotes.json")
+    try:
+        with open(path) as f:
+            old = json.load(f).get("games") or {}
+    except Exception:
+        old = {}
+    stamp = now.isoformat(timespec="seconds")
+    games = {g: v for g, v in old.items() if g not in oddsapi.KALSHI_GAMES
+             and datetime.fromisoformat(v["start"].replace("Z", "+00:00")) > now}
+    for g, start in oddsapi.KALSHI_GAMES.items():
+        games[g] = {"start": start, "at": stamp, "rows": []}
+    for gid, league, start, name, stat, line, side, price in oddsapi.KALSHI_ROWS:
+        if gid in games:
+            games[gid]["league"] = league
+            games[gid]["rows"].append([name, stat, line, side, price])
+    with open(path, "w") as f:
+        json.dump({"pulledAt": stamp, "source": "oddsapi", "games": games}, f, separators=(",", ":"))
+    return sum(len(v["rows"]) for v in games.values())
+
+
 def write_side_files(now, pins, index, game_players):
     """data/pinnacle_quotes.json: Pinnacle's main line per prop, both sides, vig removed
     (power method), keyed the way scripts/pinnacle.py looks them up. data/games_index.json:
@@ -573,6 +598,7 @@ def main():
     out["creditsUsed"] = used
     out["creditsRemaining"] = oddsapi.Usage.remaining
     write_side_files(now, pins, index, game_players)
+    print(f"kalshi (Odds API): {len(oddsapi.KALSHI_GAMES)} games pulled this run, {write_kalshi_quotes(now)} sides kept in data/kalshi_quotes.json")
     out["mode"] = wide["mode"] = "full" if full else "near"
     print(f"{'FULL' if full else 'NEAR'} run")
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)

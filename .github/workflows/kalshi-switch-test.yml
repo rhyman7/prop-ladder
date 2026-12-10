@@ -1,0 +1,43 @@
+name: Kalshi source switch (branch test; removed before merge)
+
+# Branch-only test, Dec 10, 2026 (Ryan's OK in chat): one NEAR build with Kalshi prices from The Odds API,
+# compared with the live page. Runs only on a push to kalshi-via-oddsapi; commits nothing; uploads the
+# built data.json as an artifact for screenshots. Delete this file before the pull request is merged.
+on:
+  push:
+    branches: [kalshi-via-oddsapi]
+    paths: [".github/workflows/kalshi-switch-test.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Live page as it is now
+        run: |
+          git fetch -q --depth 1 origin main
+          git show origin/main:docs/data.json > /tmp/old.json
+          git show origin/main:docs/data.json > docs/data.json
+      - name: Build (NEAR run) and add Kalshi from The Odds API
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          MAX_CREDITS: "1500"
+        run: |
+          set -o pipefail
+          python scripts/build.py | tail -20 | tee -a "$GITHUB_STEP_SUMMARY"
+          python scripts/kalshi.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python scripts/kalshi_switch_counts.py /tmp/old.json docs/data.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kalshi-switch-test
+          path: |
+            docs/data.json
+            data/kalshi_quotes.json
+          retention-days: 3

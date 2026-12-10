@@ -54,7 +54,7 @@ jobs:
         run: |
           set -o pipefail
           python scripts/build.py | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Add Kalshi prices (public API, no key)
+      - name: Add Kalshi prices (from the Odds API pull; Kalshi's own API not used since Dec 10, 2026)
         run: python scripts/kalshi.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Kalshi step failed; continuing without Kalshi"
       - name: Pinnacle version (from the same Odds API pull)
         run: python scripts/pinnacle.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Pinnacle step failed; keeping the last Pinnacle file"
