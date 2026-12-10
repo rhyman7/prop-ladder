@@ -148,10 +148,23 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
 
 ## Kalshi (added Nov 25, 2026)
 
-- `scripts/kalshi.py` runs after `build.py`: Kalshi's public API (no key, works
+- **Source (from Dec 10, 2026): The Odds API's Kalshi book, not Kalshi's own API.** Kalshi's
+  Developer Agreement (v1.1, s.3.1) limits its API to a member's own trading and bars sharing its
+  data without written authorization (Project docs `claude/plan-prop-ladder-kalshi-via-oddsapi-2026-12-10.md`,
+  `claude/email-drafts-splits-and-kalshi-2026-12-10.md`). `oddsapi.pull` makes a separate
+  `bookmakers=kalshi` call per NFL and NBA game (adding Kalshi to the 10-book call would make it
+  two regions); `build.py` keeps the quotes in `data/kalshi_quotes.json` by Odds API event id (a game
+  not pulled on a NEAR run keeps its last quotes; started games drop off; no file = a full run);
+  `scripts/kalshi.py` attaches them and sets `kalshiSource: "oddsapi"`. The Odds API's Kalshi price
+  is the ask: within 1 cent of Kalshi's own API on 98.6% of 1,838 sides (probe, Dec 10). It doesn't
+  carry Kalshi's NFL anytime/2+ TD and rush attempts or the NBA combos (PRA, blocks+steals), so those
+  rungs no longer show Kalshi; it adds NBA blocks. Cost: about 11 credits an NFL game and 6 an NBA
+  game per pull (a full run went from about 700 to 1,050). `python scripts/kalshi.py --direct` still
+  reads Kalshi's own API (the old way); nothing scheduled runs it.
+- Until Dec 10, 2026 `scripts/kalshi.py` read Kalshi's public API (no key, works
   whatever the odds feed) for NFL and NBA player-prop ladders (no college player props
   on Kalshi). Matched to our rungs by sport, stat (`SERIES` map), normalized
-  player name, game date (ET) and exact line. Stored per rung: `kao`/`kau`
+  player name, game date (ET) and exact line (the same matching is used now). Stored per rung: `kao`/`kau`
   American odds AFTER the taker fee (0.07 x P x (1-P)), `kpo`/`kpu` the ask in
   cents. Kalshi is a place to bet here, not a true-probability source (the Wide
   version, while it ran, used SportsGameOdds' two-sided Kalshi quotes as a sharp source).
