@@ -45,7 +45,7 @@ try:
         b = pw.chromium.launch()
         pg = b.new_page(viewport={"width": 1200, "height": 1700})
         for i, p in enumerate(picks, 1):
-            h = urlencode({"sport": p["sport"], "team": p.get("team") or "", "pid": p["pid"], "stat": p["stat"], "side": "o", "boost": 0})
+            h = urlencode({"sport": p["sport"], "team": p.get("teamName") or "", "pid": p["pid"], "stat": p["stat"], "side": "o", "boost": 0})
             for tag in ("before", "after"):
                 pg.goto(f"http://localhost:8765/{tag}/index.html#{h}")
                 pg.wait_for_timeout(1500)

@@ -38,6 +38,7 @@ jobs:
         run: |
           pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null
           python scripts/kalshi_switch_shots.py /tmp/old.json docs/data.json test-shots
+          cp /tmp/old.json test-shots/data_before.json && cp docs/data.json test-shots/data_after.json
       - name: Commit the screenshots to this branch only
         run: |
           git config user.name "github-actions[bot]"
