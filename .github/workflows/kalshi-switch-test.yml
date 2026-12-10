@@ -25,7 +25,7 @@ jobs:
           git fetch -q --depth 1 origin main
           git show origin/main:docs/data.json > /tmp/old.json
           git show origin/main:docs/data.json > docs/data.json
-      - name: Build (a full run: no data/kalshi_quotes.json yet) and add Kalshi from The Odds API
+      - name: "Build (a full run, no data/kalshi_quotes.json yet) and add Kalshi from The Odds API"
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           MAX_CREDITS: "6000"
