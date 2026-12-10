@@ -1,15 +1,15 @@
 name: Kalshi source switch (branch test; removed before merge)
 
 # Branch-only test, Dec 10, 2026 (Ryan's OK in chat): one build with Kalshi prices from The Odds API,
-# compared with the live page. Runs only on a push to kalshi-via-oddsapi; commits nothing; uploads the
-# built data.json as an artifact for screenshots. Delete this file before the pull request is merged.
+# compared with the live page. Runs only on a push to kalshi-via-oddsapi; commits only test-shots/ (before-and-after
+# screenshots) to this branch. Delete this file before the pull request is merged.
 on:
   push:
     branches: [kalshi-via-oddsapi]
-    paths: [".github/workflows/kalshi-switch-test.yml"]
+    paths: [".github/workflows/kalshi-switch-test.yml", "scripts/kalshi_switch_shots.py"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -34,10 +34,12 @@ jobs:
           python scripts/build.py | tail -20 | tee -a "$GITHUB_STEP_SUMMARY"
           python scripts/kalshi.py | tee -a "$GITHUB_STEP_SUMMARY"
           python scripts/kalshi_switch_counts.py /tmp/old.json docs/data.json | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kalshi-switch-test
-          path: |
-            docs/data.json
-            data/kalshi_quotes.json
-          retention-days: 3
+      - name: Screenshots, before and after
+        run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null
+          python scripts/kalshi_switch_shots.py /tmp/old.json docs/data.json test-shots
+      - name: Commit the screenshots to this branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add test-shots && git commit -m "Kalshi switch test screenshots (branch only)" && git push origin HEAD:kalshi-via-oddsapi
