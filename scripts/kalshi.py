@@ -1,6 +1,16 @@
 """Add Kalshi prices to docs/data.json (the Wide version stopped Nov 29, 2026, with the
 SportsGameOdds trial; its file is left as it was).
 
+Source (from Dec 10, 2026): The Odds API's Kalshi book, pulled by scripts/oddsapi.py and saved by
+build.py in data/kalshi_quotes.json. Kalshi's Developer Agreement (v1.1, s.3.1) limits its own API
+to a member's own trading and bars sharing its data without written authorization, so the public
+pages no longer read it (Project doc claude/plan-prop-ladder-kalshi-via-oddsapi-2026-12-10.md).
+The Odds API's Kalshi price is the ask (within 1 cent of Kalshi's own API on 98.6% of 1,838 sides,
+Dec 10). It does not carry Kalshi's NFL anytime/2+ TD, NFL rush attempts, NBA PRA and the other
+NBA combos, so those rungs no longer show a Kalshi price; it adds NBA blocks.
+`python scripts/kalshi.py --direct` still reads Kalshi's own API (the old way); the refresh doesn't
+run it.
+
 Kalshi's public market data (no key, no account) has per-game player-prop
 ladders for the NFL and NBA (no college player props, Nov 2026). Each market is
 "<Player>: <N>+ <stat>" with floor_strike = N - 0.5. Buying YES = the Over at
@@ -24,6 +34,7 @@ non-participant resolves NO; that was wrong, and the logs were regraded.
 import json
 import os
 import re
+import sys
 import time
 import unicodedata
 import urllib.parse
@@ -124,7 +135,7 @@ def fetch():
     return out, n
 
 
-def attach(path, quotes):
+def attach(path, quotes, source="oddsapi"):
     full = os.path.join(ROOT, path)
     if not os.path.exists(full):
         return 0
@@ -149,16 +160,42 @@ def attach(path, quotes):
                 r["kau"], r["kpu"] = american(after_fee(na)), round(na * 100)
             hits += ("kao" in r) + ("kau" in r)
     data["kalshiAt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    data["kalshiSource"] = source
     with open(full, "w") as f:
         json.dump(data, f, separators=(",", ":"))
     return hits
 
 
+def prob(american_odds):
+    a = float(american_odds)
+    return 100 / (a + 100) if a > 0 else -a / (-a + 100)
+
+
+def from_oddsapi(path="data/kalshi_quotes.json"):
+    """Quotes in fetch()'s shape from build.py's data/kalshi_quotes.json (The Odds API's Kalshi book)."""
+    full = os.path.join(ROOT, path)
+    if not os.path.exists(full):
+        return {}, 0
+    with open(full) as f:
+        games = json.load(f).get("games") or {}
+    out, n = {}, 0
+    for g in games.values():
+        if not g.get("rows") or not g.get("league"):
+            continue
+        day = datetime.fromisoformat(g["start"].replace("Z", "+00:00")).astimezone(ET).date().isoformat()
+        for name, stat, line, side, price in g["rows"]:
+            q = out.setdefault((g["league"], stat, norm(name), day, float(line)), [None, None])
+            q[0 if side == "over" else 1] = prob(price)
+            n += 1
+    return {k: tuple(v) for k, v in out.items()}, n
+
+
 def main():
-    quotes, n = fetch()
-    print(f"kalshi: {n} open player-prop markets")
+    direct = "--direct" in sys.argv
+    quotes, n = fetch() if direct else from_oddsapi()
+    print(f"kalshi: {n} {'open player-prop markets (Kalshi API)' if direct else 'sides from The Odds API'}")
     for path in ("docs/data.json",):
-        print(f"kalshi: {path}: {attach(path, quotes)} prices matched to ladder rungs")
+        print(f"kalshi: {path}: {attach(path, quotes, 'kalshi-api' if direct else 'oddsapi')} prices matched to ladder rungs")
 
 
 if __name__ == "__main__":
