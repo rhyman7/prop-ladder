@@ -159,7 +159,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   is the ask: within 1 cent of Kalshi's own API on 98.6% of 1,838 sides (probe, Dec 10). It doesn't
   carry Kalshi's NFL anytime/2+ TD and rush attempts or the NBA combos (PRA, blocks+steals), so those
   rungs no longer show Kalshi; it adds NBA blocks. Cost: about 11 credits an NFL game and 6 an NBA
-  game per pull (a full run went from about 700 to 1,050). `python scripts/kalshi.py --direct` still
+  game per pull (a test full run used 1,053 credits in all, Kalshi included). `python scripts/kalshi.py --direct` still
   reads Kalshi's own API (the old way); nothing scheduled runs it.
 - Until Dec 10, 2026 `scripts/kalshi.py` read Kalshi's public API (no key, works
   whatever the odds feed) for NFL and NBA player-prop ladders (no college player props
