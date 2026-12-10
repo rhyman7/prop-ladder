@@ -526,7 +526,10 @@ def main():
             prev[key] = None
     last_full = (prev.get("9") or {}).get("lastFull")
     # the first Odds API run is always full, so no SportsGameOdds props are carried over
+    # no data/kalshi_quotes.json yet (the first run after the Kalshi source switch, Dec 10, 2026): a full run,
+    # so every game gets its Kalshi quotes at once instead of only the next 30 hours' games
     full = os.environ.get("FORCE_FULL") == "1" or not last_full or (prev.get("9") or {}).get("feed") != "oddsapi" or \
+        not os.path.exists(os.path.join(ROOT, "data", "kalshi_quotes.json")) or \
         (now - datetime.fromisoformat(last_full)).total_seconds() >= FULL_EVERY_H * 3600 - 600
     out = {"pulledAt": stamp, "lastFull": stamp if full else last_full, "source": SOURCE, "feed": "oddsapi", "games": [], "props": [],
            "method": "market-ladder", "books": sorted(FREE_BOOKS)}
