@@ -23,13 +23,13 @@
    "name": "Stephon Castle",
    "teamID": "24"
   },
-  "DYLAN_HARPER_NBA": {
-   "name": "Dylan Harper",
-   "teamID": "24"
-  },
   "VICTOR_WEMBANYAMA_NBA": {
    "name": "Victor Wembanyama",
    "teamID": "24"
+  },
+  "PAUL_GEORGE_NBA": {
+   "name": "Paul George",
+   "teamID": "2"
   }
  }
 }
