@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "5",
+   "teamID": "2",
    "names": {
-    "long": "Cleveland Browns",
-    "short": "CLE"
+    "long": "Boston Celtics",
+    "short": "BOS"
    }
   },
   "away": {
-   "teamID": "1",
+   "teamID": "24",
    "names": {
-    "long": "Atlanta Falcons",
-    "short": "ATL"
+    "long": "San Antonio Spurs",
+    "short": "SA"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-13T18:00:00Z"
+  "startsAt": "2026-12-12T01:10:00Z"
  },
  "players_first3": {
-  "BIJAN_ROBINSON_NFL": {
-   "name": "Bijan Robinson",
-   "teamID": "1"
+  "DYLAN_HARPER_NBA": {
+   "name": "Dylan Harper",
+   "teamID": "24"
   },
-  "DYLAN_SAMPSON_NFL": {
-   "name": "Dylan Sampson",
-   "teamID": "5"
+  "DEVIN_VASSELL_NBA": {
+   "name": "Devin Vassell",
+   "teamID": "24"
   },
-  "RAHEIM_SANDERS_NFL": {
-   "name": "Raheim Sanders",
-   "teamID": "5"
+  "VICTOR_WEMBANYAMA_NBA": {
+   "name": "Victor Wembanyama",
+   "teamID": "24"
   }
  }
 }
