@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "2",
+   "teamID": "5",
    "names": {
-    "long": "Boston Celtics",
-    "short": "BOS"
+    "long": "Cleveland Browns",
+    "short": "CLE"
    }
   },
   "away": {
-   "teamID": "24",
+   "teamID": "1",
    "names": {
-    "long": "San Antonio Spurs",
-    "short": "SA"
+    "long": "Atlanta Falcons",
+    "short": "ATL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-12T01:10:00Z"
+  "startsAt": "2026-12-13T18:00:00Z"
  },
  "players_first3": {
-  "STEPHON_CASTLE_NBA": {
-   "name": "Stephon Castle",
-   "teamID": "24"
+  "BIJAN_ROBINSON_NFL": {
+   "name": "Bijan Robinson",
+   "teamID": "1"
   },
-  "VICTOR_WEMBANYAMA_NBA": {
-   "name": "Victor Wembanyama",
-   "teamID": "24"
+  "DYLAN_SAMPSON_NFL": {
+   "name": "Dylan Sampson",
+   "teamID": "5"
   },
-  "PAUL_GEORGE_NBA": {
-   "name": "Paul George",
-   "teamID": "2"
+  "RAHEIM_SANDERS_NFL": {
+   "name": "Raheim Sanders",
+   "teamID": "5"
   }
  }
 }
