@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "12",
+   "teamID": "2",
    "names": {
-    "long": "LA Clippers",
-    "short": "LAC"
+    "long": "Boston Celtics",
+    "short": "BOS"
    }
   },
   "away": {
-   "teamID": "10",
+   "teamID": "24",
    "names": {
-    "long": "Houston Rockets",
-    "short": "HOU"
+    "long": "San Antonio Spurs",
+    "short": "SA"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-11T03:40:00Z"
+  "startsAt": "2026-12-12T01:10:00Z"
  },
  "players_first3": {
-  "KEVIN_DURANT_NBA": {
-   "name": "Kevin Durant",
-   "teamID": "10"
+  "STEPHON_CASTLE_NBA": {
+   "name": "Stephon Castle",
+   "teamID": "24"
   },
-  "DARIUS_GARLAND_NBA": {
-   "name": "Darius Garland",
-   "teamID": "12"
+  "DYLAN_HARPER_NBA": {
+   "name": "Dylan Harper",
+   "teamID": "24"
   },
-  "ALPEREN_SENGUN_NBA": {
-   "name": "Alperen Sengun",
-   "teamID": "10"
+  "VICTOR_WEMBANYAMA_NBA": {
+   "name": "Victor Wembanyama",
+   "teamID": "24"
   }
  }
 }
