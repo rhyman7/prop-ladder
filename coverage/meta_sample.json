@@ -1,17 +1,17 @@
 {
  "teams": {
   "home": {
-   "teamID": "349",
-   "names": {
-    "long": "Army Black Knights",
-    "short": "ARMY"
-   }
-  },
-  "away": {
    "teamID": "2426",
    "names": {
     "long": "Navy Midshipmen",
     "short": "NAVY"
+   }
+  },
+  "away": {
+   "teamID": "349",
+   "names": {
+    "long": "Army Black Knights",
+    "short": "ARMY"
    }
   }
  },
