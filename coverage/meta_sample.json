@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "17",
+   "teamID": "21",
    "names": {
-    "long": "New England Patriots",
-    "short": "NE"
+    "long": "Phoenix Suns",
+    "short": "PHX"
    }
   },
   "away": {
-   "teamID": "16",
+   "teamID": "25",
    "names": {
-    "long": "Minnesota Vikings",
-    "short": "MIN"
+    "long": "Oklahoma City Thunder",
+    "short": "OKC"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-11T01:15:00Z"
+  "startsAt": "2026-12-11T02:10:00Z"
  },
  "players_first3": {
-  "RHAMONDRE_STEVENSON_NFL": {
-   "name": "Rhamondre Stevenson",
-   "teamID": "17"
+  "ALEX_CARUSO_NBA": {
+   "name": "Alex Caruso",
+   "teamID": "25"
   },
-  "JUSTIN_JEFFERSON_NFL": {
-   "name": "Justin Jefferson",
-   "teamID": "16"
+  "MILES_BRIDGES_NBA": {
+   "name": "Miles Bridges",
+   "teamID": "21"
   },
-  "AARON_JONES_NFL": {
-   "name": "Aaron Jones",
-   "teamID": "16"
+  "SHAI_GILGEOUS_ALEXANDER_NBA": {
+   "name": "Shai Gilgeous-Alexander",
+   "teamID": "25"
   }
  }
 }
