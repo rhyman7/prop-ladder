@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "2426",
+   "teamID": "5",
    "names": {
-    "long": "Navy Midshipmen",
-    "short": "NAVY"
+    "long": "Cleveland Browns",
+    "short": "CLE"
    }
   },
   "away": {
-   "teamID": "349",
+   "teamID": "1",
    "names": {
-    "long": "Army Black Knights",
-    "short": "ARMY"
+    "long": "Atlanta Falcons",
+    "short": "ATL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-12T20:00:00Z"
+  "startsAt": "2026-12-13T18:00:00Z"
  },
  "players_first3": {
-  "JACKSON_GUTIERREZ_NCAAF": {
-   "name": "Jackson Gutierrez",
-   "teamID": "2426"
+  "BIJAN_ROBINSON_NFL": {
+   "name": "Bijan Robinson",
+   "teamID": "1"
   },
-  "CALE_HELLUMS_NCAAF": {
-   "name": "Cale Hellums",
-   "teamID": "349"
+  "DYLAN_SAMPSON_NFL": {
+   "name": "Dylan Sampson",
+   "teamID": "5"
   },
-  "GODSPOWER_NWAWUIHE_NCAAF": {
-   "name": "Godspower Nwawuihe",
-   "teamID": null
+  "HAROLD_FANNIN_NFL": {
+   "name": "Harold Fannin Jr.",
+   "teamID": "5"
   }
  }
 }
