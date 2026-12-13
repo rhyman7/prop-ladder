@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "5",
+   "teamID": "13",
    "names": {
-    "long": "Cleveland Browns",
-    "short": "CLE"
+    "long": "Las Vegas Raiders",
+    "short": "LV"
    }
   },
   "away": {
-   "teamID": "1",
+   "teamID": "24",
    "names": {
-    "long": "Atlanta Falcons",
-    "short": "ATL"
+    "long": "Los Angeles Chargers",
+    "short": "LAC"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-13T18:00:00Z"
+  "startsAt": "2026-12-13T21:05:00Z"
  },
  "players_first3": {
-  "BIJAN_ROBINSON_NFL": {
-   "name": "Bijan Robinson",
-   "teamID": "1"
+  "ASHTON_JEANTY_NFL": {
+   "name": "Ashton Jeanty",
+   "teamID": "13"
   },
-  "DYLAN_SAMPSON_NFL": {
-   "name": "Dylan Sampson",
-   "teamID": "5"
+  "OMARION_HAMPTON_NFL": {
+   "name": "Omarion Hampton",
+   "teamID": "24"
   },
-  "RAHEIM_SANDERS_NFL": {
-   "name": "Raheim Sanders",
-   "teamID": "5"
+  "BROCK_BOWERS_NFL": {
+   "name": "Brock Bowers",
+   "teamID": "13"
   }
  }
 }
