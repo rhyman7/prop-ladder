@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "25",
+   "teamID": "9",
    "names": {
-    "long": "San Francisco 49ers",
-    "short": "SF"
+    "long": "Green Bay Packers",
+    "short": "GB"
    }
   },
   "away": {
-   "teamID": "14",
+   "teamID": "2",
    "names": {
-    "long": "Los Angeles Rams",
-    "short": "LAR"
+    "long": "Buffalo Bills",
+    "short": "BUF"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-13T21:25:00Z"
+  "startsAt": "2026-12-14T01:20:00Z"
  },
  "players_first3": {
-  "CHRISTIAN_MCCAFFREY_NFL": {
-   "name": "Christian McCaffrey",
-   "teamID": "25"
+  "JAMES_COOK_NFL": {
+   "name": "James Cook",
+   "teamID": "2"
   },
-  "BLAKE_CORUM_NFL": {
-   "name": "Blake Corum",
-   "teamID": "14"
+  "JOSH_ALLEN_NFL": {
+   "name": "Josh Allen",
+   "teamID": "2"
   },
-  "GEORGE_KITTLE_NFL": {
-   "name": "George Kittle",
-   "teamID": "25"
+  "JOSH_JACOBS_NFL": {
+   "name": "Josh Jacobs",
+   "teamID": "9"
   }
  }
 }
