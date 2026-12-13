@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "13",
+   "teamID": "25",
    "names": {
-    "long": "Las Vegas Raiders",
-    "short": "LV"
+    "long": "San Francisco 49ers",
+    "short": "SF"
    }
   },
   "away": {
-   "teamID": "24",
+   "teamID": "14",
    "names": {
-    "long": "Los Angeles Chargers",
-    "short": "LAC"
+    "long": "Los Angeles Rams",
+    "short": "LAR"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-13T21:05:00Z"
+  "startsAt": "2026-12-13T21:25:00Z"
  },
  "players_first3": {
-  "ASHTON_JEANTY_NFL": {
-   "name": "Ashton Jeanty",
-   "teamID": "13"
+  "CHRISTIAN_MCCAFFREY_NFL": {
+   "name": "Christian McCaffrey",
+   "teamID": "25"
   },
-  "OMARION_HAMPTON_NFL": {
-   "name": "Omarion Hampton",
-   "teamID": "24"
+  "BLAKE_CORUM_NFL": {
+   "name": "Blake Corum",
+   "teamID": "14"
   },
-  "BROCK_BOWERS_NFL": {
-   "name": "Brock Bowers",
-   "teamID": "13"
+  "GEORGE_KITTLE_NFL": {
+   "name": "George Kittle",
+   "teamID": "25"
   }
  }
 }
