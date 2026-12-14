@@ -23,13 +23,13 @@
    "name": "Bhayshul Tuten",
    "teamID": "30"
   },
-  "JAKOBI_MEYERS_NFL": {
-   "name": "Jakobi Meyers",
-   "teamID": "30"
-  },
   "JAYLEN_WARREN_NFL": {
    "name": "Jaylen Warren",
    "teamID": "23"
+  },
+  "JAKOBI_MEYERS_NFL": {
+   "name": "Jakobi Meyers",
+   "teamID": "30"
   }
  }
 }
