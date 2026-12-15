@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "30",
+   "teamID": "202",
    "names": {
-    "long": "Jacksonville Jaguars",
-    "short": "JAX"
+    "long": "Tulsa Golden Hurricane",
+    "short": "TLSA"
    }
   },
   "away": {
-   "teamID": "23",
+   "teamID": "338",
    "names": {
-    "long": "Pittsburgh Steelers",
-    "short": "PIT"
+    "long": "Kennesaw State Owls",
+    "short": "KENN"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-15T01:15:00Z"
+  "startsAt": "2026-12-15T22:30:00Z"
  },
  "players_first3": {
-  "BHAYSHUL_TUTEN_NFL": {
-   "name": "Bhayshul Tuten",
-   "teamID": "30"
+  "DAMARI_ALSTON_NCAAF": {
+   "name": "Damari Alston",
+   "teamID": "202"
   },
-  "JAYLEN_WARREN_NFL": {
-   "name": "Jaylen Warren",
-   "teamID": "23"
+  "BOOGIE_WOODS_NCAAF": {
+   "name": "Boogie Woods III",
+   "teamID": null
   },
-  "JAKOBI_MEYERS_NFL": {
-   "name": "Jakobi Meyers",
-   "teamID": "30"
+  "ORAN_SINGLETON_NCAAF": {
+   "name": "Oran Singleton Jr.",
+   "teamID": "202"
   }
  }
 }
