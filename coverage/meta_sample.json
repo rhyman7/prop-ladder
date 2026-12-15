@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "202",
+   "teamID": "24",
    "names": {
-    "long": "Tulsa Golden Hurricane",
-    "short": "TLSA"
+    "long": "Los Angeles Chargers",
+    "short": "LAC"
    }
   },
   "away": {
-   "teamID": "338",
+   "teamID": "25",
    "names": {
-    "long": "Kennesaw State Owls",
-    "short": "KENN"
+    "long": "San Francisco 49ers",
+    "short": "SF"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-15T22:30:00Z"
+  "startsAt": "2026-12-18T01:15:00Z"
  },
  "players_first3": {
-  "DAMARI_ALSTON_NCAAF": {
-   "name": "Damari Alston",
-   "teamID": "202"
+  "CHRISTIAN_MCCAFFREY_NFL": {
+   "name": "Christian McCaffrey",
+   "teamID": "25"
   },
-  "BOOGIE_WOODS_NCAAF": {
-   "name": "Boogie Woods III",
-   "teamID": null
+  "GEORGE_KITTLE_NFL": {
+   "name": "George Kittle",
+   "teamID": "25"
   },
-  "ORAN_SINGLETON_NCAAF": {
-   "name": "Oran Singleton Jr.",
-   "teamID": "202"
+  "OMARION_HAMPTON_NFL": {
+   "name": "Omarion Hampton",
+   "teamID": "24"
   }
  }
 }
