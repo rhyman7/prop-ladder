@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "6",
+   "teamID": "24",
    "names": {
-    "long": "South Alabama Jaguars",
-    "short": "USA"
+    "long": "Los Angeles Chargers",
+    "short": "LAC"
    }
   },
   "away": {
-   "teamID": "278",
+   "teamID": "25",
    "names": {
-    "long": "Fresno State Bulldogs",
-    "short": "FRES"
+    "long": "San Francisco 49ers",
+    "short": "SF"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-17T00:30:00Z"
+  "startsAt": "2026-12-18T01:15:00Z"
  },
  "players_first3": {
-  "BRYSON_DONELSON_NCAAF": {
-   "name": "Bryson Donelson",
-   "teamID": "278"
+  "CHRISTIAN_MCCAFFREY_NFL": {
+   "name": "Christian McCaffrey",
+   "teamID": "25"
   },
-  "RAYSHON_LUKE_NCAAF": {
-   "name": "Rayshon Luke",
-   "teamID": "278"
+  "GEORGE_KITTLE_NFL": {
+   "name": "George Kittle",
+   "teamID": "25"
   },
-  "JOSIAH_FREEMAN_NCAAF": {
-   "name": "Josiah Freeman",
-   "teamID": "278"
+  "OMARION_HAMPTON_NFL": {
+   "name": "Omarion Hampton",
+   "teamID": "24"
   }
  }
 }
