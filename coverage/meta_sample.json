@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "24",
+   "teamID": "249",
    "names": {
-    "long": "Los Angeles Chargers",
-    "short": "LAC"
+    "long": "North Texas Mean Green",
+    "short": "UNT"
    }
   },
   "away": {
-   "teamID": "25",
+   "teamID": "2084",
    "names": {
-    "long": "San Francisco 49ers",
-    "short": "SF"
+    "long": "Buffalo Bulls",
+    "short": "BUF"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-18T01:15:00Z"
+  "startsAt": "2026-12-16T02:00:00Z"
  },
  "players_first3": {
-  "CHRISTIAN_MCCAFFREY_NFL": {
-   "name": "Christian McCaffrey",
-   "teamID": "25"
+  "JAHIEM_WHITE_NCAAF": {
+   "name": "Jahiem White",
+   "teamID": "249"
   },
-  "GEORGE_KITTLE_NFL": {
-   "name": "George Kittle",
-   "teamID": "25"
+  "JAMES_TYRE_NCAAF": {
+   "name": "James Tyre",
+   "teamID": "249"
   },
-  "OMARION_HAMPTON_NFL": {
-   "name": "Omarion Hampton",
-   "teamID": "24"
+  "MESSIAH_BURCH_NCAAF": {
+   "name": "Messiah Burch",
+   "teamID": "2084"
   }
  }
 }
