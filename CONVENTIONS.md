@@ -10,7 +10,9 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   and a rung that beats the book a "model edge", never "+EV" or "best bet" ("Biggest model edge
   on this ladder"). The Dec 3 review found the number runs about 2 points high and its edges lose.
   Code and data keep their old names (`pTrue`, `p`, the play logs); only page text changed. Keep
-  the new words in any page text added later. Each page opens with the **Tested box**
+  the new words in any page text added later. The Results page followed on Dec 16, 2026 (fix A6:
+  intro, the Model chance column and filter, the legend and the head-to-head card; the frozen
+  SportsGameOdds `results_plays.json` copies had the filter label renamed in place). Each page opens with the **Tested box**
   (`aside.tested`, screen and print, styles at the end of `style.css`): dated live and backtest
   figures, written in the page, recomputed by hand (SE clustered by game since fix A2, Dec 3, 2026). The
   Fixed, Pinnacle and Wide copies swap in their own live line (`LIVE` in `make_wide_pages.py`):

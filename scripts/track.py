@@ -547,7 +547,7 @@ PRICE_FILTER = [("−700 or less", lambda a: a <= -700), ("−500 to −699", la
                 ("+100", lambda a: a == 100), ("+101 to +299", lambda a: 100 < a < 300), ("+300 or more", lambda a: a >= 300)]
 
 
-# True prob buttons (Ryan, Nov 27): the true probability when first flagged, in
+# Model chance buttons (Ryan, Nov 27; renamed from "True prob" Dec 16, 2026, fix A6): the model chance when first flagged, in
 # tens, highest first. Buttons only; there is no True prob table.
 TRUE_FILTER = ["90–100%", "80–89%", "70–79%", "60–69%", "50–59%", "40–49%", "30–39%", "20–29%", "10–19%", "0–9%"]
 
@@ -622,7 +622,7 @@ def build_plays(log, now):
             ix(games, r["game"]), None if pin_clv(r) is None else round(pin_clv(r) * 1e6)])
     filters = [{"name": n, "labels": l, "col": i} for i, (n, _, l) in enumerate(DIMS)]
     filters[-1] = {"name": "Price", "labels": [l for l, _ in PRICE_FILTER], "col": 21}
-    filters.append({"name": "True prob when first flagged", "labels": TRUE_FILTER, "col": 22})
+    filters.append({"name": "Model chance when first flagged", "labels": TRUE_FILTER, "col": 22})
     return {"updatedAt": now.isoformat(timespec="seconds"), "dims": [{"name": n, "labels": l} for n, _, l in DIMS],
             "filters": filters, "days": list(days), "players": list(players), "teams": list(teams), "stats": list(stats), "starts": list(starts),
             "rows": out}
