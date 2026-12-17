@@ -19,6 +19,7 @@ Limits:
   Barnes, Dec 2; Robert Williams on Cody Williams, Dec 1).
 """
 import json
+import re
 import os
 import sys
 import urllib.parse
@@ -125,7 +126,33 @@ def read_box(summary, league):
                 else:
                     per[name] = vals
     stats = {n: (football_stats(c) if football else basketball_stats(c)) for n, c in per.items()}
-    return {"state": "final", "stats": stats, "teams": teams, "dnp": dnp - set(stats)}
+    out = {"state": "final", "stats": stats, "teams": teams, "dnp": dnp - set(stats)}
+    if league == "NCAAF":
+        out["texts"] = play_texts(summary)
+    return out
+
+
+def play_texts(summary):
+    """Every play's text in an ESPN football summary, lower case (fix G5, Dec 16, 2026)."""
+    dr = summary.get("drives") or {}
+    drives = list(dr.get("previous") or []) + ([dr["current"]] if isinstance(dr.get("current"), dict) else [])
+    return [str(p.get("text") or "").lower() for d in drives for p in (d.get("plays") or []) if p.get("text")]
+
+
+_SUFFIX = {"jr", "sr", "ii", "iii", "iv", "v"}
+
+
+def in_plays(name, texts):
+    """True when a player is named in the play-by-play: "I.Mizell" (first initial, last name, as
+    ESPN writes college plays) or the full "Isaiah Mizell". Targeted, holding a kick, flagged
+    for a penalty: any mention means he was on the field (fix G5)."""
+    raw = [w for w in re.sub(r"[.,'\u2019]", " ", (name or "").lower()).split() if w not in _SUFFIX]
+    if len(raw) < 2 or not texts:
+        return False
+    first, last = raw[0], raw[-1]
+    rx = re.compile(r"(?<![a-z])(?:" + re.escape(first) + r"\s+(?:[a-z]+\s+)?" + re.escape(last)
+                    + r"|" + re.escape(first[0]) + r"\s*\.\s*" + re.escape(last) + r")(?![a-z])")
+    return any(rx.search(t) for t in texts)
 
 
 def find_event(league, g):
@@ -192,6 +219,10 @@ def final_score(box, name, stat, team=None):
         k = fallback_name(box, nn, team)
         s = box["stats"].get(k) if k else None
     if s is None:
+        # college (fix G5, Dec 16, 2026): ESPN's football box lists only players with a stat. One
+        # named in the play-by-play (a target, a hold, a penalty) played and recorded 0.
+        if box.get("texts") and in_plays(name, box["texts"]):
+            return "final", 0.0
         return "dnp", None
     v = s.get(stat)
     if v is None:

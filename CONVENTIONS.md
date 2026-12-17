@@ -205,8 +205,18 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
 - Grading (from Nov 29, 2026): ESPN's free box scores (`scripts/espn_grade.py`), 4 hours
   after kickoff, finding the game through `data/games_index.json`. Longest completion isn't
   in ESPN's box score, so those plays are voided.
-- **A player missing from the box score (from Dec 1, 2026):** NBA and college: did not play,
-  void at every book, Kalshi included. NFL: ESPN's football box score lists only players who
+- **A player missing from the box score (from Dec 1, 2026):** NBA: did not play, void at every
+  book, Kalshi included. **College (fix G5, Dec 16, 2026):** ESPN's football box lists only players
+  with a stat, so a missing college player named anywhere in the game's play-by-play
+  (`espn_grade.play_texts` from the same ESPN summary; `in_plays`: "D.Early" or the full name, any
+  mention, e.g. targeted, holding a kick, a penalty) played and is graded on the stat as 0 (Over
+  loses, Under wins); one never named is void. No wait: the play-by-play comes with the box. Two
+  players in one game with the same first initial and last name can't be told apart; it counts as
+  played. The 20 college player-games voided before this (Dec 4-16; 85 9-book plays, 37 Fixed,
+  173 Fixed head-to-head rungs) were graded once by `CFB_DNP_FIX` in `scripts/track.py`, recorded in
+  `data/regrade_cfb_dnp.json` with a `corrections` entry on each play. The NFL snap-count fallback
+  (a last name only one player on that team has) also needs the same first initial (the Barnes
+  pattern). NFL: ESPN's football box score lists only players who
   recorded a stat, so the play waits (status `await`, counted as pending, up to
   `SNAP_WAIT_DAYS` = 7) for nflverse's snap counts (`scripts/nfl_snaps.py`; free, from
   GitHub, usually out within a day or two): any snap = played, graded on the stat as 0 at

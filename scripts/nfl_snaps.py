@@ -69,8 +69,10 @@ class Snaps:
             names = self.players.get((gid, t), set())
             if nn in names:
                 return True
-            # nicknames: a last name only one player on that team has that day
-            same = [n for n in names if n.split()[-1:] == nn.split()[-1:]]
+            # nicknames: a last name only one player on that team has that day, with the same first
+            # initial (fix G5, Dec 16, 2026: the Barnes pattern, a different player with the same
+            # last name, must not count as played)
+            same = [n for n in names if n.split()[-1:] == nn.split()[-1:] and n[:1] == nn[:1]]
             return len(same) == 1
         # team unknown: every game that day must be published, then look across them all
         gids = self.days.get(day)

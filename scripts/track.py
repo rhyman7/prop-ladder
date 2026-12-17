@@ -733,6 +733,68 @@ def run_name_fix_once(named_logs, comps, now):
     return mark
 
 
+# One-time fix (fix G5, Dec 16, 2026): college players missing from ESPN's box score were voided,
+# but ESPN's football box lists only players with a stat. These player-games are named in the
+# game's play-by-play (targeted, holding a kick, a penalty), so they played and recorded 0:
+# every void play is graded as 0 and every void head-to-head rung settles at 0. Found from the
+# play text (cfbfastR's copy of ESPN's), with espn_grade.in_plays, the rule grading uses from now on.
+CFB_DNP_FIX = [
+    ("10779f897a0eba5e7c3d5805ba179cdf", "ELYISS_WILLIAMS_NCAAF"),   # Elyiss Williams,
+    ("10779f897a0eba5e7c3d5805ba179cdf", "MICHAEL_MASUNAS_NCAAF"),   # Michael Masunas,
+    ("12e7bc89aa0d4e8b7670d859e27b4aa2", "KYLE_KOCH_NCAAF"),   # Kyle Koch,
+    ("12e7bc89aa0d4e8b7670d859e27b4aa2", "TJ_WEST_NCAAF"),   # TJ West,
+    ("30ee5ae0bc59c273c7af14e8d87d3e05", "DJ_DARLING_NCAAF"),   # DJ Darling,
+    ("7343d0c535f8836e761813fdfa88c9f1", "STEELE_PIZZELLA_NCAAF"),   # Steele Pizzella,
+    ("8530fca72fafd8feddc42d15f3300f63", "JAYLEN_ANDREWS_NCAAF"),   # Jaylen Andrews,
+    ("948338a4774b4264af4f2c4b4d603099", "JP_MIKHAEL_NCAAF"),   # JP Mikhael,
+    ("948338a4774b4264af4f2c4b4d603099", "TAYLOR_BRADSHAW_NCAAF"),   # Taylor Bradshaw,
+    ("95fd102b4a525d900e4ef4991a705bba", "JAIVIAN_THOMAS_NCAAF"),   # Jaivian Thomas,
+    ("95fd102b4a525d900e4ef4991a705bba", "JOSH_PHIFER_NCAAF"),   # Josh Phifer,
+    ("95fd102b4a525d900e4ef4991a705bba", "NOAH_FOX_FLORES_NCAAF"),   # Noah Fox-Flores,
+    ("a91ec7ebf1a48ebc073c185bcc4feff5", "CAMERON_BATES_NCAAF"),   # Cameron Bates,
+    ("a91ec7ebf1a48ebc073c185bcc4feff5", "JUELZ_GOFF_NCAAF"),   # Juelz Goff,
+    ("a91ec7ebf1a48ebc073c185bcc4feff5", "TERRIOUS_FAVORS_NCAAF"),   # Terrious Favors,
+    ("b068208fbe9e48086225135cd7490938", "DWAYNE_EARLY_NCAAF"),   # Dwayne Early Jr.,
+    ("b068208fbe9e48086225135cd7490938", "SAM_LEE_NCAAF"),   # Sam Lee,
+    ("b1917ee07022b77bfd3b3d8be9123f28", "CALEB_RYAN_NCAAF"),   # Caleb Ryan,
+    ("b1917ee07022b77bfd3b3d8be9123f28", "RONNEL_JOHNSON_NCAAF"),   # Ronnel Johnson,
+    ("b1917ee07022b77bfd3b3d8be9123f28", "ZEKE_WIMBUSH_NCAAF"),   # Zeke Wimbush,
+]
+CFB_DNP_FIX_MARK = "data/regrade_cfb_dnp.json"
+
+
+def run_cfb_dnp_fix_once(named_logs, comps, now):
+    """Grade the CFB_DNP_FIX voids as 0 once. Returns the record main() writes to
+    CFB_DNP_FIX_MARK at the end (None when already done)."""
+    if load(CFB_DNP_FIX_MARK, None):
+        return None
+    played = set(CFB_DNP_FIX)
+    mark = {"ranAt": now.isoformat(timespec="seconds"), "playerGames": len(played), "logs": {}, "compare": {}}
+    for name, log in named_logs:
+        n, prof = 0, 0.0
+        for row in log.values():
+            if (row["game"], row.get("pid")) in played and row["status"] == "void":
+                settle(row, 0.0, now)
+                prof += row["profit"]
+                row.setdefault("corrections", []).append({"at": now.isoformat(timespec="seconds"), "from": "void",
+                                                          "fromActual": None, "fromProfit": None, "to": row["result"],
+                                                          "toActual": 0.0, "why": "named in the play-by-play: played, recorded 0"})
+                n += 1
+        mark["logs"][name] = {"graded": n, "profitAdded": round(prof, 2)}
+        print(f"college dnp fix {name}: {n} plays graded as 0 ({prof:+.2f})")
+    for other, comp in comps:
+        n = 0
+        for key, c in comp.items():
+            game, pid, stat, line = key.split("|")
+            if (game, pid) in played and c.get("r") == "v":
+                c.setdefault("rc", []).append([c["r"], now.isoformat(timespec="seconds")])
+                c["r"] = 1 if 0.0 > float(line) else 0
+                n += 1
+        mark["compare"][other] = n
+        print(f"college dnp fix compare {other}: {n} rungs settled at 0")
+    return mark
+
+
 PIN_BACKFILL = "data/pin_close_backfill.json"   # one-time, from git history (fix A2, Dec 3, 2026)
 
 
@@ -815,6 +877,7 @@ def main():
     run_recheck([(v[0], v[2]) for v in vers], [c[1] for c in comps], index, now)
     redo = run_regrade_once([(v[0], v[2]) for v in vers], now)
     namefix = run_name_fix_once([(v[0], v[2]) for v in vers], [(c[0], c[1]) for c in comps], now)
+    cfbfix = run_cfb_dnp_fix_once([(v[0], v[2]) for v in vers], [(c[0], c[1]) for c in comps], now)
     for name, data, log, log_p, out_p in vers:
         save(log_p, log)
         save(out_p, build_results(log, now))
@@ -845,6 +908,8 @@ def main():
         save(REGRADE_MARK, redo)   # written last, so a run that fails part way redoes it
     if namefix is not None:
         save(NAME_FIX_MARK, namefix)   # written last, like REGRADE_MARK
+    if cfbfix is not None:
+        save(CFB_DNP_FIX_MARK, cfbfix)   # written last, like REGRADE_MARK
 
 
 if __name__ == "__main__":
