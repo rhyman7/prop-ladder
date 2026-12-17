@@ -432,3 +432,7 @@ probe and debug Actions were finished; their workflow files are deleted and thei
 (`fairodds_check.py`), Kalshi discovery (`kalshi_discover.py`), PinnOdds probe (`pinnodds_probe.py`;
 PinnOdds is no longer used). **Refresh prices** and **Past ladders pull** (backtest data for fix E1) stay.
 
+
+## Branch cleanup (Dec 17, 2026)
+
+Merged branches are not deleted automatically. To clear them, run the **Delete merged branches** Action (`delete-merged-branches.yml`) by hand from the Actions tab: leave "dry_run" ticked first to see the list, then run it again unticked. It deletes a branch only when every commit on it is already in main, or its head is the exact commit a merged pull request came from. It never touches main, gh-pages, a branch with an open pull request, or a branch in its "keep" input (default `shadow-log history-pull`: branches a workflow writes to or is started by). A deleted branch whose pull request merged can be restored from the PR page. Same workflow as rhyman7/fb-value-board, nfl, cfb and the hub, plus the "keep" input (audit item U31).
