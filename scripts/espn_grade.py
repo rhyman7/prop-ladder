@@ -72,9 +72,15 @@ def football_stats(c):
     if not p:
         for k in ("passing_yards", "passing_touchdowns", "passing_interceptions", "passing_completions", "passing_attempts"):
             out[k] = 0.0
-    out["touchdowns"] = sum(g(cat, key) or 0.0 for cat, key in (
+    # Anytime TD counts every touchdown the player scores. The defensive table's TD column
+    # (defensiveTouchdowns) holds fumble-return TDs, which were missed before fix G7 (Dec 16, 2026).
+    # ESPN may also count interception-return TDs there, so the larger of the two is used rather than
+    # their sum, so that no TD is counted twice. An offensive player recovering a fumble in the end
+    # zone has no column in ESPN's box and is still missed (rare; the NFL board's own log has it).
+    ret = max(g("interceptions", "interceptionTouchdowns") or 0.0, g("defensive", "defensiveTouchdowns") or 0.0)
+    out["touchdowns"] = ret + sum(g(cat, key) or 0.0 for cat, key in (
         ("rushing", "rushingTouchdowns"), ("receiving", "receivingTouchdowns"), ("kickReturns", "kickReturnTouchdowns"),
-        ("puntReturns", "puntReturnTouchdowns"), ("interceptions", "interceptionTouchdowns")))
+        ("puntReturns", "puntReturnTouchdowns")))
     tot, solo = g("defensive", "totalTackles") or 0.0, g("defensive", "soloTackles") or 0.0
     out.update({"defense_combinedTackles": tot, "defense_soloTackles": solo, "defense_assistedTackles": max(tot - solo, 0.0),
                 "defense_sacks": g("defensive", "sacks") or 0.0, "defense_interceptions": g("interceptions", "interceptions") or 0.0})
