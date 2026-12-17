@@ -359,9 +359,10 @@ is unchanged** (checked page by page for the ladder, All +EV plays, Results and 
 ladder).
 
 - The pages sit at the site's width (1280px) and left edge. Each opens with the title block: a
-  section label (`wgb-eyebrow`: "Picks", "Picks · Prop Ladder", and "Prop Ladder" on Results),
-  the `<h1>`, one sentence. The ladder has a "New here? How to read this page" link to the
-  legend at the foot of the page (`#legend`). The label and that link are hidden in print.
+  section label (`wgb-eyebrow`: "Picks", "Picks · Prop Ladder", and "Results · Prop Ladder" on
+  Results, Dec 16, 2026), the `<h1>`, one sentence. The ladder has a "How to read this page ↓" link
+  (renamed from "New here?" Dec 16, 2026, two-part redesign step 4) to the legend at the foot of
+  the page (`#legend`). The label and that link are hidden in print.
 - The page tabs (Prop Ladder / All +EV plays) and the price stamp are the one row under the
   title; the tabs are underlined text, not boxes. They are still `nav[aria-label=Pages]` inside
   `.hdr-right`, restyled, so the markup `make_wide_pages.py` rewrites is the same: **keep the
