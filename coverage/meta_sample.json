@@ -23,13 +23,13 @@
    "name": "Christian McCaffrey",
    "teamID": "25"
   },
-  "GEORGE_KITTLE_NFL": {
-   "name": "George Kittle",
-   "teamID": "25"
-  },
   "OMARION_HAMPTON_NFL": {
    "name": "Omarion Hampton",
    "teamID": "24"
+  },
+  "GEORGE_KITTLE_NFL": {
+   "name": "George Kittle",
+   "teamID": "25"
   }
  }
 }
