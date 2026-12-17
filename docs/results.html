@@ -31,7 +31,7 @@
     <div>
       <div class="wgb-eyebrow">Prop Ladder</div>
       <h1>Results</h1>
-      <p class="sub">How the Prop Ladder's All +EV plays actually did: every +EV rung with 2+ books, $10 flat at the first price seen, no boost. Switch between the 9-book version and the Pinnacle version (Pinnacle-priced props only). Prices come from The Odds API since Nov 29, 2026; the earlier SportsGameOdds record is kept under "Before Nov 29".</p>
+      <p class="sub">How the Prop Ladder's model-edge plays actually did: every model-edge rung with 2+ books, $10 flat at the first price seen, no boost. Switch between the 9-book version and the Pinnacle version (Pinnacle-priced props only). Prices come from The Odds API since Nov 29, 2026; the earlier SportsGameOdds record is kept under "Before Nov 29".</p>
     </div>
     <div class="hdr-right">
       <p class="stamp" id="stamp">Loading…</p>
@@ -58,7 +58,7 @@
       <table>
         <thead><tr id="phead">
           <th scope="col" class="l" data-k="day">Game day</th><th scope="col" class="l" data-k="player" data-first="asc">Player</th><th scope="col" class="l" data-k="bet" data-first="asc">Bet</th><th scope="col" class="l" data-k="book" data-first="asc">Book</th>
-          <th scope="col" data-k="price">Price</th><th scope="col" data-k="p">True prob</th><th scope="col" data-k="edge">Edge</th><th scope="col" data-k="n">Books</th>
+          <th scope="col" data-k="price">Price</th><th scope="col" data-k="p">Model chance</th><th scope="col" data-k="edge">Edge</th><th scope="col" data-k="n">Books</th>
           <th scope="col" data-k="last">Last price</th><th scope="col" class="l" data-k="result" data-first="asc">Result</th><th scope="col" data-k="actual">Actual</th><th scope="col" data-k="profit">Profit</th>
         </tr></thead>
         <tbody id="rows"></tbody>
@@ -68,7 +68,7 @@
   </section>
 
   <footer class="legend">
-    <span>Expected win % = average true probability when first flagged; if the true probabilities are right, actual should track it.</span>
+    <span>Expected win % = average model chance when first flagged; if the model chances are right, actual should track it.</span>
     <span><b>CLV vs Pinnacle close</b> = Pinnacle's no-vig chance for the side, from its last line before kickoff, − the first price's implied chance. Counted only where the play's rung is Pinnacle's own line (Pinnacle posts one line per prop, so most alternate rungs have none). Under it, how many plays have one.</span>
     <span><b>Model drift</b> = this page's own model chance at the last refresh − the first price's implied chance. It measures our number against itself, so it is not closing line value.</span>
     <span><b>±</b> = one standard error, treating every play in the same game as one bet (players and stats in one game rise and fall together). Under a few hundred plays per row, results are mostly noise.</span>
@@ -98,7 +98,7 @@
       const row = (s) => `<tr class="${s.sport ? '' : 'anchor'}"><th class="l b" scope="row">${s.sport || 'All'}</th><td>${s.props}</td><td>${s.rungs}</td><td>${s.brier9.toFixed(4)}</td><td>${s.brierWide.toFixed(4)}</td>
         <td class="${s.diff < 0 ? 'pos' : s.diff > 0 ? 'neg' : ''}">${(s.diff >= 0 ? '+' : '−') + Math.abs(s.diff).toFixed(4)}${s.diffSE ? ' <span class="m" style="font-weight:400">± ' + s.diffSE.toFixed(4) + '</span>' : ''}</td><td class="m">${(s.meanGap * 100).toFixed(1)} pts</td></tr>`;
       $('h2h').hidden = false;
-      $('h2h').innerHTML = `<h2 class="cardhead">Head-to-head, 9-book vs ${OTHER}: which true probability is more accurate?</h2>
+      $('h2h').innerHTML = `<h2 class="cardhead">Head-to-head, 9-book vs ${OTHER}: which model chance is more accurate?</h2>
         <p class="small" style="margin:6px 16px 0">${H.tracked} rungs ${OTHER === 'Pinnacle' ? 'on props Pinnacle prices' : OTHER === 'Fixed' ? 'the Fixed version re-prices (NFL, college football, NBA)' : 'where the Wide version used 2+ sharp books'} · ${H.pending} waiting on games. Scored at the last refresh before kickoff (Brier: lower is better).</p>
         <p class="b" style="margin:8px 16px 4px;font-size:15px">${verdict}</p>
         ${L ? `<div class="scroll"><table class="compact"><thead><tr id="hhead"><th class="l" scope="col" data-k="ord" data-first="asc">Sport</th><th scope="col" data-k="props">Props</th><th scope="col" data-k="rungs">Rungs</th><th scope="col" data-k="b9">Brier 9-book</th><th scope="col" data-k="bw">Brier ${OTHER}</th><th scope="col" data-k="diff">${OTHER} − 9-book</th><th scope="col" data-k="gap">Avg gap</th></tr></thead>
@@ -133,7 +133,7 @@
     if (r.ok) { const j = await r.json(); if (j.updatedAt === R.updatedAt && j.rows.length && PL.sumPlays && PL.cents) P = j; }
   } catch (e) {}
   const DIMS = P ? P.dims : [];
-  // Button groups: one per breakdown table, each reading one row column (Price has its own ranges, the All +EV plays page's)
+  // Button groups: one per breakdown table, each reading one row column (Price has its own ranges, the Model-edge plays page's)
   const FD = P ? (P.filters || P.dims.map((d, i) => ({ ...d, col: i }))) : [];
   const F = FD.map(() => new Set());              // chosen label indexes per group; empty = all
   location.hash.slice(1).split('/').forEach((part, i) => {
