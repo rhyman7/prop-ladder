@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "21",
+   "teamID": "2226",
    "names": {
-    "long": "Philadelphia Eagles",
-    "short": "PHI"
+    "long": "Florida Atlantic Owls",
+    "short": "FAU"
    }
   },
   "away": {
-   "teamID": "26",
+   "teamID": "41",
    "names": {
-    "long": "Seattle Seahawks",
-    "short": "SEA"
+    "long": "UConn Huskies",
+    "short": "CONN"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-19T22:00:00Z"
+  "startsAt": "2026-12-18T16:00:00Z"
  },
  "players_first3": {
-  "ZACH_CHARBONNET_NFL": {
-   "name": "Zach Charbonnet",
-   "teamID": "26"
+  "EASTON_MESSER_NCAAF": {
+   "name": "Easton Messer",
+   "teamID": "2226"
   },
-  "JAXON_SMITH_NJIGBA_NFL": {
-   "name": "Jaxon Smith-Njigba",
-   "teamID": "26"
+  "CYNCIR_BOWERS_NCAAF": {
+   "name": "Cyncir Bowers",
+   "teamID": "41"
   },
-  "AJ_BARNER_NFL": {
-   "name": "AJ Barner",
-   "teamID": "26"
+  "KALIEB_OSBORNE_NCAAF": {
+   "name": "Kalieb Osborne",
+   "teamID": "41"
   }
  }
 }
