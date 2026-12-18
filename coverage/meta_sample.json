@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "24",
+   "teamID": "21",
    "names": {
-    "long": "Los Angeles Chargers",
-    "short": "LAC"
+    "long": "Philadelphia Eagles",
+    "short": "PHI"
    }
   },
   "away": {
-   "teamID": "25",
+   "teamID": "26",
    "names": {
-    "long": "San Francisco 49ers",
-    "short": "SF"
+    "long": "Seattle Seahawks",
+    "short": "SEA"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-18T01:20:00Z"
+  "startsAt": "2026-12-19T22:00:00Z"
  },
  "players_first3": {
-  "CHRISTIAN_MCCAFFREY_NFL": {
-   "name": "Christian McCaffrey",
-   "teamID": "25"
+  "ZACH_CHARBONNET_NFL": {
+   "name": "Zach Charbonnet",
+   "teamID": "26"
   },
-  "OMARION_HAMPTON_NFL": {
-   "name": "Omarion Hampton",
-   "teamID": "24"
+  "JAXON_SMITH_NJIGBA_NFL": {
+   "name": "Jaxon Smith-Njigba",
+   "teamID": "26"
   },
-  "GEORGE_KITTLE_NFL": {
-   "name": "George Kittle",
-   "teamID": "25"
+  "AJ_BARNER_NFL": {
+   "name": "AJ Barner",
+   "teamID": "26"
   }
  }
 }
