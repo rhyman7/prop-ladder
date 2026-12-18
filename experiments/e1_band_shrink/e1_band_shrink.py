@@ -52,7 +52,9 @@ def ghash(g):
 
 # ---- data -----------------------------------------------------------------------------------
 def load():
-    log = json.load(open(LOG))
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import track   # data/plays_log is a folder of weekly files since Dec 18, 2026 (B1)
+    log = track.load(LOG, {})
     acct = defaultdict(int)
     rows = []
     for r in log.values():

@@ -73,6 +73,22 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   next 30 hours and keep farther games from the last full run (each game and prop carries
   `asOf`, its own pull time). The first Odds API run is always full.
 - `docs/data.json` carries `creditsUsed` and `creditsRemaining` for each run.
+- **Log storage: one file per week (review item B1, Dec 18, 2026).** GitHub refuses a pushed file
+  over 100 MB; `data/plays_log.json` was 74 MB on Dec 18 and growing about 4.5 MB a day. The six
+  live logs (`plays_log`, `fixed_plays_log`, `pin_plays_log`, `compare_fixed_log`,
+  `compare_fixed_alt_log`, `compare_pin_log`) are each a folder of weekly files, e.g.
+  `data/plays_log/2026-W51.json`: the UTC ISO week of the row's game start (`start`; `s` in the
+  head-to-head logs). The start is set when a row is first logged and never changes, so a row never
+  moves, and a week stops changing once its games are graded and rechecked. Always read and write
+  them through `track.load()` / `track.save()` (they still take the old name, e.g.
+  `track.load("data/fixed_plays_log.json", {})`, and merge every week into one dict); never
+  `json.load` a single file. The split itself changed no row: on a copy of the Dec 18 files every row
+  came back identical and every Results and head-to-head file was byte-identical. The first refresh
+  after the merge split each old file, re-read the weekly files, checked them against the log and
+  only then deleted the old file. `SPLIT_LOGS` in `track.py` lists the logs. **Size limit:** every
+  save prints a warning if a weekly file passes 80 MB (`SIZE_WARN_MB`; the largest week so far,
+  Nov 30-Dec 6, was 27 MB); then split more finely. The SportsGameOdds logs in `data/sgo/` are small
+  and frozen, and stay single files.
 
 ## How the true probability is made
 
@@ -135,8 +151,8 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   method) and the 9-book market ladder is shifted in log-odds so it matches
   Pinnacle exactly at Pinnacle's line (`pin.shift`). Props Pinnacle doesn't price keep the
   9-book numbers with `pin: null` and are flagged.
-- Own play log `data/pin_plays_log.json` (Pinnacle-priced props only) ->
-  `docs/pinnacle/results.json`; head-to-head vs 9-book `data/compare_pin_log.json`
+- Own play log `data/pin_plays_log/` (Pinnacle-priced props only; weekly files, see Log storage) ->
+  `docs/pinnacle/results.json`; head-to-head vs 9-book `data/compare_pin_log/`
   -> `docs/compare_pin.json`; Results page `?v=pin`.
 
 ## Fixed version (test, added Nov 29, 2026)
@@ -145,7 +161,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
 - Why: the Nov 29 backtest (Project docs `claude/prop-ladder-margin-fix-results-2026-11-29.md`, `claude/plan-prop-ladder-per-sport-fix-2026-11-29.md`) found the 9-book number reads rungs 2-7 points high, mostly from the extra margin on one-sided alternates. Ryan wants each sport's fix watched next to the main pages before it replaces them.
 - Shown: NFL and CFB step-corrected (`v1b`, capped at 1 point above the 9-book number, `RAISE_CAP`), NBA built from the main line (`v3`), NCAAB unchanged. Each re-priced rung keeps the 9-book number as `praw`; NFL and NBA rungs carry a hidden second version as `palt` (NFL Fix 1; NBA margin measured from prices, computed in `build.py` as `p2` from `ALT_RATIOS`). Each prop carries `method`.
 - Settings: `data/fix_params.json`, frozen on the 2023-25 tuning seasons. Never refit during the season; only after the January recheck, with Ryan's OK.
-- Logs: `data/fixed_plays_log.json` → `docs/fixed/results.json` (Results `?v=fixed`); head-to-heads against the 9-book number in `data/compare_fixed_log.json` (shown on Results `?v=fixed`) and, for the hidden version, `data/compare_fixed_alt_log.json` (not shown). `docs/fixed/data_alt.json` exists only for that second log.
+- Logs (weekly files, see Log storage): `data/fixed_plays_log/` → `docs/fixed/results.json` (Results `?v=fixed`); head-to-heads against the 9-book number in `data/compare_fixed_log/` (shown on Results `?v=fixed`) and, for the hidden version, `data/compare_fixed_alt_log/` (not shown). `docs/fixed/data_alt.json` exists only for that second log.
 - January rule (written Nov 29): the more accurate of shown and hidden wins if ahead by 1+ paired SE (else the shown one stays); a money disagreement goes to Ryan; a sport whose shown version is worse than the 9-book number by 1 SE goes back to it. Making Fixed the main version is Ryan's call.
 
 ## Kalshi (added Nov 25, 2026)
@@ -246,7 +262,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   way, matched on team names (`data/sgo/games_index.json`). The new logs started empty. The
   Results page shows the new 9-book and Pinnacle versions first, then "Before Nov 29
   (SportsGameOdds)": 9-book, Wide (trial), Pinnacle.
-- Log `data/plays_log.json` (never edited by hand); summary `docs/results.json`
+- Log `data/plays_log/` (weekly files, see Log storage; never edited by hand); summary `docs/results.json`
   for `results.html`: record, profit, ROI ± 1 SE, actual vs expected win rate,
   CLV against Pinnacle's close and Model drift, by edge, books, sport, book,
   side and price.
@@ -346,13 +362,13 @@ value boards' player cards link this way, since they do not have the feed's play
 
 `scripts/report.py` prints, as Markdown, two lists of upcoming plays, judged on the play when
 first flagged. Read-only.
-1. **Sweet spot on the Fixed number** (`data/fixed_plays_log.json`): edge 3-5%, price -100 to
+1. **Sweet spot on the Fixed number** (`data/fixed_plays_log/`): edge 3-5%, price -100 to
    -499, any sport, book, side and number of books, with the 9-book number beside each play when
    the 9-book log has it. Moved off the 9-book log on Nov 30, 2026 (Ryan: Option 1) because the
    9-book number runs 2-7 points high on alternates and its sweet spot lost on three seasons; the
    Fixed number is less inflated in backtests, not proven to win. The 9-book sweet spot's live
    record is still printed on one line for comparison.
-2. **DraftKings Unders, the live test** (`data/plays_log.json`: dk, Under, first edge > 0, 2+
+2. **DraftKings Unders, the live test** (`data/plays_log/`: dk, Under, first edge > 0, 2+
    books; rule in Project doc `claude/plan-prop-ladder-next-three-2026-11-29.md` part A), added
    Nov 30, 2026 (Ryan: Option 2), labelled unproven; record counted from Nov 29.
 Ryan's hourly Claude scheduled task "Prop Ladder sweet-spot report" clones the repo, runs it and
