@@ -16,16 +16,16 @@
   }
  },
  "status": {
-  "startsAt": "2026-12-18T16:00:00Z"
+  "startsAt": "2026-12-18T16:10:00Z"
  },
  "players_first3": {
-  "EASTON_MESSER_NCAAF": {
-   "name": "Easton Messer",
-   "teamID": "2226"
-  },
   "CYNCIR_BOWERS_NCAAF": {
    "name": "Cyncir Bowers",
    "teamID": "41"
+  },
+  "KELBY_VALSIN_NCAAF": {
+   "name": "Kelby Valsin",
+   "teamID": null
   },
   "KALIEB_OSBORNE_NCAAF": {
    "name": "Kalieb Osborne",
