@@ -21,7 +21,8 @@ Run after build.py (same workflow). Uses docs/data.json as the current market.
   changed result is re-settled and noted on the row (run_recheck()).
 - The SportsGameOdds-era logs (data/sgo/, moved there by archive_sgo.py) log nothing
   new; their plays still pending are graded the same way through data/sgo/games_index.json.
-Log: data/plays_log.json (not served). Summary: docs/results.json, plus
+Log: data/plays_log/ (not served), one file per week of game start (review item B1, Dec 18, 2026;
+a single data/plays_log.json until then). Summary: docs/results.json, plus
 docs/results_plays.json (one short row per graded play, for the page's filters).
 """
 import json
@@ -35,7 +36,7 @@ import espn_grade  # noqa: E402
 import nfl_snaps  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-LOG = os.path.join(ROOT, "data", "plays_log.json")
+LOG = os.path.join(ROOT, "data", "plays_log.json")   # read with load(): it is a folder of weekly files (B1)
 OUT = os.path.join(ROOT, "docs", "results.json")
 MIN_BOOKS = 2
 MAX_GRADE = int(os.environ.get("MAX_GRADE", 40))   # finished games fetched per run
@@ -652,8 +653,51 @@ ARCHIVE_COMPARES = [("data/sgo/compare_log.json", "docs/sgo/compare.json"),
                     ("data/sgo/compare_pin_log.json", "docs/sgo/compare_pin.json")]
 
 
+# Weekly log files (review item B1, Dec 18, 2026). GitHub refuses a pushed file over 100 MB, and
+# data/plays_log.json was 74 MB and growing ~4.5 MB a day. Each of these logs is now a folder of
+# one file per week of the GAME's start (UTC ISO week, from the row's `start`, or `s` for the
+# head-to-head logs), e.g. data/plays_log/2026-W51.json. A row's start is set when it is first
+# logged and never changes, so a row never moves between files, and old weeks stop changing once
+# their games are graded and rechecked. Callers still pass the old name ("data/plays_log.json"):
+# load() merges every weekly file into one dict, save() writes it back by week. The first save
+# after the change splits the old single file and deletes it, but only after re-reading the
+# weekly files and checking every row is there and unchanged.
+SPLIT_LOGS = {"data/plays_log", "data/fixed_plays_log", "data/pin_plays_log",
+              "data/compare_fixed_log", "data/compare_fixed_alt_log", "data/compare_pin_log"}
+SIZE_WARN_MB = 80   # GitHub refuses files over 100 MB
+
+
+def _abs(path):
+    return os.path.join(ROOT, path) if not os.path.isabs(path) else path
+
+
+def _split_name(path):
+    """The weekly-file folder for a split log ("data/plays_log.json" -> abs "data/plays_log"), else None."""
+    rel = os.path.relpath(_abs(path), ROOT).replace(os.sep, "/")
+    base = rel[:-5] if rel.endswith(".json") else rel
+    return _abs(base) if base in SPLIT_LOGS else None
+
+
+def log_week(row):
+    """The UTC ISO week ("2026-W51") of a log row's game start."""
+    y, w, _ = parse(row.get("start") or row["s"]).astimezone(timezone.utc).isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def _load_split(folder):
+    out = {}
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".json"):
+            with open(os.path.join(folder, name)) as f:
+                out.update(json.load(f))
+    return out
+
+
 def load(path, default):
-    path = os.path.join(ROOT, path) if not os.path.isabs(path) else path
+    folder = _split_name(path)
+    if folder and os.path.isdir(folder):
+        return _load_split(folder)
+    path = _abs(folder + ".json" if folder else path)
     if os.path.exists(path):
         with open(path) as f:
             return json.load(f)
@@ -661,10 +705,37 @@ def load(path, default):
 
 
 def save(path, obj):
-    path = os.path.join(ROOT, path) if not os.path.isabs(path) else path
+    folder = _split_name(path)
+    if folder:
+        return _save_split(folder, obj)
+    path = _abs(path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(obj, f, separators=(",", ":"))
+
+
+def _save_split(folder, obj):
+    weeks = {}
+    for k, v in obj.items():
+        weeks.setdefault(log_week(v), {})[k] = v
+    os.makedirs(folder, exist_ok=True)
+    for wk, rows in weeks.items():
+        with open(os.path.join(folder, wk + ".json"), "w") as f:
+            json.dump(rows, f, separators=(",", ":"))
+    for name in os.listdir(folder):   # a week with no rows left (should not happen: rows never move)
+        if name.endswith(".json") and name[:-5] not in weeks:
+            os.remove(os.path.join(folder, name))
+    old = folder + ".json"
+    if os.path.exists(old):           # first save after the change: check, then drop the single file
+        back = _load_split(folder)
+        if back != obj:
+            raise SystemExit(f"{old}: weekly files don't match the log ({len(back)} vs {len(obj)} rows); old file kept")
+        os.remove(old)
+        print(f"{os.path.relpath(old, ROOT)}: split into {len(weeks)} weekly files, {len(obj)} rows, checked; old file removed")
+    big = max((os.path.getsize(os.path.join(folder, n)), n) for n in os.listdir(folder)) if weeks else (0, "")
+    if big[0] > SIZE_WARN_MB * 1e6:
+        print(f"WARNING: {os.path.relpath(folder, ROOT)}/{big[1]} is {big[0] / 1e6:.1f} MB "
+              f"(GitHub refuses files over 100 MB): split the logs more finely")
 
 
 def run_grading(logs, comps, index, now):
