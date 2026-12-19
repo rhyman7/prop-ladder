@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "21",
+   "teamID": "2",
    "names": {
-    "long": "Philadelphia Eagles",
-    "short": "PHI"
+    "long": "Buffalo Bills",
+    "short": "BUF"
    }
   },
   "away": {
-   "teamID": "26",
+   "teamID": "3",
    "names": {
-    "long": "Seattle Seahawks",
-    "short": "SEA"
+    "long": "Chicago Bears",
+    "short": "CHI"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-19T22:05:00Z"
+  "startsAt": "2026-12-20T01:20:00Z"
  },
  "players_first3": {
-  "ZACH_CHARBONNET_NFL": {
-   "name": "Zach Charbonnet",
-   "teamID": "26"
+  "JAMES_COOK_NFL": {
+   "name": "James Cook",
+   "teamID": "2"
   },
-  "JAXON_SMITH_NJIGBA_NFL": {
-   "name": "Jaxon Smith-Njigba",
-   "teamID": "26"
+  "JOSH_ALLEN_NFL": {
+   "name": "Josh Allen",
+   "teamID": "2"
   },
-  "AJ_BARNER_NFL": {
-   "name": "AJ Barner",
-   "teamID": "26"
+  "DANDRE_SWIFT_NFL": {
+   "name": "D'Andre Swift",
+   "teamID": "3"
   }
  }
 }
