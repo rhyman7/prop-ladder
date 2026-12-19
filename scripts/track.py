@@ -532,7 +532,7 @@ BOOK_NAMES = {"dk": "DraftKings", "fd": "FanDuel", "ka": "Kalshi"}
 # The same list drives the filter buttons on the Results page (results_plays.json).
 DIMS = [
     ("Edge when first flagged", lambda r: bucket_edge(r["first_edge"]), ["0–1%", "1–2%", "2–3%", "3–5%", "5%+"]),
-    ("Books behind true prob", lambda r: str(r["first_books"]) if r["first_books"] < 4 else "4+", ["2", "3", "4+"]),
+    ("Books behind model chance", lambda r: str(r["first_books"]) if r["first_books"] < 4 else "4+", ["2", "3", "4+"]),
     ("Sport", lambda r: r["sport"], ["NFL", "CFB", "NBA", "NCAAB"]),
     ("Book", lambda r: BOOK_NAMES[r["book"]], ["DraftKings", "FanDuel", "Kalshi"]),
     ("Side", lambda r: "Over" if r["side"] == "o" else "Under", ["Over", "Under"]),

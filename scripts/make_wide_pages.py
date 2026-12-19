@@ -10,7 +10,13 @@ SUB = {
 # Tested box (fix A1, Dec 3, 2026): the main pages' live line is replaced with each version's own.
 # Figures from each play log, standard errors clustered by game, player and stat. Update them
 # together with the box in docs/index.html and docs/plays.html.
-LIVE_9 = "<p>Live, Nov 29 – Dec 3, 2026: <b>−6.4% ± 2.6%</b> per bet on 23,147 graded plays (DraftKings −10.3%, FanDuel −9.1%, Kalshi +0.9%). The model chance said 53.4%, the plays won 51.3%, and the books' own prices said 52.7%: it runs about 2 points high, in 9 of 10 bands.</p>"
+LIVE_9 = "<p>Live, Nov 29 – Dec 19, 2026: <b>−7.2% ± 1.7%</b> per bet on 92,044 graded plays (DraftKings −8.8%, FanDuel −9.9%, Kalshi −2.6%). The model chance said 50.7%, the plays won 48.3%, and the books' own prices said 50.0%: it runs about 2.4 points high, in all 10 bands.</p>"
+# The box's footer date is the 9-book line's (review item B8, Dec 19, 2026). The other versions keep
+# their Dec 3 lines (the Fixed log's later plays fall in the Feb 16, 2027 forward read's window, so
+# they aren't summarised here), so their footer says so.
+FOOT_9 = "Figures as of Dec 19, 2026."
+FOOT = {"wide": "This version's figures are from its trial.", "pinnacle": "This version's figures are as of Dec 3, 2026.",
+        "fixed": "This version's figures are as of Dec 3, 2026."}
 LIVE = {
     "wide": "<p>Live while it ran, Nov 25 – Dec 1, 2026: <b>−11.8% ± 2.2%</b> per bet on 26,654 graded plays. The model chance said 48.9% and the plays won 45.2%. (The 9-book number lost −9.9% ± 2.4% over the same days.)</p>",
     "pinnacle": "<p>Live, Nov 29 – Dec 3, 2026 (this version): <b>−4.7% ± 2.7%</b> per bet on 15,249 graded plays (DraftKings −9.6%, FanDuel −3.8%, Kalshi −0.1%). The model chance said 55.5%, the plays won 53.6%, and the books' own prices said 54.6%: high in 9 of 10 bands.</p>",
@@ -32,6 +38,8 @@ for folder, (label, sub) in SUB.items():
         if folder in LIVE:   # the Tested box's live line: this version's own play log
             assert LIVE_9 in w, "Tested box live line not found in " + f
             w = w.replace(LIVE_9, LIVE[folder])
+            assert FOOT_9 in w, "Tested box footer not found in " + f
+            w = w.replace(FOOT_9, FOOT[folder])
         os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
         open(os.path.join(ROOT, folder, f), "w").write(w)
 print("wide, pinnacle and fixed pages written")
