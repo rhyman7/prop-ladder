@@ -56,7 +56,7 @@ def parse(ts):
     return datetime.fromisoformat(ts.replace("Z", "+00:00"))
 
 
-def log_plays(log, data, only=None):
+def log_plays(log, data, only=None, stamp=None):
     now = parse(data["pulledAt"])
     added = updated = 0
     for p in data["props"]:
@@ -96,6 +96,8 @@ def log_plays(log, data, only=None):
                         "first_edge": round(edge, 4), "first_books": r["n"],
                         "last_seen": p.get("asOf", data["pulledAt"]), "last_odds": odds, "last_true": round(pw, 4), "last_books": r["n"],
                     }
+                    if stamp:
+                        log[key].update(stamp)
                     added += 1
     return added, updated
 
@@ -915,6 +917,63 @@ def run_regrade_once(named_logs, now, mark=None):
     return mark
 
 
+def fixed_stamp(data):
+    """Version stamp for new Fixed plays (review item I6, Dec 19, 2026): the method version
+    fixed.py wrote into the Fixed data file, and the commit this refresh ran on."""
+    if not data or not data.get("version"):
+        return None
+    return {"fv": data["version"], "sha": os.environ.get("GITHUB_SHA", "")[:7]}
+
+
+def _lg(p):
+    p = min(max(p, 1e-4), 1 - 1e-4)
+    return math.log(p / (1 - p))
+
+
+def record_pin_rung(log, fixed_data, closes):
+    """Pinnacle's close carried to each Fixed play's own rung (review item I6, Dec 19, 2026):
+    logit(pin_rp) = logit(Fixed P(over) at the play's rung)
+                    + logit(Pinnacle no-vig P(over) at its line) - logit(Fixed P(over) at that line),
+    from the same pull. Set only when Pinnacle's line is a rung on the prop's Fixed ladder; kept
+    as of the latest pull before kickoff (pin_rat). Reported for the Feb 16 forward read, never
+    judged and never shown. The rung-to-rung shape is the Fixed number's own."""
+    if not fixed_data:
+        return 0
+    n = 0
+    props = {}
+    for p in fixed_data.get("props", []):
+        props[f'{p["game"]}|{p["pid"]}|{p["stat"]}'] = p
+    for row in log.values():
+        if row.get("status") not in ("pending", "await"):
+            continue
+        k = f'{row["game"]}|{row["pid"]}|{row["stat"]}'
+        p, c = props.get(k), closes.get(k)
+        if not p or not c:
+            continue
+        at = p.get("asOf", fixed_data.get("pulledAt"))
+        if not at or parse(at) >= parse(row["start"]):
+            continue
+        if row.get("pin_rat") and parse(at) <= parse(row["pin_rat"]):
+            continue
+        rungs = {float(r["l"]): r["po"] for r in p.get("rungs", [])}
+        f_pin, f_play = rungs.get(float(c[1])), rungs.get(float(row["line"]))
+        if f_pin is None or f_play is None:
+            continue
+        rp = 1 / (1 + math.exp(-(_lg(f_play) + _lg(c[2]) - _lg(f_pin))))
+        row["pin_rp"], row["pin_rl"], row["pin_rat"] = round(rp, 4), c[1], at
+        n += 1
+    return n
+
+
+def pin_rung_clv(r):
+    """Close value at the play's own rung from pin_rp (I6): the side's chance minus the first
+    price's implied chance. None where no pin_rp was recorded."""
+    if r.get("pin_rp") is None:
+        return None
+    p = r["pin_rp"] if r["side"] == "o" else 1 - r["pin_rp"]
+    return p - imp(r["first_odds"])
+
+
 def main():
     now = datetime.now(timezone.utc)
     vers = []
@@ -923,7 +982,8 @@ def main():
         if data is None:
             continue
         log = load(log_p, {})
-        added, updated = log_plays(log, data, only="pin" if name == "pinnacle" else None)
+        added, updated = log_plays(log, data, only="pin" if name == "pinnacle" else None,
+                                   stamp=fixed_stamp(data) if name == "fixed" else None)
         vers.append((name, data, log, log_p, out_p))
         print(f"{name}: logged {added} new plays, updated {updated}")
     d = {v[0]: v[1] for v in vers}
@@ -932,6 +992,8 @@ def main():
     closes.update(pin_closes(d.get("pinnacle")))
     for name, _, log, _, _ in vers:
         print(f"{name}: Pinnacle close recorded on {record_pin_close(log, closes)} plays")
+        if name == "fixed":
+            print(f"fixed: Pinnacle close carried to the play's rung on {record_pin_rung(log, d.get('fixed'), closes)} plays")
     for name, path in EXTRA_DATA.items():
         x = load(path, None)
         if x is not None:

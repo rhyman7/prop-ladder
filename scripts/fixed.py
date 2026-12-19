@@ -26,6 +26,11 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 KEY = {"NFL": "NFL", "CFB": "NCAAF", "NBA": "NBA", "NCAAB": "NCAAB"}
 RAISE_CAP = 0.01   # step-corrected number may sit at most 1 point above the 9-book one
 LABEL = {"NFL": "step-corrected", "CFB": "step-corrected", "NBA": "built from the main line", "NCAAB": "unchanged"}
+# Version of how the Fixed number is made (review item I6, Dec 19, 2026). Stamped on every new
+# Fixed play (track.py, field "fv") so the Feb 16, 2027 forward read can cut at a method change.
+# Bump it in the same PR as ANY change to this file's maths, data/fix_params.json, or how
+# build.py makes the 9-book number underneath. "2026-11-29" = the settings frozen that day.
+FIXED_VERSION = "2026-11-29"
 
 
 def imp(a):
@@ -106,6 +111,7 @@ def main():
     data = json.load(open(os.path.join(ROOT, "docs", "data.json")))
     out = copy.deepcopy(data)
     out["source"] = "fixed"
+    out["version"] = FIXED_VERSION
     out["method"] = ("Fixed (test): 9-book ladder, then per sport: NFL and CFB step-corrected, NBA built from the "
                      "main line, NCAAB unchanged")
     alt = {"pulledAt": data["pulledAt"], "source": "fixed-alt", "games": data["games"], "props": []}
