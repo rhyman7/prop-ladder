@@ -20,6 +20,21 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
 - `results.html` — Results: how the logged All +EV plays did. Separate page:
   Ryan does NOT want the Prop Ladder pages to link to it (no nav link either way).
 
+## How changes get made
+
+- **Pull requests, merged by Ryan (added Dec 18, 2026, review item B4; this file had no rule
+  before).** `main` is the live site. Hand changes go through a pull request (one topic per PR),
+  checked before it is opened, and are left for Ryan to merge: his merge is the approval. Tell
+  him in a line or two what it changes, with the PR link, and say so if a check fails. The one
+  exception is a scheduled task, which merges its own data-file pull requests under its task file
+  once the checks pass.
+- **Automated commits straight to `main`:** only the Refresh prices Action (`refresh.yml`: data,
+  logs and the built pages) and the Past ladders pull Action (`history-pull.yml`, started by hand:
+  backtest data).
+- **After merging**, confirm the Pages deploy for the merge commit succeeded and load the pages
+  changed. If something broke, revert right away (a revert PR, merged the same way) and tell Ryan.
+- **Ask first** if anything is unclear or a change could break the live site.
+
 ## Data
 
 - **Source (from Nov 29, 2026): The Odds API**, key in the `ODDS_API_KEY` repository secret
