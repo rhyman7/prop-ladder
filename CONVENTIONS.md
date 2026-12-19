@@ -395,6 +395,11 @@ Ryan's hourly Claude scheduled task "Prop Ladder sweet-spot report" clones the r
 sends the output to his phone and email; it must never commit, push or change anything. If a
 selection changes, change the script and the task's wording together. The task runs on its own
 clock, not the refresh's, so a report can land just before a rebuild.
+**Off since Dec 13, 2026** (betting on these plays has been paused since Dec 3, decision 0.5):
+the task stays off until the one-time Feb 16, 2027 forward read of the Fixed sweet spot, so
+nobody looks at the window early (Project doc
+`claude/plan-prop-ladder-fixed-sweet-spot-forward-2026-12-16.md`). The pages' "Tested" box says
+the same (review item B8, Dec 19, 2026).
 
 ## The shared page frame (Nov 28, 2026)
 

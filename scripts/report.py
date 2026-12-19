@@ -129,7 +129,8 @@ def main():
     table(u_up, "Every upcoming play that fits")
 
     out.append("Price now and Edge now are from the latest refresh before this report; a negative Edge now means the price or the market has moved "
-               "and the play no longer clears. No boost applied. Kalshi: if the player doesn't play, Overs lose.")
+               "and the play no longer clears. No boost applied. Kalshi: a player who never plays settles at Kalshi's pregame fair price "
+               "(counted here as void); one who plays and records nothing settles on the stat.")
     print("\n".join(out))
 
 
