@@ -173,18 +173,55 @@ def espn_teams(league):
     """{normalized display name: {"id", "name", "abbr"}} for every team ESPN lists."""
     if league not in _TEAMS:
         d = espn(f"{LEAGUES[league][1]}/teams?limit=1000")
-        out = {}
+        out, short = {}, []
         try:
             for t in d["sports"][0]["leagues"][0]["teams"]:
                 t = t["team"]
                 info = {"id": str(t["id"]), "name": t.get("displayName"), "abbr": t.get("abbreviation") or t.get("shortDisplayName")}
+                # also ESPN's short school name + nickname ("SE Missouri St Redhawks"), the form the
+                # Odds API often uses for small schools (review item B13, Dec 19, 2026)
                 for n in (t.get("displayName"), f'{t.get("location", "")} {t.get("name", "")}'):
                     if n:
                         out[norm(n)] = info
+                if t.get("shortDisplayName") and t.get("name"):
+                    short.append((norm(f'{t["shortDisplayName"]} {t["name"]}'), info))
         except Exception:
             print(f"ESPN teams for {league}: {d.get('error') if isinstance(d, dict) else 'unreadable'}", file=sys.stderr)
+        # a short name never displaces a display name, and one two teams share is not used at all
+        ids = {}
+        for n, info in short:
+            ids.setdefault(n, set()).add(info["id"])
+        for n, info in short:
+            if len(ids[n]) == 1:
+                out.setdefault(n, info)
         _TEAMS[league] = out
     return _TEAMS[league]
+
+
+# Odds API team name -> ESPN's display name, for schools whose names differ beyond the nickname
+# rule below (review item B13, Dec 19, 2026). Unmatched, their games were never graded and their
+# plays were voided after 10 days. Both sides are written as the sites show them; matching uses
+# norm(). If ESPN renames a school, the alias stops resolving and team_for prints a warning to the
+# run log, and the game is listed "(team not matched)" as before. Add a pair when a refresh log
+# or data/games_index.json shows a team with no id.
+TEAM_ALIASES = {
+    "Appalachian St Mountaineers": "App State Mountaineers",
+    "Appalachian State Mountaineers": "App State Mountaineers",
+    "Arkansas-Little Rock Trojans": "Little Rock Trojans",
+    "CSU Bakersfield Roadrunners": "Cal State Bakersfield Roadrunners",
+    "CSU Fullerton Titans": "Cal State Fullerton Titans",
+    "Cal Baptist Lancers": "California Baptist Lancers",
+    "Grand Canyon Antelopes": "Grand Canyon Lopes",
+    "IUPUI Jaguars": "IU Indianapolis Jaguars",
+    "Miss Valley St Delta Devils": "Mississippi Valley State Delta Devils",
+    "Mt. St. Mary's Mountaineers": "Mount St. Mary's Mountaineers",
+    "N Colorado Bears": "Northern Colorado Bears",
+    "SE Missouri St Redhawks": "Southeast Missouri State Redhawks",
+    "Tenn-Martin Skyhawks": "UT Martin Skyhawks",
+    "UMKC Kangaroos": "Kansas City Roos",
+}
+_ALIAS = {norm(k): norm(v) for k, v in TEAM_ALIASES.items()}
+_WARNED = set()
 
 
 def team_for(league, odds_name):
@@ -193,6 +230,12 @@ def team_for(league, odds_name):
     n = norm(odds_name)
     if n in teams:
         return teams[n]
+    if n in _ALIAS:
+        if _ALIAS[n] in teams:
+            return teams[_ALIAS[n]]
+        if teams and (league, n) not in _WARNED:   # ESPN list read, but the alias's name isn't on it
+            _WARNED.add((league, n))
+            print(f"team alias for {odds_name!r} ({league}) not found on ESPN's team list", file=sys.stderr)
     # small differences in the city ("Los Angeles Clippers" / "LA Clippers", "St" / "State"):
     # the nickname (last word) must match; among those, the most shared leading words
     words = n.split()

@@ -58,8 +58,15 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   ("James Jordan" for the 49ers' Jordan James, Nov 29, 2026) takes the roster's spelling
   (`roster_name()`) when only the swapped form is on one of the two rosters. One on neither
   roster is listed under his game ("X at Y (team not matched)") on the Prop Ladder page; the
-  All +EV plays Teams filter lists real teams only. Team names: exact, else the same nickname ("Los Angeles
-  Clippers" = ESPN's "LA Clippers"). Team props (D/ST, "Defense") are skipped, as before.
+  All +EV plays Teams filter lists real teams only. Team names: exact (ESPN's display name, location + nickname, or, since Dec 19, 2026,
+  short school name + nickname when no other team shares it), else `oddsapi.TEAM_ALIASES` (feed
+  name -> ESPN display name, for schools named differently, e.g. "Appalachian St Mountaineers" =
+  "App State Mountaineers"; review item B13), else the same nickname ("Los Angeles Clippers" =
+  ESPN's "LA Clippers"). Before the aliases, 29 of 528 indexed games (13 college basketball
+  schools and App State football) had no ESPN team id, so the grader never found their box scores
+  and their plays were voided after 10 days. Add a pair when `data/games_index.json` shows a team
+  with no id; an alias whose ESPN name isn't found prints a warning to the refresh log. Check:
+  `python scripts/test_team_for.py` (no network). Past voids are not regraded by this. Team props (D/ST, "Defense") are skipped, as before.
   Grading is stricter (from Dec 7, 2026; `espn_grade.fallback_name`): exact name first; a
   basketball player ESPN lists as did-not-play is "dnp" by exact name; the last-name fallback
   only takes one player on the play's own team with the same first initial, or a pair in
