@@ -88,6 +88,11 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   next 30 hours and keep farther games from the last full run (each game and prop carries
   `asOf`, its own pull time). The first Odds API run is always full.
 - `docs/data.json` carries `creditsUsed` and `creditsRemaining` for each run.
+- **Credit log (review item B7, Dec 18, 2026):** every script run in Actions that called the Odds API
+  appends one row to `data/api_usage/<workflow>_<YYYY-MM>.csv` (time UTC, workflow, run id, script,
+  calls, credits, remaining after the run): `oddsapi._log_run`, at exit. Each workflow has its own
+  file, so two never edit the same one; Refresh commits it with `data/`, Past ladders pull adds it.
+  The account total for all four repos is `python scripts/credit_use.py` in fb-value-board.
 - **Log storage: one file per week (review item B1, Dec 18, 2026).** GitHub refuses a pushed file
   over 100 MB; `data/plays_log.json` was 74 MB on Dec 18 and growing about 4.5 MB a day. The six
   live logs (`plays_log`, `fixed_plays_log`, `pin_plays_log`, `compare_fixed_log`,
