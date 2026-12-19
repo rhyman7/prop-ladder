@@ -98,6 +98,37 @@ class Usage:
     calls = 0
 
 
+# Review item B7 (Dec 18, 2026): one row per script run that called the Odds API, so the account's
+# credits can be split by source (fb-value-board's scripts/credit_use.py has the account total).
+# Each workflow writes its own monthly file, so two workflows never edit the same file. Only in
+# GitHub Actions (local runs have no key and nothing commits them).
+USAGE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "api_usage")
+
+
+def _log_run():
+    if not Usage.calls or not os.environ.get("GITHUB_ACTIONS"):
+        return
+    try:
+        now = datetime.now(timezone.utc)
+        wf = re.sub(r"[^a-z0-9]+", "-", os.environ.get("GITHUB_WORKFLOW", "local").lower()).strip("-") or "local"
+        os.makedirs(USAGE_DIR, exist_ok=True)
+        path = os.path.join(USAGE_DIR, f"{wf}_{now:%Y-%m}.csv")
+        new = not os.path.exists(path)
+        with open(path, "a", newline="") as f:
+            if new:
+                f.write("time,workflow,run_id,script,calls,credits,remaining\n")
+            f.write(",".join(str(x) for x in (
+                now.strftime("%Y-%m-%d %H:%M:%S"), wf, os.environ.get("GITHUB_RUN_ID", ""),
+                os.path.basename(sys.argv[0] or "python"), Usage.calls, Usage.used,
+                "" if Usage.remaining is None else Usage.remaining)) + "\n")
+    except Exception as e:          # a log must never break a refresh
+        print("credit log not written:", type(e).__name__)
+
+
+import atexit  # noqa: E402
+atexit.register(_log_run)
+
+
 def _open(url, headers=None):
     req = urllib.request.Request(url, headers=headers or {"User-Agent": "Mozilla/5.0"})
     for attempt in range(3):

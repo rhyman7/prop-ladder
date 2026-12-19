@@ -56,7 +56,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/history
+          git add data/history; git add data/api_usage 2>/dev/null || true
           git diff --staged --quiet || { git commit -m "Past ladders: ${{ inputs.league }} ${{ inputs.season }} (snapshot ${{ inputs.snap_min || 60 }} min) [skip ci]"; git push; }
       - name: NFL 2023-2025
         if: inputs.league == '' && contains(inputs.leagues || 'NFL,NBA', 'NFL')
@@ -70,7 +70,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/history
+          git add data/history; git add data/api_usage 2>/dev/null || true
           git diff --staged --quiet || { git commit -m "Past ladders: NFL"; git push; }
       - name: NBA 2023-24 to 2025-26
         if: always() && inputs.league == '' && contains(inputs.leagues || 'NFL,NBA', 'NBA')
@@ -82,5 +82,5 @@ jobs:
       - name: Commit NBA
         if: always() && inputs.league == ''
         run: |
-          git add data/history
+          git add data/history; git add data/api_usage 2>/dev/null || true
           git diff --staged --quiet || { git commit -m "Past ladders: NBA"; git push; }
