@@ -19,13 +19,13 @@
   "startsAt": "2026-12-20T21:05:00Z"
  },
  "players_first3": {
-  "BREECE_HALL_NFL": {
-   "name": "Breece Hall",
-   "teamID": "20"
-  },
   "TREY_MCBRIDE_NFL": {
    "name": "Trey McBride",
    "teamID": "22"
+  },
+  "BREECE_HALL_NFL": {
+   "name": "Breece Hall",
+   "teamID": "20"
   },
   "BRAELON_ALLEN_NFL": {
    "name": "Braelon Allen",
