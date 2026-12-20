@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "22",
+   "teamID": "16",
    "names": {
-    "long": "Arizona Cardinals",
-    "short": "ARI"
+    "long": "Minnesota Vikings",
+    "short": "MIN"
    }
   },
   "away": {
-   "teamID": "20",
+   "teamID": "8",
    "names": {
-    "long": "New York Jets",
-    "short": "NYJ"
+    "long": "Detroit Lions",
+    "short": "DET"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-20T21:05:00Z"
+  "startsAt": "2026-12-21T01:20:00Z"
  },
  "players_first3": {
-  "TREY_MCBRIDE_NFL": {
-   "name": "Trey McBride",
-   "teamID": "22"
+  "JAHMYR_GIBBS_NFL": {
+   "name": "Jahmyr Gibbs",
+   "teamID": "8"
   },
-  "BREECE_HALL_NFL": {
-   "name": "Breece Hall",
-   "teamID": "20"
+  "JUSTIN_JEFFERSON_NFL": {
+   "name": "Justin Jefferson",
+   "teamID": "16"
   },
-  "BRAELON_ALLEN_NFL": {
-   "name": "Braelon Allen",
-   "teamID": "20"
+  "AMON_RA_ST_BROWN_NFL": {
+   "name": "Amon-Ra St. Brown",
+   "teamID": "8"
   }
  }
 }
