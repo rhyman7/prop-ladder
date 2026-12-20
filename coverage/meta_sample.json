@@ -19,13 +19,13 @@
   "startsAt": "2026-12-20T18:00:00Z"
  },
  "players_first3": {
-  "BIJAN_ROBINSON_NFL": {
-   "name": "Bijan Robinson",
-   "teamID": "1"
-  },
   "JACORY_CROSKEY_MERRITT_NFL": {
    "name": "Jacory Croskey-Merritt",
    "teamID": "28"
+  },
+  "BIJAN_ROBINSON_NFL": {
+   "name": "Bijan Robinson",
+   "teamID": "1"
   },
   "STEFON_DIGGS_NFL": {
    "name": "Stefon Diggs",
