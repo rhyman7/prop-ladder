@@ -23,13 +23,13 @@
    "name": "Breece Hall",
    "teamID": "20"
   },
-  "BRAELON_ALLEN_NFL": {
-   "name": "Braelon Allen",
-   "teamID": "20"
-  },
   "TREY_MCBRIDE_NFL": {
    "name": "Trey McBride",
    "teamID": "22"
+  },
+  "BRAELON_ALLEN_NFL": {
+   "name": "Braelon Allen",
+   "teamID": "20"
   }
  }
 }
