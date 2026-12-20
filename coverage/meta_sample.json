@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "2",
+   "teamID": "28",
    "names": {
-    "long": "Buffalo Bills",
-    "short": "BUF"
+    "long": "Washington Commanders",
+    "short": "WSH"
    }
   },
   "away": {
-   "teamID": "3",
+   "teamID": "1",
    "names": {
-    "long": "Chicago Bears",
-    "short": "CHI"
+    "long": "Atlanta Falcons",
+    "short": "ATL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-20T01:20:00Z"
+  "startsAt": "2026-12-20T18:00:00Z"
  },
  "players_first3": {
-  "JAMES_COOK_NFL": {
-   "name": "James Cook",
-   "teamID": "2"
+  "BIJAN_ROBINSON_NFL": {
+   "name": "Bijan Robinson",
+   "teamID": "1"
   },
-  "JOSH_ALLEN_NFL": {
-   "name": "Josh Allen",
-   "teamID": "2"
+  "JACORY_CROSKEY_MERRITT_NFL": {
+   "name": "Jacory Croskey-Merritt",
+   "teamID": "28"
   },
-  "DANDRE_SWIFT_NFL": {
-   "name": "D'Andre Swift",
-   "teamID": "3"
+  "STEFON_DIGGS_NFL": {
+   "name": "Stefon Diggs",
+   "teamID": "28"
   }
  }
 }
