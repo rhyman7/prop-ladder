@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "34",
+   "teamID": "22",
    "names": {
-    "long": "Houston Texans",
-    "short": "HOU"
+    "long": "Arizona Cardinals",
+    "short": "ARI"
    }
   },
   "away": {
-   "teamID": "30",
+   "teamID": "20",
    "names": {
-    "long": "Jacksonville Jaguars",
-    "short": "JAX"
+    "long": "New York Jets",
+    "short": "NYJ"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-20T18:00:00Z"
+  "startsAt": "2026-12-20T21:05:00Z"
  },
  "players_first3": {
-  "BHAYSHUL_TUTEN_NFL": {
-   "name": "Bhayshul Tuten",
-   "teamID": "30"
+  "BREECE_HALL_NFL": {
+   "name": "Breece Hall",
+   "teamID": "20"
   },
-  "NICO_COLLINS_NFL": {
-   "name": "Nico Collins",
-   "teamID": "34"
+  "BRAELON_ALLEN_NFL": {
+   "name": "Braelon Allen",
+   "teamID": "20"
   },
-  "WOODY_MARKS_NFL": {
-   "name": "Woody Marks",
-   "teamID": "34"
+  "TREY_MCBRIDE_NFL": {
+   "name": "Trey McBride",
+   "teamID": "22"
   }
  }
 }
