@@ -1,17 +1,17 @@
 {
  "teams": {
   "home": {
-   "teamID": "28",
+   "teamID": "34",
    "names": {
-    "long": "Washington Commanders",
-    "short": "WSH"
+    "long": "Houston Texans",
+    "short": "HOU"
    }
   },
   "away": {
-   "teamID": "1",
+   "teamID": "30",
    "names": {
-    "long": "Atlanta Falcons",
-    "short": "ATL"
+    "long": "Jacksonville Jaguars",
+    "short": "JAX"
    }
   }
  },
@@ -19,17 +19,17 @@
   "startsAt": "2026-12-20T18:00:00Z"
  },
  "players_first3": {
-  "BIJAN_ROBINSON_NFL": {
-   "name": "Bijan Robinson",
-   "teamID": "1"
+  "BHAYSHUL_TUTEN_NFL": {
+   "name": "Bhayshul Tuten",
+   "teamID": "30"
   },
-  "JACORY_CROSKEY_MERRITT_NFL": {
-   "name": "Jacory Croskey-Merritt",
-   "teamID": "28"
+  "NICO_COLLINS_NFL": {
+   "name": "Nico Collins",
+   "teamID": "34"
   },
-  "STEFON_DIGGS_NFL": {
-   "name": "Stefon Diggs",
-   "teamID": "28"
+  "WOODY_MARKS_NFL": {
+   "name": "Woody Marks",
+   "teamID": "34"
   }
  }
 }
