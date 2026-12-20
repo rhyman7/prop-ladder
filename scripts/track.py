@@ -25,10 +25,13 @@ Log: data/plays_log/ (not served), one file per week of game start (review item 
 a single data/plays_log.json until then). Summary: docs/results.json, plus
 docs/results_plays.json (one short row per graded play, for the page's filters).
 """
+import csv
+import io
 import json
 import math
 import os
 import sys
+import urllib.request
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -416,6 +419,7 @@ def resolve_await_compare(compare, now):
 
 
 def compare_summary(compare, now):
+    compare = {k: c for k, c in compare.items() if counted(c)}
     rows = [(k, c) for k, c in compare.items() if c.get("r") in (0, 1)]
 
     def stats(sub, a, b):
@@ -571,7 +575,111 @@ def dim_idx(r):
     return [labels.index(fn(r)) for _, fn, labels in DIMS]
 
 
+# College bowls are left out of every record (Ryan, Dec 20, 2026; Project doc
+# claude/plan-bowls-out-of-record-2026-12-20.md). Bowl plays are still logged and graded, but carry
+# `bowl: 1` and are left out of every Results figure, list and head-to-head summary. College Football
+# Playoff games count. A postseason game is a Playoff game when its note names the Playoff ("College
+# Football Playoff", "CFP" or "Semifinal": the 4-team era's semifinals carry bowl names); every other
+# postseason game is a bowl. Conference championships are regular season.
+# data/cfb_postseason.json maps each college game in games_index.json (Odds API id) to its ESPN id
+# and kind ("reg", "bowl" or "cfp"), matched on the cfbfastR schedule by team and kickoff. The map is
+# kept for good (games_index.json keeps only 10 days). No Odds API credits.
+CFB_POST = "data/cfb_postseason.json"
+CFB_SCHEDULE = "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-cfb-raw/main/cfb/schedules/csv/cfb_schedule_{s}.csv"
+PLAYOFF_WORDS = ("college football playoff", "cfp", "semifinal")
+
+
+def playoff_note(note):
+    n = (note or "").lower()
+    return any(w in n for w in PLAYOFF_WORDS)
+
+
+def cfb_season(start):
+    d = parse(start)
+    return d.year if d.month >= 8 else d.year - 1
+
+
+def read_schedule(season):
+    req = urllib.request.Request(CFB_SCHEDULE.format(s=season), headers={"User-Agent": "prop-ladder"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return list(csv.DictReader(io.TextIOWrapper(io.BytesIO(r.read()), encoding="utf-8")))
+
+
+def match_game(g, sched):
+    """The schedule row for a games_index row: same two teams (ESPN ids, else names), kickoff within 36 h."""
+    start = parse(g["start"])
+    ids = {str(g.get("home") or ""), str(g.get("away") or "")} - {""}
+    names = {espn_grade.norm(g.get("homeName")), espn_grade.norm(g.get("awayName"))} - {"", None}
+    for row in sched:
+        try:
+            when = parse(row["start_date"])
+        except Exception:
+            continue
+        if abs((when - start).total_seconds()) > 36 * 3600:
+            continue
+        rid = {str(row.get("home_id") or ""), str(row.get("away_id") or "")}
+        rnm = {espn_grade.norm(row.get("home_display_name")), espn_grade.norm(row.get("away_display_name"))}
+        both = len(ids) == 2 and ids == rid
+        mixed = all(t in rid for t in ids) and len(ids) == 1 and bool(names & rnm)
+        if both or mixed or (len(names) == 2 and names == rnm):
+            return row
+    return None
+
+
+def game_kind(row):
+    if str(row.get("season_type")) != "3":
+        return "reg"
+    return "cfp" if playoff_note(row.get("notes_headline")) else "bowl"
+
+
+def classify_cfb(index, posts, fetch=read_schedule):
+    """Add every college game in the index that the map doesn't hold yet. A failed schedule
+    download leaves those games for the next run; a game not found is printed and retried."""
+    todo = {gid: g for gid, g in index.items() if g.get("league") == "NCAAF" and gid not in posts}
+    scheds, added = {}, 0
+    for gid, g in sorted(todo.items(), key=lambda kv: kv[1]["start"]):
+        s = cfb_season(g["start"])
+        if s not in scheds:
+            try:
+                scheds[s] = fetch(s)
+            except Exception as exc:
+                print(f"college postseason map: no cfbfastR schedule for {s} ({exc}); retry next run")
+                scheds[s] = None
+        if scheds[s] is None:
+            continue
+        row = match_game(g, scheds[s])
+        if row is None:
+            print(f"college postseason map: no schedule match for {g.get('awayName')} at {g.get('homeName')} {g['start']}")
+            continue
+        posts[gid] = {"espn": str(row["id"]), "kind": game_kind(row), "start": g["start"]}
+        added += 1
+    return added
+
+
+def tag_bowls(logs, comps, posts):
+    """Mark college bowl plays and head-to-head rungs `bowl: 1` (kept on the row for good)."""
+    bowls = {gid for gid, p in posts.items() if p.get("kind") == "bowl"}
+    n = 0
+    for log in logs:
+        for r in log.values():
+            if r.get("sport") == "CFB" and r["game"] in bowls and not r.get("bowl"):
+                r["bowl"] = 1
+                n += 1
+    for comp in comps:
+        for k, c in comp.items():
+            if c.get("sp") == "CFB" and k.split("|")[0] in bowls and not c.get("bowl"):
+                c["bowl"] = 1
+                n += 1
+    return n
+
+
+def counted(r):
+    """False for a college bowl play or rung: it is left out of every Results figure."""
+    return not r.get("bowl")
+
+
 def build_results(log, now):
+    log = {k: r for k, r in log.items() if counted(r)}
     rows = [r for r in log.values() if r["status"] == "graded"]
     out_groups = []
     for name, fn, labels in DIMS:
@@ -611,7 +719,8 @@ def build_plays(log, now):
     `filters` lists the button groups: name, labels and the row column each
     reads (the tables' own columns, except Price). `updatedAt` must equal
     results.json's: the page ignores this file when they differ."""
-    rows = sorted((r for r in log.values() if r["status"] in ("graded", "void")), key=lambda r: r["start"])
+    rows = sorted((r for r in log.values() if r["status"] in ("graded", "void") and counted(r)),
+                  key=lambda r: r["start"])
     days, props, players, teams, stats, starts, games, out = {}, {}, {}, {}, {}, {}, {}, []
     ix = lambda table, v: table.setdefault(v, len(table))
     for r in rows:
@@ -1005,12 +1114,16 @@ def main():
             print(f"compare {other}: {log_compare(comp, d['9-book'], d[other], use)} rungs updated, {len(comp)} tracked")
         comps.append((other, comp, log_p, out_p))
     index = load("data/games_index.json", {})
+    posts = load(CFB_POST, {})
+    print(f"college postseason map: {classify_cfb(index, posts)} games added, {len(posts)} held")
+    print(f"college bowls: {tag_bowls([v[2] for v in vers], [c[1] for c in comps], posts)} plays and rungs tagged")
     due, found = run_grading([v[2] for v in vers], [c[1] for c in comps], index, now)
     print(f"grading: {due} games due, {found} box scores read from ESPN")
     run_recheck([(v[0], v[2]) for v in vers], [c[1] for c in comps], index, now)
     redo = run_regrade_once([(v[0], v[2]) for v in vers], now)
     namefix = run_name_fix_once([(v[0], v[2]) for v in vers], [(c[0], c[1]) for c in comps], now)
     cfbfix = run_cfb_dnp_fix_once([(v[0], v[2]) for v in vers], [(c[0], c[1]) for c in comps], now)
+    save(CFB_POST, posts)
     for name, data, log, log_p, out_p in vers:
         save(log_p, log)
         save(out_p, build_results(log, now))
