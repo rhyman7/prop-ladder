@@ -71,7 +71,11 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   basketball player ESPN lists as did-not-play is "dnp" by exact name; the last-name fallback
   only takes one player on the play's own team with the same first initial, or a pair in
   `NICKNAMES` (feed name -> box name, e.g. Zonovan -> Bam Knight; add a pair when a nickname
-  with a different first letter grades as dnp). Before Dec 7 it took any one player in the box
+  with a different first letter grades as dnp). When the play's team is unknown (about 660
+  college plays, and every head-to-head rung), the fallback also needs the first names to agree:
+  the same first three letters, or one a prefix of the other (`espn_grade.same_first`; review item
+  B17, Dec 19, 2026), so a same-initial namesake on the other team isn't taken. Future grading
+  only; check: `python scripts/test_fallback_name.py` (no network). Before Dec 7 it took any one player in the box
   with that last name, either team: Scottie Barnes (sat out Dec 2) was graded on Harrison
   Barnes's line and Robert Williams (Dec 1) on Cody Williams's. `NAME_FIX` in `track.py`
   voided those 155 plays (9-book 71, Fixed 35, Pinnacle 49) and 469 head-to-head rungs once,

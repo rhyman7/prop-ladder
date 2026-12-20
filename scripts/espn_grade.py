@@ -208,8 +208,18 @@ def fallback_name(box, nn, team=None):
     teams = box.get("teams") or {}
     known = team and team not in ("\u2014", "-")
     same = [k for k in box["stats"] if k.split()[-1:] == nn.split()[-1:] and k[:1] == nn[:1]
-            and (not known or teams.get(k) in (None, team))]
+            and (not known or teams.get(k) in (None, team)) and (known or same_first(k, nn))]
     return same[0] if len(same) == 1 else None
+
+
+def same_first(a, b):
+    """With the play's team unknown (about 660 college plays, and every head-to-head rung), a
+    same-initial namesake on the other team could be taken (review item B17, Dec 19, 2026), so the
+    first names must also agree: the same first three letters, or one a prefix of the other
+    (Cam / Cameron). A nickname with different letters (Mike / Michael) then grades as dnp unless
+    the pair is in NICKNAMES."""
+    fa, fb = (a.split() or [""])[0], (b.split() or [""])[0]
+    return fa[:3] == fb[:3] or fa.startswith(fb) or fb.startswith(fa)
 
 
 def final_score(box, name, stat, team=None):
