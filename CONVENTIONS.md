@@ -278,6 +278,21 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   receiving, return and interception-return TDs. A play whose game can't be found or finished
   is voided after 4 days. $10 flat at the first price, no boost. (Before: SportsGameOdds'
   `score`.)
+- **College bowls are left out of every Results figure (Ryan, Dec 20, 2026; Project doc
+  `claude/plan-bowls-out-of-record-2026-12-20.md`).** Bowl plays are still logged and graded, but
+  each carries `bowl: 1` and is left out of `results.json`, `results_plays.json` (summary, tables,
+  list, pending and void counts) and every head-to-head summary (`counted()` in `track.py`).
+  College Football Playoff games count, every round. A postseason game is a Playoff game when its
+  cfbfastR note contains "College Football Playoff", "CFP" or "Semifinal" (the 4-team era's
+  semifinals carry bowl names); every other postseason game is a bowl; conference championships and
+  Army-Navy are regular season. `data/cfb_postseason.json` maps each college game in
+  `games_index.json` (Odds API id) to its ESPN id and kind (`reg`, `bowl`, `cfp`), matched on the
+  cfbfastR schedule (GitHub, free) by ESPN team ids, else names, within 36 hours of kickoff
+  (`classify_cfb`); it is kept for good, since `games_index.json` keeps only 10 days. A game not
+  matched is printed and retried each run; a failed schedule download changes nothing. The tag
+  (`tag_bowls`) is written on the row and never removed. Any read of the logs that judges a rule
+  (the Feb 16, 2027 forward reads, a test) leaves out rows with `bowl: 1`. Pages that show prices
+  (the ladders, Model-edge plays) still show bowl games. Checks: `scripts/test_bowls.py`.
 - **Re-check after stat corrections (fix B7, Dec 3, 2026):** ESPN sometimes corrects a stat
   after the first read (the Dec 3 review found about 19 flipped results: 6 in the 9-book log,
   3 in Fixed, 10 in Pinnacle). `run_recheck()` in `track.py`, every refresh right after
