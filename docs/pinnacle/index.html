@@ -63,7 +63,6 @@
         </section>
       </div>
       <div class="eg-rail">
-        <section class="card eg-card eg-best" id="egBest"></section>
         <section class="card eg-card">
           <div class="eg-sh"><h2>Profit boost</h2></div>
           <div class="eg-seg" id="egBoost" role="group" aria-label="Profit boost"></div>
@@ -172,13 +171,8 @@
   // Edge bar (I14, Dec 21, 2026): green only above PL.BAR; a positive edge under it is grey, inside the
   // model chance's known overstatement. Red stays below −3%.
   const edgeCls = (e) => PL.clears(e) ? 'plus' : e < -0.03 ? 'minus' : e > 0 ? 'inside' : '';
-  const BKN = { dk: 'DraftKings', fd: 'FanDuel', ka: 'Kalshi' };
-  const BAR_PTS = +(PL.BAR * 100).toFixed(1);
-  const NONE_CLEAR = 'No rung clears the ' + BAR_PTS + '-point bar';
-  const INSIDE = 'inside the model chance\'s known error (it runs about 2 points high)';
   function table(prop) {
     const B = S.boost / 100, side = S.side, a = prop.anchor;
-    let best = null, top = null;   // best: the rung that clears the edge bar (I14); top: best EV of any rung
     const rows = prop.rungs.filter((r) => r['dk' + side] != null || r['fd' + side] != null || r['ka' + side] != null).map((r) => {
       const { pW, pL } = PL.sideProbs(r, side);
       const pTrue = pW / Math.max(pW + pL, 1e-9);
@@ -189,9 +183,6 @@
         if (odds == null) return `<td class="na">—</td><td class="na">—</td><td class="na">—</td><td class="na${sep}">—</td>`;
         const x = PL.price(odds, pW, pL, B);
         Object.assign(k, { [bk + 'Price']: PL.payout(odds), [bk + 'Be']: x.be, [bk + 'Edge']: x.edge, [bk + 'Ev']: x.ev });
-        const cand = { ...x, odds, bk, label: PL.rungLabel(r.l, side) };
-        if (x.ev > 0 && (!top || x.ev > top.ev)) top = cand;
-        if (x.ev > 0 && PL.clears(x.edge) && (!best || x.ev > best.ev)) best = cand;
         const cls = edgeCls(x.edge);
         return `<td class="b">${PL.fmtOdds(odds)}</td><td class="m">${PL.pct(x.be)}</td><td class="${cls}">${PL.signedPct(x.edge)}</td><td class="${cls}${sep}">${PL.money(x.ev)}</td>`;
       });
@@ -201,9 +192,6 @@
       if (ko != null) {
         const x = PL.price(ko, pW, pL, 0);
         Object.assign(k, { kaPrice: PL.payout(ko), kaEdge: x.edge, kaEv: x.ev });
-        const cand = { ...x, odds: ko, bk: 'ka', label: PL.rungLabel(r.l, side) };
-        if (x.ev > 0 && (!top || x.ev > top.ev)) top = cand;
-        if (x.ev > 0 && PL.clears(x.edge) && (!best || x.ev > best.ev)) best = cand;
         const cls = edgeCls(x.edge);
         kcells = `<td class="b">${PL.fmtOdds(ko)}<span class="sub2">${side === 'o' ? 'Yes' : 'No'} ${kc}¢</span></td><td class="${cls}">${PL.signedPct(x.edge)}</td><td class="${cls}">${PL.money(x.ev)}</td>`;
       }
@@ -227,16 +215,11 @@
       <div class="card fact"><span class="lbl">${prop.pin ? 'Pinnacle anchor' : 'Anchor'}</span><span class="big">Over ${a.l} · ${PL.pct(a.p)}</span>
         <span class="small">Fair ${PL.fmtOdds(a.fair)} · ${a.pooled && !prop.pin ? 'Yes-only prices from ' + a.n + ' books; each book\'s usual anytime-TD vig removed' : prop.pin ? "Pinnacle's line, vig removed" + (prop.pin.risk ? ' · Pinnacle limit $' + Number(prop.pin.risk).toLocaleString() : '') : a.n >= 2 ? 'median of ' + a.n + ' books quoting both sides, vig removed' : 'only 1 book quotes both sides: weak anchor'}</span></div>
       <div class="card fact"><span class="lbl">Source</span><span><span class="tag dark">${isPin ? (prop.pin ? 'Pinnacle' : 'No Pinnacle line · 9-book') : data.source === 'wide' ? 'Wide · sharp first' : 'Consensus'}</span> <span class="tag">${PL.esc(vs)}</span></span>
-        <span class="small">${PL.esc(curveTxt)} · ${PL.when(prop.start)} ET</span></div>
-      <div class="card fact"><span class="lbl">Biggest model edge on this ladder</span>
-        <span class="big ${best ? 'good' : ''}">${best ? best.label + ' at ' + BKN[best.bk] + ' ' + PL.fmtOdds(best.odds) : top ? NONE_CLEAR : 'No model-edge rung'}</span>
-        <span class="small">${best ? 'Edge ' + PL.signedPct(best.edge) + ', EV ' + PL.money(best.ev) + ' per $10' + (S.boost ? ' with the boost' : '')
-          : top ? 'Best edge ' + PL.signedPct(top.edge) + ' (' + top.label + ' at ' + BKN[top.bk] + ' ' + PL.fmtOdds(top.odds) + ') is ' + INSIDE
-          : 'Try the other side or a profit boost'}</span></div>`;
+        <span class="small">${PL.esc(curveTxt)} · ${PL.when(prop.start)} ET</span></div>`;
     egProp = prop; egDraw(prop);
   }
 
-  // ---- The +EDGE look (Nov 30, 2026): the ladder as a curve, every rung, the best bet, screen only.
+  // ---- The +EDGE look (Nov 30, 2026): the ladder as a curve, every rung, screen only.
   // Same maths as the table (PL.price, pushes neither win nor loss); EV is shown per $1.
   const BK = { dk: 'DK', fd: 'FD', ka: 'Kalshi' };
   let egKey = '', egSel = null;
@@ -271,14 +254,8 @@
     $('egStats').onclick = (e) => { const b = e.target.closest('button'); if (b) { S.stat = b.dataset.st; render(); } };
     egSeg($('egSide'), [['o', 'Over'], ['u', 'Under']], S.side, (v) => { S.side = v; render(); });
     egSeg($('egBoost'), PL.BOOSTS.map((b) => [String(b), b ? b + '%' : 'None']), String(S.boost), (v) => { S.boost = +v; render(); });
-    let bi = -1, bb = null, ti = -1, tb = null;
-    R.forEach((r, i) => {
-      for (const b of egPrices(r)) {
-        if (b.ev > 0 && (!tb || b.ev > tb.ev)) { tb = b; ti = i; }
-        if (b.ev > 0 && PL.clears(b.edge) && (!bb || b.ev > bb.ev)) { bb = b; bi = i; }
-      }
-    });
-    if (egSel == null || !R[egSel]) egSel = bi >= 0 ? bi : R.findIndex((r) => r.a) >= 0 ? R.findIndex((r) => r.a) : 0;
+    // Opens on the anchor rung: no rung is singled out as a pick (Ryan, Dec 21, 2026).
+    if (egSel == null || !R[egSel]) egSel = R.findIndex((r) => r.a) >= 0 ? R.findIndex((r) => r.a) : 0;
     egChart(R);
     egRung(R[egSel]);
     $('egRungs').innerHTML = R.map((r, i) => {
@@ -287,13 +264,6 @@
         `<span class="pb"><span class="eg-prob"><i style="width:${(100 * p).toFixed(1)}%"></i>${b ? `<b style="left:${(100 * b.be).toFixed(1)}%"></b>` : ''}</span><small>${PL.pct(p)} · ${r.n} book${r.n === 1 ? '' : 's'}</small></span>` +
         `<span class="fo">${PL.fair(p)}</span><span class="ev">${b ? `<b class="${PL.clears(b.edge) && b.ev > 0 ? 'pos' : b.ev > 0 ? 'inside' : 'neg'}">${ev1(b)}</b><small>${PL.fmtOdds(b.odds)} ${BK[b.bk]}</small>` : '<b class="dim">—</b>'}</span></button>`;
     }).join('') || '<p class="eg-note">Neither book offers this side.</p>';
-    const name = { dk: 'DraftKings', fd: 'FanDuel', ka: 'Kalshi' };
-    $('egBest').innerHTML = bb
-      ? `<span class="k">Biggest model edge on this ladder</span><span class="bet">${PL.rungLabel(R[bi].l, S.side)}</span><span class="dim" style="font-size:14px">${name[bb.bk]} ${PL.fmtOdds(bb.odds)}${bb.bk === 'ka' ? ' after the fee' : S.boost ? ' with the ' + S.boost + '% boost' : ''}</span>` +
-        `<div class="row"><div><span>Model chance</span><b>${PL.pct(bb.pTrue)}</b></div><div><span>Fair odds</span><b>${PL.fair(bb.pTrue)}</b></div><div><span>EV per $1</span><b class="pos">${ev1(bb)}</b></div></div>`
-      : tb
-      ? `<span class="k none">Biggest model edge on this ladder</span><span class="bet">${NONE_CLEAR}</span><p class="eg-note" style="margin:4px 0 0">Best edge ${PL.signedPct(tb.edge)}, ${PL.rungLabel(R[ti].l, S.side)} at ${name[tb.bk]} ${PL.fmtOdds(tb.odds)}, is ${INSIDE}.</p>`
-      : `<span class="k none">Biggest model edge on this ladder</span><span class="bet">No model-edge rung</span><p class="eg-note" style="margin:4px 0 0">Try the other side or a profit boost.</p>`;
   }
   function egChart(R) {
     const box = $('egChart');

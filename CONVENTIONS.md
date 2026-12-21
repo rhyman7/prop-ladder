@@ -7,8 +7,9 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
 - `plays.html` — Model-edge plays (titled "All +EV plays" until Dec 3, 2026): every rung and side
   where the model chance beats the book's implied probability, biggest edge first.
 - **Labels (fix A1, Dec 3, 2026):** the pages call the number "Model chance" (it was "True prob")
-  and a rung that beats the book a "model edge", never "+EV" or "best bet" ("Biggest model edge
-  on this ladder"). The Dec 3 review found the number runs about 2 points high and its edges lose.
+  and a rung that beats the book a "model edge", never "+EV" or "best bet". The ladder pages name no
+  single rung: the "Biggest model edge on this ladder" card was removed Dec 21, 2026 (Ryan: it can
+  mislead), and the curve view opens on the anchor rung. The Dec 3 review found the number runs about 2 points high and its edges lose.
   Code and data keep their old names (`pTrue`, `p`, the play logs); only page text changed. Keep
   the new words in any page text added later. The Results page followed on Dec 16, 2026 (fix A6:
   intro, the Model chance column and filter, the legend and the head-to-head card; the frozen
@@ -144,8 +145,7 @@ separate build with its own pages and its own play log, so the two stay comparab
 3. **Pricing (browser):** implied = 10 / (10 + profit after boost); edge =
    true − implied; EV per $10 counts pushes as neither win nor loss.
 4. **Edge bar (review item I14, Ryan, Dec 21, 2026):** on the ladder pages (9-book, Pinnacle,
-   Fixed and the frozen Wide copy) a price is green, and can be named "Biggest model edge on this
-   ladder", only when its edge is above `PL.BAR` (2.5 points, `docs/common.js`). A positive edge at
+   Fixed and the frozen Wide copy) a price is green only when its edge is above `PL.BAR` (2.5 points, `docs/common.js`). A positive edge at
    or under the bar shows grey with its number unchanged; red stays below −3%. The bar is the model
    chance's measured overstatement (model chance minus share won, at first flag, bowls out: 9-book
    main 1.8, alternates 2.4; Pinnacle 1.9 and 1.9; Fixed before Dec 17 3.2 and 2.2), set from
@@ -459,8 +459,8 @@ ladder).
   `.hdr-right`, restyled, so the markup `make_wide_pages.py` rewrites is the same: **keep the
   plain `<h1>` and `<p class="sub">` lines as they are**, and rerun the script after any change
   to `index.html` or `plays.html`.
-- Corners are 6px, small labels are 13px and sentence case, and "Best bet on this ladder" is the
-  first of the three facts on screen (CSS `order`; the markup order is unchanged).
+- Corners are 6px and small labels are 13px and sentence case. The ladder has two facts, Anchor
+  and Source (the best-bet fact was removed Dec 21, 2026).
 - **The ladder keeps its 15 columns (Ryan's call, Nov 28, 2026).** The mockup's six-column
   ladder, which dropped the Books and implied-probability columns, is not built.
 - Browser tab titles follow the site's pattern, "Page · +EDGE"; the Wide and
@@ -486,9 +486,9 @@ opt in and is unchanged (and still not linked).
   `html.edge-look` on screen; they override the first line's graphite tokens. Numbers use Archivo Narrow.
 - **Ladder:** player header, stat chips, the ladder as a curve (true prob of each rung, each book's
   price as a dot, green when it beats the true prob; tap a rung for DK / FD / Kalshi), "Every rung"
-  (true prob, fair, best EV per $1), the "Best bet on this ladder" card and the profit boost. The
-  side and boost buttons in the controls card and the best-bet fact are hidden on screen (mirrored in
-  the new pieces). **The 15-column table is unchanged** and opens from "The ladder as a table"
+  (true prob, fair, best EV per $1) and the profit boost. The side and boost buttons in the controls
+  card are hidden on screen (mirrored in the new pieces). The best-bet card and fact were removed
+  Dec 21, 2026. **The 15-column table is unchanged** and opens from "The ladder as a table"
   (class `eg-tbl` on `<html>`). Same maths as the table (`PL.price`); EV is shown per $1 there,
   per $10 in the table.
 - **All +EV plays:** one card per play (24, then "Show more plays", up to the table's 300), with a

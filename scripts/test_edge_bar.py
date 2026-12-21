@@ -1,9 +1,7 @@
-"""Checks for review item I14 (Dec 21, 2026): the ladder pages paint a price green, or name it as the
-ladder's biggest model edge, only when its edge clears the fixed 2.5-point bar (PL.BAR in docs/common.js).
+"""Checks for review item I14 (Dec 21, 2026): the ladder pages paint a price green only when its edge clears the fixed 2.5-point bar (PL.BAR in docs/common.js).
 Needs node. No network. Run: python scripts/test_edge_bar.py"""
 import json
 import os
-import re
 import subprocess
 
 DOCS = os.path.join(os.path.dirname(__file__), "..", "docs")
@@ -26,8 +24,8 @@ for sub in ("", "pinnacle", "fixed", "wide"):
     name = (sub or "9-book") + " index.html"
     assert "edge > 0 ? 'plus'" not in page, name + ": a table cell still goes green on any positive edge"
     assert "const good = PL.clears(q.edge)" in page, name + ": chart dots don't use the bar"
-    assert len(re.findall(r"PL\.clears\(x\.edge\) && \(!best", page)) == 2, name + ": the headline rung doesn't use the bar"
-    assert "PL.clears(b.edge) && (!bb" in page, name + ": the curve look's headline doesn't use the bar"
-    assert "No rung clears the" in page and "inside the model chance" in page, name + ": none-clear wording missing"
+    # No rung is singled out (Ryan, Dec 21, 2026): the "Biggest model edge" card is gone in both looks
+    assert "Biggest model edge" not in page and 'id="egBest"' not in page, name + ": a best-rung card is still on the page"
+    assert "egSel = R.findIndex((r) => r.a)" in page, name + ": the curve view doesn't open on the anchor rung"
     assert "more than 2.5 points" in page, name + ": legend doesn't say what green means"
 print("edge bar checks pass")
