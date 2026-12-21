@@ -143,6 +143,17 @@ separate build with its own pages and its own play log, so the two stay comparab
    yardage badly (implied negative vig).
 3. **Pricing (browser):** implied = 10 / (10 + profit after boost); edge =
    true − implied; EV per $10 counts pushes as neither win nor loss.
+4. **Edge bar (review item I14, Ryan, Dec 21, 2026):** on the ladder pages (9-book, Pinnacle,
+   Fixed and the frozen Wide copy) a price is green, and can be named "Biggest model edge on this
+   ladder", only when its edge is above `PL.BAR` (2.5 points, `docs/common.js`). A positive edge at
+   or under the bar shows grey with its number unchanged; red stays below −3%. The bar is the model
+   chance's measured overstatement (model chance minus share won, at first flag, bowls out: 9-book
+   main 1.8, alternates 2.4; Pinnacle 1.9 and 1.9; Fixed before Dec 17 3.2 and 2.2), set from
+   calibration, not from returns, and not refitted from results. It is re-measured the same way when
+   the way any of the three numbers is made changes, or when the 2027 NFL season ends; a 9-book gap
+   outside 1.5-3.5 points goes back to Ryan (decision in the Project doc `claude/fix-decisions.md`).
+   Display only: the plays logs, grading, Results, Model-edge plays and the Feb 16, 2027 forward
+   reads are unchanged. Test: `scripts/test_edge_bar.py` (needs node).
 
 The true probabilities were tested in the Nov 29 backtest and the Dec 3 review: they run high in
 nearly every band and their edges lost, and the pages say so (the Tested box). Any

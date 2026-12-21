@@ -209,6 +209,7 @@ html.edge-look:not(.eg-tbl) section[aria-label=Ladder]{display:none}
 .eg-rg .ev{text-align:right;min-width:0}
 .eg-rg .ev b{display:block;font:700 15px var(--eg-num)}
 .pos{color:var(--plus)}.neg{color:var(--minus)}.dim{color:var(--muted)}
+.inside{color:var(--muted)}
 .eg-best{display:grid;gap:4px;border-color:rgba(129,243,147,.4);background:linear-gradient(135deg,rgba(129,243,147,.12),var(--panel) 55%)}
 .eg-best .k{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--plus)}
 .eg-best .k.none{color:var(--muted)}

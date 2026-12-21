@@ -113,5 +113,10 @@ const PL = (() => {
   const payout = (a) => a > 0 ? 1 + a / 100 : 1 + 100 / -a;   // decimal odds, for sorting prices
   const SPORTS = ['NFL', 'CFB', 'NBA', 'NCAAB'];
   const BOOSTS = [0, 25, 30, 50, 100];
-  return { sumPlays, cents, sortRows, sortHeaders, payout, fmtOdds, pct, signedPct, money, fair, price, rungLabel, sideProbs, when, stamp, load, esc, SPORTS, BOOSTS };
+  // Edge bar (review item I14, Ryan, Dec 21, 2026): a price is painted green, or headlines a ladder,
+  // only when its edge clears the model chance's measured overstatement. Fixed; not refitted from
+  // results (CONVENTIONS.md, "How the true probability is made").
+  const BAR = 0.025;
+  const clears = (edge) => edge > BAR;
+  return { sumPlays, cents, sortRows, sortHeaders, payout, fmtOdds, pct, signedPct, money, fair, price, rungLabel, sideProbs, when, stamp, load, esc, SPORTS, BOOSTS, BAR, clears };
 })();
