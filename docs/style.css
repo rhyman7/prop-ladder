@@ -98,8 +98,7 @@ table.compact:has(#hhead) tr>:nth-child(2)::before{content:"Props"}table.compact
 /* ---- The shared page frame (Nov 28, 2026; rhyman7.github.io's DESIGN.md and /site.css, which each
    page links before this file). Screen only, so print is as it was: the site's width and left
    edge, the title block (section label, title, one sentence), then the page tabs and the price
-   stamp as the one row under it, 6px corners, no label under 13px, and the best bet first of the
-   three facts. The label and the "How to read" link are hidden in print. ---- */
+   stamp as the one row under it, 6px corners and no label under 13px. The label and the "How to read" link are hidden in print. ---- */
 @media print{.wgb-eyebrow,.wgb-how{display:none}}
 @media screen{
 .wrap,.wrap.full{max-width:1280px;padding:40px 22px 64px}
@@ -115,7 +114,6 @@ nav[aria-label=Pages] a[aria-current=page]{background:none;color:var(--ink);box-
 .pill,select{border-radius:6px}
 .lbl{font-size:13px;text-transform:none;letter-spacing:0}
 .hint,.sub2,.tag{font-size:13px}
-.facts .fact:last-child{order:-1}
 .big{font-size:24px;font-weight:800;line-height:1.25}
 }
 @media screen and (max-width:760px){
@@ -154,10 +152,9 @@ html.edge-look nav[aria-label=Pages] a[aria-current=page]{box-shadow:none;backgr
 html.edge-look .hdr-right{border-bottom:0}
 html.edge-look .big{font-family:var(--eg-num);font-weight:700}
 html.edge-look .chip{border-radius:8px;font-family:var(--eg-num)}
-/* the ladder: the side and boost buttons move into the new pieces; the best bet gets its own card;
+/* the ladder: the side and boost buttons move into the new pieces;
    the 15-column table opens from "The ladder as a table" */
 html.edge-look .controls:has(#sides) .field:has(#sides),html.edge-look .controls:has(#sides) .field:has(#boosts){display:none}
-html.edge-look #facts .fact:last-child{display:none}
 html.edge-look:not(.eg-tbl) section[aria-label=Ladder]{display:none}
 .eg-ph{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,var(--soft),var(--panel) 60%)}
 .eg-tm{display:inline-flex;align-items:center;justify-content:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font:700 16px var(--eg-num);color:var(--ink)}
@@ -210,18 +207,11 @@ html.edge-look:not(.eg-tbl) section[aria-label=Ladder]{display:none}
 .eg-rg .ev b{display:block;font:700 15px var(--eg-num)}
 .pos{color:var(--plus)}.neg{color:var(--minus)}.dim{color:var(--muted)}
 .inside{color:var(--muted)}
-.eg-best{display:grid;gap:4px;border-color:rgba(129,243,147,.4);background:linear-gradient(135deg,rgba(129,243,147,.12),var(--panel) 55%)}
-.eg-best .k{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--plus)}
-.eg-best .k.none{color:var(--muted)}
-.eg-best .bet{font:700 28px/1.05 var(--eg-num)}
-.eg-best .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.eg-best .row span{display:block;font-size:13px;color:var(--muted)}
-.eg-best .row b{font:700 20px var(--eg-num)}
 .eg-tbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:700 15px Archivo,system-ui,sans-serif;text-align:left;cursor:pointer}
 .eg-tbtn small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 .eg-tbtn::after{content:"+";font-size:20px;color:var(--muted)}
 .eg-tbtn[aria-expanded=true]::after{content:"−"}
-/* one column: the best bet, boost and table button come straight after the chart, before the rung list */
+/* one column: the boost card and table button come straight after the chart, before the rung list */
 @media (max-width:999px){.eg-cols{display:flex;flex-direction:column}.eg-cols>div:first-child{display:contents}.eg-cols>div:first-child>section:last-child{order:2}.eg-cols>div.eg-rail{order:1}}
 @media (min-width:1000px){.eg-cols{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.eg-cols>div.eg-rail{position:sticky;top:64px}}
 /* All +EV plays: one card per play; the table is the printed version */
@@ -253,7 +243,6 @@ html.edge-look div.eg-sortrow{display:flex}
 .eg-rh,.eg-rg{grid-template-columns:50px minmax(0,1fr) 50px 78px;gap:6px}
 .eg-rg .pb small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eg-ph b{font-size:20px}
-.eg-best .bet{font-size:24px}
 }
 
 /* ---- Tested box (fix A1, Dec 2026): the record of the model chance, on the ladder and the
