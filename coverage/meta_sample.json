@@ -19,10 +19,6 @@
   "startsAt": "2026-12-23T01:30:00Z"
  },
  "players_first3": {
-  "CARDAE_MACK_NCAAF": {
-   "name": "Cardae Mack",
-   "teamID": "9"
-  },
   "CHRIS_LAWSON_NCAAF": {
    "name": "Chris Lawson",
    "teamID": "264"
@@ -30,6 +26,10 @@
   "JAYDEN_LIMAR_NCAAF": {
    "name": "Jayden Limar",
    "teamID": "264"
+  },
+  "CARDAE_MACK_NCAAF": {
+   "name": "Cardae Mack",
+   "teamID": "9"
   }
  }
 }
