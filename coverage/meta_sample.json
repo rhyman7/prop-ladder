@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "290",
+   "teamID": "21",
    "names": {
-    "long": "Georgia Southern Eagles",
-    "short": "GASO"
+    "long": "Philadelphia Eagles",
+    "short": "PHI"
    }
   },
   "away": {
-   "teamID": "2649",
+   "teamID": "34",
    "names": {
-    "long": "Toledo Rockets",
-    "short": "TOL"
+    "long": "Houston Texans",
+    "short": "HOU"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-22T22:00:00Z"
+  "startsAt": "2026-12-25T01:15:00Z"
  },
  "players_first3": {
-  "CONNOR_WALENDZAK_NCAAF": {
-   "name": "Connor Walendzak",
-   "teamID": null
+  "WOODY_MARKS_NFL": {
+   "name": "Woody Marks",
+   "teamID": "34"
   },
-  "ALEX_TAYLOR_NCAAF": {
-   "name": "Alex Taylor",
-   "teamID": null
+  "NICO_COLLINS_NFL": {
+   "name": "Nico Collins",
+   "teamID": "34"
   },
-  "WESTON_BRYAN_NCAAF": {
-   "name": "Weston Bryan",
-   "teamID": "290"
+  "DEVONTA_SMITH_NFL": {
+   "name": "DeVonta Smith",
+   "teamID": "21"
   }
  }
 }
