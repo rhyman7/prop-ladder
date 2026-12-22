@@ -19,13 +19,13 @@
   "startsAt": "2026-12-22T18:30:00Z"
  },
  "players_first3": {
-  "DSHAWNTAE_JONES_NCAAF": {
-   "name": "D'Shawntae Jones",
-   "teamID": "193"
-  },
   "SEAN_WILSON_NCAAF": {
    "name": "Sean Wilson",
    "teamID": null
+  },
+  "DSHAWNTAE_JONES_NCAAF": {
+   "name": "D'Shawntae Jones",
+   "teamID": "193"
   },
   "DREW_BELLISARI_NCAAF": {
    "name": "Drew Bellisari",
