@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "193",
+   "teamID": "290",
    "names": {
-    "long": "Miami (OH) RedHawks",
-    "short": "M-OH"
+    "long": "Georgia Southern Eagles",
+    "short": "GASO"
    }
   },
   "away": {
-   "teamID": "48",
+   "teamID": "2649",
    "names": {
-    "long": "Delaware Blue Hens",
-    "short": "DEL"
+    "long": "Toledo Rockets",
+    "short": "TOL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-22T18:30:00Z"
+  "startsAt": "2026-12-22T22:00:00Z"
  },
  "players_first3": {
-  "SEAN_WILSON_NCAAF": {
-   "name": "Sean Wilson",
+  "CONNOR_WALENDZAK_NCAAF": {
+   "name": "Connor Walendzak",
    "teamID": null
   },
-  "DSHAWNTAE_JONES_NCAAF": {
-   "name": "D'Shawntae Jones",
-   "teamID": "193"
+  "ALEX_TAYLOR_NCAAF": {
+   "name": "Alex Taylor",
+   "teamID": null
   },
-  "DREW_BELLISARI_NCAAF": {
-   "name": "Drew Bellisari",
-   "teamID": "193"
+  "WESTON_BRYAN_NCAAF": {
+   "name": "Weston Bryan",
+   "teamID": "290"
   }
  }
 }
