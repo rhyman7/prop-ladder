@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "21",
+   "teamID": "193",
    "names": {
-    "long": "Philadelphia Eagles",
-    "short": "PHI"
+    "long": "Miami (OH) RedHawks",
+    "short": "M-OH"
    }
   },
   "away": {
-   "teamID": "34",
+   "teamID": "48",
    "names": {
-    "long": "Houston Texans",
-    "short": "HOU"
+    "long": "Delaware Blue Hens",
+    "short": "DEL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-25T01:15:00Z"
+  "startsAt": "2026-12-22T18:30:00Z"
  },
  "players_first3": {
-  "WOODY_MARKS_NFL": {
-   "name": "Woody Marks",
-   "teamID": "34"
+  "DSHAWNTAE_JONES_NCAAF": {
+   "name": "D'Shawntae Jones",
+   "teamID": "193"
   },
-  "NICO_COLLINS_NFL": {
-   "name": "Nico Collins",
-   "teamID": "34"
+  "DREW_BELLISARI_NCAAF": {
+   "name": "Drew Bellisari",
+   "teamID": "193"
   },
-  "DEVONTA_SMITH_NFL": {
-   "name": "DeVonta Smith",
-   "teamID": "21"
+  "SEAN_WILSON_NCAAF": {
+   "name": "Sean Wilson",
+   "teamID": null
   }
  }
 }
