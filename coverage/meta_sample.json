@@ -23,13 +23,13 @@
    "name": "D'Shawntae Jones",
    "teamID": "193"
   },
-  "SEAN_WILSON_NCAAF": {
-   "name": "Sean Wilson",
-   "teamID": null
-  },
   "DREW_BELLISARI_NCAAF": {
    "name": "Drew Bellisari",
    "teamID": "193"
+  },
+  "SEAN_WILSON_NCAAF": {
+   "name": "Sean Wilson",
+   "teamID": null
   }
  }
 }
