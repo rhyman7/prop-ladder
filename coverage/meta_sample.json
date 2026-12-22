@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "12",
+   "teamID": "21",
    "names": {
-    "long": "Kansas City Chiefs",
-    "short": "KC"
+    "long": "Philadelphia Eagles",
+    "short": "PHI"
    }
   },
   "away": {
-   "teamID": "17",
+   "teamID": "34",
    "names": {
-    "long": "New England Patriots",
-    "short": "NE"
+    "long": "Houston Texans",
+    "short": "HOU"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-22T01:15:00Z"
+  "startsAt": "2026-12-25T01:15:00Z"
  },
  "players_first3": {
-  "KENNETH_WALKER_NFL": {
-   "name": "Kenneth Walker III",
-   "teamID": "12"
+  "WOODY_MARKS_NFL": {
+   "name": "Woody Marks",
+   "teamID": "34"
   },
-  "RHAMONDRE_STEVENSON_NFL": {
-   "name": "Rhamondre Stevenson",
-   "teamID": "17"
+  "NICO_COLLINS_NFL": {
+   "name": "Nico Collins",
+   "teamID": "34"
   },
-  "TRAVIS_KELCE_NFL": {
-   "name": "Travis Kelce",
-   "teamID": "12"
+  "DEVONTA_SMITH_NFL": {
+   "name": "DeVonta Smith",
+   "teamID": "21"
   }
  }
 }
