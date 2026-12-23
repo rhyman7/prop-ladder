@@ -99,6 +99,12 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   days, NBA/NCAAB 2 days; caps 20/90/30/80) every 6 hours; NEAR runs in between pull only the
   next 30 hours and keep farther games from the last full run (each game and prop carries
   `asOf`, its own pull time). The first Odds API run is always full.
+- **Saving a refresh (Dec 23, 2026; second review F1).** Five refreshes were lost between Dec 4 and 23, each with its
+  prices and first sightings. Now the run checks out `main` as it is when the job starts (`ref: main`), fetches only
+  `main` before saving, and tries a refused push up to 5 times. Because the run no longer always uses `GITHUB_SHA`,
+  the workflow passes `track.py` the commit really checked out. One case still loses a refresh, and ends red: a
+  pull request that changes the same data or built files (`data/`, `docs/*.json`) merged mid-run. Merge those while
+  the run is on its waiting job ("next").
 - `docs/data.json` carries `creditsUsed` and `creditsRemaining` for each run, and `sportOk`: when each
   sport's prices were last read without an error.
 - **A failed price pull keeps the last prices (Dec 22, 2026; Project doc plan-silent-failure-alerts-2026-12-22).**
@@ -219,7 +225,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
 - Settings: `data/fix_params.json`, frozen on the 2023-25 tuning seasons. Never refit during the season; only after the January recheck, with Ryan's OK.
 - Logs (weekly files, see Log storage): `data/fixed_plays_log/` → `docs/fixed/results.json` (Results `?v=fixed`); head-to-heads against the 9-book number in `data/compare_fixed_log/` (shown on Results `?v=fixed`) and, for the hidden version, `data/compare_fixed_alt_log/` (not shown). `docs/fixed/data_alt.json` exists only for that second log.
 - **Version stamp and close value at the play's rung (review item I6, Dec 19, 2026; for the Feb 16, 2027 forward read, Project doc `claude/plan-prop-ladder-fixed-sweet-spot-forward-2026-12-16.md`):**
-  - `scripts/fixed.py` holds `FIXED_VERSION` (now `"2026-11-29"`, the frozen settings) and writes it into `docs/fixed/data.json` as `version`. **Bump it in the same PR as any change to how the Fixed number, or the 9-book number under it (`build.py`), is made.** Each new row of `data/fixed_plays_log/` gets `fv` (that version) and `sha` (first 7 characters of the refresh's commit, `GITHUB_SHA`). Rows logged before Dec 19, 2026 have neither; the Fixed number's code and settings did not change between Dec 10 and then, so they are the `2026-11-29` method.
+  - `scripts/fixed.py` holds `FIXED_VERSION` (now `"2026-11-29"`, the frozen settings) and writes it into `docs/fixed/data.json` as `version`. **Bump it in the same PR as any change to how the Fixed number, or the 9-book number under it (`build.py`), is made.** Each new row of `data/fixed_plays_log/` gets `fv` (that version) and `sha` (first 7 characters of the commit the refresh ran on). Rows logged before Dec 19, 2026 have neither; the Fixed number's code and settings did not change between Dec 10 and then, so they are the `2026-11-29` method.
   - `record_pin_rung()` sets `pin_rp` (P(over) at the play's own rung), `pin_rl` (Pinnacle's line used) and `pin_rat` (the pull) on Fixed plays until kickoff: Pinnacle's no-vig close carried along the Fixed ladder, `logit(pin_rp) = logit(Fixed at the rung) + logit(Pinnacle at its line) − logit(Fixed at that line)`, only when Pinnacle's line is a rung on that ladder. `pin_rung_clv()` gives the side's close value from it. Reported in the forward read only, never judged and never on a page; the rung-to-rung shape is the Fixed number's own. Results files don't read these fields. Checks: `scripts/test_i6.py`.
 - January rule (written Nov 29): the more accurate of shown and hidden wins if ahead by 1+ paired SE (else the shown one stays); a money disagreement goes to Ryan; a sport whose shown version is worse than the 9-book number by 1 SE goes back to it. Making Fixed the main version is Ryan's call.
 

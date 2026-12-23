@@ -41,7 +41,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30   # the build takes a few minutes; a hung one would block the hourly chain
     steps:
+      # ref: main = the newest commit when the job STARTS. Without it a run that waited in the queue uses the
+      # commit from when it was queued, then clashes with the refresh ahead of it and is lost (Dec 14 and 23, 2026).
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -69,14 +73,33 @@ jobs:
       - name: Log and grade plays (ESPN box scores)
         run: |
           set -o pipefail
-          python scripts/track.py | tee -a "$GITHUB_STEP_SUMMARY"
+          # Fixed rows store the commit that made them. GITHUB_SHA is the commit from when the run was queued,
+          # so hand over the one checked out above.
+          GITHUB_SHA=$(git rev-parse HEAD) python scripts/track.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add -A docs data coverage/meta_sample.json
           git commit -m "Refresh prices" || echo "nothing to commit"
-          git pull --rebase -q && git push
+          # Only main is fetched (a plain pull also downloads every other branch's history: 4-6 minutes).
+          # If main moves between the pull and the push, the push is refused: pull and try again.
+          for try in 1 2 3 4 5; do
+            if git pull --rebase -q origin main; then
+              if git push -q origin HEAD:main; then echo "saved on try $try"; exit 0; fi
+              echo "push refused (try $try of 5): main moved, or GitHub had an error"
+            elif [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+              git status --short | grep -E '^(U.|.U|AA|DD) ' | head -20 || true
+              git rebase --abort
+              echo "::error title=Refresh not saved::Something else changed the same files on main during this run. This refresh's prices and new plays are lost; the next one starts fresh."
+              exit 1
+            else
+              echo "pull failed (try $try of 5)"
+            fi
+            sleep $((try * 5))
+          done
+          echo "::error title=Refresh not saved::Could not save to main after 5 tries. This refresh's prices and new plays are lost; the next one starts fresh."
+          exit 1
       - name: Fail the run if a price pull failed
         if: ${{ steps.build.outputs.pull != '' }}
         run: |
