@@ -125,22 +125,27 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   calls, credits, remaining after the run): `oddsapi._log_run`, at exit. Each workflow has its own
   file, so two never edit the same one; Refresh commits it with `data/`, Past ladders pull adds it.
   The account total for all four repos is `python scripts/credit_use.py` in fb-value-board.
-- **Log storage: one file per week (review item B1, Dec 18, 2026).** GitHub refuses a pushed file
-  over 100 MB; `data/plays_log.json` was 74 MB on Dec 18 and growing about 4.5 MB a day. The six
-  live logs (`plays_log`, `fixed_plays_log`, `pin_plays_log`, `compare_fixed_log`,
-  `compare_fixed_alt_log`, `compare_pin_log`) are each a folder of weekly files, e.g.
-  `data/plays_log/2026-W51.json`: the UTC ISO week of the row's game start (`start`; `s` in the
-  head-to-head logs). The start is set when a row is first logged and never changes, so a row never
-  moves, and a week stops changing once its games are graded and rechecked. Always read and write
-  them through `track.load()` / `track.save()` (they still take the old name, e.g.
-  `track.load("data/fixed_plays_log.json", {})`, and merge every week into one dict); never
-  `json.load` a single file. The split itself changed no row: on a copy of the Dec 18 files every row
-  came back identical and every Results and head-to-head file was byte-identical. The first refresh
-  after the merge split each old file, re-read the weekly files, checked them against the log and
-  only then deleted the old file. `SPLIT_LOGS` in `track.py` lists the logs. **Size limit:** every
-  save prints a warning if a weekly file passes 80 MB (`SIZE_WARN_MB`; the largest week so far,
-  Nov 30-Dec 6, was 27 MB); then split more finely. The SportsGameOdds logs in `data/sgo/` are small
-  and frozen, and stay single files.
+- **Log storage: two files per game date (second review F2, option B, Ryan, Dec 23, 2026).** GitHub refuses a
+  pushed file over 100 MB, and every hourly push adds what changed to the repo's history: 6 GB by Dec 23, about
+  141 MB a day, against GitHub's recommended 10 GB. The six live logs (`plays_log`, `fixed_plays_log`,
+  `pin_plays_log`, `compare_fixed_log`, `compare_fixed_alt_log`, `compare_pin_log`) are each a folder with, for
+  each US Eastern date of the row's game start (`start`; `s` in the head-to-head logs):
+  - `2026-12-25.json`: each row as first logged, plus its grade;
+  - `2026-12-25.last.json`: only the fields that move every hour (`LAST_FIELDS` in `track.py`: the last price,
+    chance and time, and Pinnacle's latest; `c`, `w`, `ns` in the head-to-heads), one list per row in the same
+    order, with a fingerprint of the first file's keys. `"-"` marks a field the row doesn't have.
+
+  **Always read and write them through `track.load()` / `track.save()`** (they still take the old name, e.g.
+  `track.load("data/fixed_plays_log.json", {})`, and give back one dict of whole rows). Never open one file: the
+  first part has no last prices. `load` stops if a part is missing or doesn't match. **Every save reads the files
+  back and compares every row** before anything is committed; if one differs, the run ends red and nothing is
+  pushed. A new field that changes hourly goes in `LAST_FIELDS` (it works without, but grows the repo). A row's
+  start never changes, so a row never moves, and a date's files stop changing once its games are graded and
+  rechecked. The first save after the merge wrote these from the weekly files (B1, Dec 18 to 23, 2026) and
+  deleted those only after that check. `SPLIT_LOGS` lists the logs; a file over 80 MB (`SIZE_WARN_MB`) prints a
+  warning. Measured on 12 refreshes of Dec 23: 0.83 MB a refresh for the six logs, 3.69 with weekly files.
+  The SportsGameOdds logs in `data/sgo/` are small and frozen, and stay single files; their summaries in
+  `docs/sgo/` are rewritten only when something but the time stamp changes.
 
 ## How the true probability is made
 
@@ -213,7 +218,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   method) and the 9-book market ladder is shifted in log-odds so it matches
   Pinnacle exactly at Pinnacle's line (`pin.shift`). Props Pinnacle doesn't price keep the
   9-book numbers with `pin: null` and are flagged.
-- Own play log `data/pin_plays_log/` (Pinnacle-priced props only; weekly files, see Log storage) ->
+- Own play log `data/pin_plays_log/` (Pinnacle-priced props only; see Log storage) ->
   `docs/pinnacle/results.json`; head-to-head vs 9-book `data/compare_pin_log/`
   -> `docs/compare_pin.json`; Results page `?v=pin`.
 
@@ -223,7 +228,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
 - Why: the Nov 29 backtest (Project docs `claude/prop-ladder-margin-fix-results-2026-11-29.md`, `claude/plan-prop-ladder-per-sport-fix-2026-11-29.md`) found the 9-book number reads rungs 2-7 points high, mostly from the extra margin on one-sided alternates. Ryan wants each sport's fix watched next to the main pages before it replaces them.
 - Shown: NFL and CFB step-corrected (`v1b`, capped at 1 point above the 9-book number, `RAISE_CAP`), NBA built from the main line (`v3`), NCAAB unchanged. Each re-priced rung keeps the 9-book number as `praw`; NFL and NBA rungs carry a hidden second version as `palt` (NFL Fix 1; NBA margin measured from prices, computed in `build.py` as `p2` from `ALT_RATIOS`). Each prop carries `method`.
 - Settings: `data/fix_params.json`, frozen on the 2023-25 tuning seasons. Never refit during the season; only after the January recheck, with Ryan's OK.
-- Logs (weekly files, see Log storage): `data/fixed_plays_log/` → `docs/fixed/results.json` (Results `?v=fixed`); head-to-heads against the 9-book number in `data/compare_fixed_log/` (shown on Results `?v=fixed`) and, for the hidden version, `data/compare_fixed_alt_log/` (not shown). `docs/fixed/data_alt.json` exists only for that second log.
+- Logs (see Log storage): `data/fixed_plays_log/` → `docs/fixed/results.json` (Results `?v=fixed`); head-to-heads against the 9-book number in `data/compare_fixed_log/` (shown on Results `?v=fixed`) and, for the hidden version, `data/compare_fixed_alt_log/` (not shown). `docs/fixed/data_alt.json` exists only for that second log.
 - **Version stamp and close value at the play's rung (review item I6, Dec 19, 2026; for the Feb 16, 2027 forward read, Project doc `claude/plan-prop-ladder-fixed-sweet-spot-forward-2026-12-16.md`):**
   - `scripts/fixed.py` holds `FIXED_VERSION` (now `"2026-11-29"`, the frozen settings) and writes it into `docs/fixed/data.json` as `version`. **Bump it in the same PR as any change to how the Fixed number, or the 9-book number under it (`build.py`), is made.** Each new row of `data/fixed_plays_log/` gets `fv` (that version) and `sha` (first 7 characters of the commit the refresh ran on). Rows logged before Dec 19, 2026 have neither; the Fixed number's code and settings did not change between Dec 10 and then, so they are the `2026-11-29` method.
   - `record_pin_rung()` sets `pin_rp` (P(over) at the play's own rung), `pin_rl` (Pinnacle's line used) and `pin_rat` (the pull) on Fixed plays until kickoff: Pinnacle's no-vig close carried along the Fixed ladder, `logit(pin_rp) = logit(Fixed at the rung) + logit(Pinnacle at its line) − logit(Fixed at that line)`, only when Pinnacle's line is a rung on that ladder. `pin_rung_clv()` gives the side's close value from it. Reported in the forward read only, never judged and never on a page; the rung-to-rung shape is the Fixed number's own. Results files don't read these fields. Checks: `scripts/test_i6.py`.
@@ -342,7 +347,7 @@ line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 
   way, matched on team names (`data/sgo/games_index.json`). The new logs started empty. The
   Results page shows the new 9-book and Pinnacle versions first, then "Before Nov 29
   (SportsGameOdds)": 9-book, Wide (trial), Pinnacle.
-- Log `data/plays_log/` (weekly files, see Log storage; never edited by hand); summary `docs/results.json`
+- Log `data/plays_log/` (see Log storage; never edited by hand); summary `docs/results.json`
   for `results.html`: record, profit, ROI ± 1 SE, actual vs expected win rate,
   CLV against Pinnacle's close and Model drift, by edge, books, sport, book,
   side and price.

@@ -21,11 +21,12 @@ Run after build.py (same workflow). Uses docs/data.json as the current market.
   changed result is re-settled and noted on the row (run_recheck()).
 - The SportsGameOdds-era logs (data/sgo/, moved there by archive_sgo.py) log nothing
   new; their plays still pending are graded the same way through data/sgo/games_index.json.
-Log: data/plays_log/ (not served), one file per week of game start (review item B1, Dec 18, 2026;
-a single data/plays_log.json until then). Summary: docs/results.json, plus
+Log: data/plays_log/ (not served), two files per game date (second review F2, Dec 23, 2026; weekly files
+from Dec 18, a single data/plays_log.json before that): read it only with load(). Summary: docs/results.json, plus
 docs/results_plays.json (one short row per graded play, for the page's filters).
 """
 import csv
+import hashlib
 import io
 import json
 import math
@@ -39,7 +40,7 @@ import espn_grade  # noqa: E402
 import nfl_snaps  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-LOG = os.path.join(ROOT, "data", "plays_log.json")   # read with load(): it is a folder of weekly files (B1)
+LOG = os.path.join(ROOT, "data", "plays_log.json")   # read with load(): it is a folder, two files per game date (F2)
 OUT = os.path.join(ROOT, "docs", "results.json")
 MIN_BOOKS = 2
 MAX_GRADE = int(os.environ.get("MAX_GRADE", 40))   # finished games fetched per run
@@ -764,17 +765,25 @@ ARCHIVE_COMPARES = [("data/sgo/compare_log.json", "docs/sgo/compare.json"),
                     ("data/sgo/compare_pin_log.json", "docs/sgo/compare_pin.json")]
 
 
-# Weekly log files (review item B1, Dec 18, 2026). GitHub refuses a pushed file over 100 MB, and
-# data/plays_log.json was 74 MB and growing ~4.5 MB a day. Each of these logs is now a folder of
-# one file per week of the GAME's start (UTC ISO week, from the row's `start`, or `s` for the
-# head-to-head logs), e.g. data/plays_log/2026-W51.json. A row's start is set when it is first
-# logged and never changes, so a row never moves between files, and old weeks stop changing once
-# their games are graded and rechecked. Callers still pass the old name ("data/plays_log.json"):
-# load() merges every weekly file into one dict, save() writes it back by week. The first save
-# after the change splits the old single file and deletes it, but only after re-reading the
-# weekly files and checking every row is there and unchanged.
+# Log files by game date, in two parts (second review F2, option B, Ryan, Dec 23, 2026; weekly files from
+# Dec 18 until then, B1). GitHub refuses a pushed file over 100 MB, and every hourly push adds what changed to
+# the repo's history (6 GB by Dec 23). Each of these logs is a folder with, per date of the GAME's start
+# (US Eastern, from the row's `start`, or `s` for the head-to-head logs):
+#   2026-12-25.json       each row as it was first logged, plus its grade: written once, then rarely changed
+#   2026-12-25.last.json  only the fields that move every hour (LAST_FIELDS), one list per row in the same order:
+#                         {"fields": [...], "keys": <fingerprint of the first part's keys>, "rows": [[...], ...]}
+# A row's start is set when it is first logged and never changes, so a row never moves between files. Callers
+# still pass the old name ("data/plays_log.json"): load() puts the two parts of every row back together into one
+# dict, save() splits it again. Never open one of these files on its own: the first part has no last prices.
+# EVERY save reads the files back and compares every row with the log before anything is committed; if one
+# differs the run stops, so nothing is pushed. Older files (weekly, or the single file) are read as they are and
+# deleted by the first save after the change, only once that check has passed.
 SPLIT_LOGS = {"data/plays_log", "data/fixed_plays_log", "data/pin_plays_log",
               "data/compare_fixed_log", "data/compare_fixed_alt_log", "data/compare_pin_log"}
+LAST_FIELDS = {"plays": ["last_seen", "last_odds", "last_true", "last_books", "pin_at", "pin_l", "pin_p", "pin_rat", "pin_rp"],
+               "compare": ["c", "w", "ns"]}
+ABSENT = "-"        # a field the row does not have (None is a value); trailing ones are left off
+LAST = ".last.json"
 SIZE_WARN_MB = 80   # GitHub refuses files over 100 MB
 
 
@@ -783,24 +792,46 @@ def _abs(path):
 
 
 def _split_name(path):
-    """The weekly-file folder for a split log ("data/plays_log.json" -> abs "data/plays_log"), else None."""
+    """The folder for a split log ("data/plays_log.json" -> abs "data/plays_log"), else None."""
     rel = os.path.relpath(_abs(path), ROOT).replace(os.sep, "/")
     base = rel[:-5] if rel.endswith(".json") else rel
     return _abs(base) if base in SPLIT_LOGS else None
 
 
-def log_week(row):
-    """The UTC ISO week ("2026-W51") of a log row's game start."""
-    y, w, _ = parse(row.get("start") or row["s"]).astimezone(timezone.utc).isocalendar()
-    return f"{y}-W{w:02d}"
+def log_day(row):
+    """The US Eastern date ("2026-12-25") of a log row's game start, as game_day()."""
+    return game_day({"start": row.get("start") or row["s"]})
 
 
-def _load_split(folder):
+def _fingerprint(rows):
+    """The rows' keys in order, as a short hash: ties a .last.json file to its first part."""
+    return hashlib.sha1("\n".join(rows).encode()).hexdigest()[:16]
+
+
+def _is_day(name):
+    """A first-part file of the current layout ("2026-12-25.json"); weekly files are "2026-W52.json"."""
+    return len(name) == 15 and name.endswith(".json") and name[:10].replace("-", "").isdigit()
+
+
+def _load_split(folder, only_days=False):
     out = {}
-    for name in sorted(os.listdir(folder)):
-        if name.endswith(".json"):
-            with open(os.path.join(folder, name)) as f:
-                out.update(json.load(f))
+    names = sorted(os.listdir(folder))
+    for name in names:
+        if name.endswith(LAST) or not name.endswith(".json") or (only_days and not _is_day(name)):
+            continue
+        with open(os.path.join(folder, name)) as f:
+            rows = json.load(f)
+        if _is_day(name):
+            last = name[:-5] + LAST
+            if last not in names:
+                raise SystemExit(f"{folder}/{name} has no {last}: its last prices are missing")
+            with open(os.path.join(folder, last)) as f:
+                part = json.load(f)
+            if part["keys"] != _fingerprint(rows) or len(part["rows"]) != len(rows):
+                raise SystemExit(f"{folder}/{last} does not belong to {name}: the rows differ")
+            for row, vals in zip(rows.values(), part["rows"]):
+                row.update((fd, v) for fd, v in zip(part["fields"], vals) if v != ABSENT)
+        out.update(rows)
     return out
 
 
@@ -815,35 +846,63 @@ def load(path, default):
     return default
 
 
+def _only_time_changed(path, obj):
+    """The frozen SportsGameOdds summaries (docs/sgo/): True when only `updatedAt` would change (F2)."""
+    if not os.path.relpath(path, ROOT).replace(os.sep, "/").startswith("docs/sgo/") or not os.path.exists(path):
+        return False
+    with open(path) as f:
+        old = json.load(f)
+    new = json.loads(json.dumps(obj))
+    return isinstance(old, dict) and {**old, "updatedAt": 0} == {**new, "updatedAt": 0}
+
+
 def save(path, obj):
     folder = _split_name(path)
     if folder:
         return _save_split(folder, obj)
     path = _abs(path)
+    if _only_time_changed(path, obj):
+        return
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(obj, f, separators=(",", ":"))
 
 
+def _last_part(row, fields):
+    vals = [row.get(fd, ABSENT) for fd in fields]
+    while vals and vals[-1] == ABSENT:
+        vals.pop()
+    return vals
+
+
 def _save_split(folder, obj):
-    weeks = {}
+    fields = LAST_FIELDS["compare" if os.path.basename(folder).startswith("compare_") else "plays"]
+    days = {}
     for k, v in obj.items():
-        weeks.setdefault(log_week(v), {})[k] = v
+        days.setdefault(log_day(v), {})[k] = v
     os.makedirs(folder, exist_ok=True)
-    for wk, rows in weeks.items():
-        with open(os.path.join(folder, wk + ".json"), "w") as f:
-            json.dump(rows, f, separators=(",", ":"))
-    for name in os.listdir(folder):   # a week with no rows left (should not happen: rows never move)
-        if name.endswith(".json") and name[:-5] not in weeks:
-            os.remove(os.path.join(folder, name))
+    keep = set()
+    for day, rows in days.items():
+        first = {k: {fd: x for fd, x in v.items() if fd not in fields} for k, v in rows.items()}
+        last = {"fields": fields, "keys": _fingerprint(rows), "rows": [_last_part(v, fields) for v in rows.values()]}
+        for name, part in ((day + ".json", first), (day + LAST, last)):
+            with open(os.path.join(folder, name), "w") as f:
+                json.dump(part, f, separators=(",", ":"))
+            keep.add(name)
+    back = _load_split(folder, only_days=True) if days else {}
+    if back != json.loads(json.dumps(obj)):
+        raise SystemExit(f"{os.path.relpath(folder, ROOT)}: the files don't match the log ({len(back)} vs {len(obj)} rows); "
+                         "stopped before anything was deleted or committed")
+    gone = [n for n in os.listdir(folder) if n.endswith(".json") and n not in keep]
+    for name in gone:                 # the weekly files, once (a date with no rows left should not happen: rows never move)
+        os.remove(os.path.join(folder, name))
     old = folder + ".json"
-    if os.path.exists(old):           # first save after the change: check, then drop the single file
-        back = _load_split(folder)
-        if back != obj:
-            raise SystemExit(f"{old}: weekly files don't match the log ({len(back)} vs {len(obj)} rows); old file kept")
+    if os.path.exists(old):
         os.remove(old)
-        print(f"{os.path.relpath(old, ROOT)}: split into {len(weeks)} weekly files, {len(obj)} rows, checked; old file removed")
-    big = max((os.path.getsize(os.path.join(folder, n)), n) for n in os.listdir(folder)) if weeks else (0, "")
+        gone.append(os.path.basename(old))
+    if gone:
+        print(f"{os.path.relpath(folder, ROOT)}: {len(obj)} rows now in {len(days)} game dates, checked; removed {', '.join(sorted(gone))}")
+    big = max(((os.path.getsize(os.path.join(folder, n)), n) for n in keep), default=(0, ""))
     if big[0] > SIZE_WARN_MB * 1e6:
         print(f"WARNING: {os.path.relpath(folder, ROOT)}/{big[1]} is {big[0] / 1e6:.1f} MB "
               f"(GitHub refuses files over 100 MB): split the logs more finely")
