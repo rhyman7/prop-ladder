@@ -476,7 +476,30 @@ def write_kalshi_quotes(now):
     return sum(len(v["rows"]) for v in games.values())
 
 
-def write_side_files(now, pins, index, game_players):
+def kept_ids(old_games, pulled, now, full, failed_sports, failed_games):
+    """Games to carry over from the last file with their last prices: on a NEAR run, those past its window;
+    on any run, upcoming games this run failed to read (Dec 22, 2026). Returns (all kept, kept after a failure)."""
+    horizon, keep, fail = now + timedelta(hours=NEAR_HOURS), set(), set()
+    for g in old_games:
+        if g["id"] in pulled or not g.get("start"):
+            continue
+        start = datetime.fromisoformat(g["start"].replace("Z", "+00:00"))
+        if start > now and (g.get("sport") in failed_sports or g["id"] in failed_games):
+            fail.add(g["id"])
+            keep.add(g["id"])
+        elif not full and start > horizon:
+            keep.add(g["id"])
+    return keep, fail
+
+
+def step_output(key, value):
+    """A value for the workflow's later steps ($GITHUB_OUTPUT; nothing outside Actions)."""
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"{key}={value}\n")
+
+
+def write_side_files(now, pins, index, game_players, failed_sports=()):
     """data/pinnacle_quotes.json: Pinnacle's main line per prop, both sides, vig removed
     (power method), keyed the way scripts/pinnacle.py looks them up. data/games_index.json:
     every game pulled (ESPN team ids, for grading) and its players' names by player id,
@@ -494,6 +517,14 @@ def write_side_files(now, pins, index, game_players):
             k = power_k(po, pu)
             day = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(et).date().isoformat()
             quotes.append([sport, stat, nn, day, line, round(po ** k, 5)])
+    if failed_sports:   # a sport that could not be read keeps its last Pinnacle lines, as its prices do
+        try:
+            with open(os.path.join(ROOT, "data", "pinnacle_quotes.json")) as f:
+                last = json.load(f)["quotes"]
+        except Exception:
+            last = []
+        today = now.astimezone(et).date().isoformat()
+        quotes += [q for q in last if q[0] in failed_sports and q[3] >= today]
     with open(os.path.join(ROOT, "data", "pinnacle_quotes.json"), "w") as f:
         json.dump({"pulledAt": now.isoformat(timespec="seconds"), "quotes": quotes}, f, separators=(",", ":"))
     path = os.path.join(ROOT, "data", "games_index.json")
@@ -561,6 +592,21 @@ def main():
                 u = odds.get(o.get("opposingOddID") or "") or {}
                 raw.append((lg, ev, home, away, gid, start, players, o, u))
 
+    failed = {SPORT_LABEL[lg] for lg in oddsapi.FAILED_LEAGUES}
+    if not out["games"] and (failed or oddsapi.FAILED_GAMES) and prev.get("9"):
+        # nothing could be read: leave every price file as it is, with its own time, and let the workflow
+        # grade, then end red. Without this a refused key published an empty ladder and ended green.
+        print(f"PRICE PULL FAILED ({', '.join(sorted(failed))}): the last prices stay up, from {prev['9'].get('pulledAt')}")
+        step_output("pull", "failed")
+        return
+    # when each sport was last read; the board Watchdogs push when one is over 3 hours old
+    last_ok = (prev.get("9") or {}).get("sportOk") or {}
+    last_at = (prev.get("9") or {}).get("pulledAt")
+    out["sportOk"] = {s: (last_ok.get(s) or last_at or stamp) if s in failed else stamp for s in map(SPORT_LABEL.get, CAPS)}
+    if failed:
+        print(f"PRICE PULL FAILED for {', '.join(sorted(failed))}: its games keep their last prices")
+        step_output("pull", "partial")
+
     wide = {"pulledAt": out["pulledAt"], "source": "wide", "games": out["games"], "props": [],
             "method": "market-ladder, sharp books first", "books": sorted(WIDE_BOOKS), "sharp": sorted(SHARP_BOOKS)}
     pool_vig([(o, u) for *_, o, u in raw if o.get("statID") in ONE_SIDED_STATS])
@@ -585,22 +631,23 @@ def main():
                          "pid": pid, "team": team.get("abbr"), "teamName": team.get("name"),
                          "opp": opp.get("abbr") if opp else None})
             target["props"].append(prop)
-    # near run: keep games outside the window (still upcoming) from the last file
-    if not full:
-        horizon = now + timedelta(hours=NEAR_HOURS)
+    # near run: keep games outside the window (still upcoming) from the last file; any run: games it failed to read
+    if not full or failed or oddsapi.FAILED_GAMES:
         pulled = {g["id"] for g in out["games"]}
         for key, target in (("9", out), ("wide", wide)):
             old = prev.get(key) or {}
-            keep = {g["id"] for g in old.get("games", []) if g["id"] not in pulled and g.get("start")
-                    and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) > horizon}
+            keep, fail = kept_ids(old.get("games", []), pulled, now, full, failed, oddsapi.FAILED_GAMES)
             if key == "9":
                 out["games"] += [dict(g, asOf=g.get("asOf", old.get("pulledAt"))) for g in old.get("games", []) if g["id"] in keep]
-            target["props"] += [dict(p, asOf=p.get("asOf", old.get("pulledAt"))) for p in old.get("props", []) if p["game"] in keep]
+            for p in old.get("props", []):
+                if p["game"] in keep:   # `kept`: carried over a failed read; track.py logs nothing from it
+                    q = {k: v for k, v in p.items() if k != "kept"}
+                    target["props"].append(dict(q, asOf=p.get("asOf", old.get("pulledAt")), **({"kept": 1} if p["game"] in fail else {})))
     wide["lastFull"] = out["lastFull"]
     used = oddsapi.Usage.used
     out["creditsUsed"] = used
     out["creditsRemaining"] = oddsapi.Usage.remaining
-    write_side_files(now, pins, index, game_players)
+    write_side_files(now, pins, index, game_players, failed)
     print(f"kalshi (Odds API): {len(oddsapi.KALSHI_GAMES)} games pulled this run, {write_kalshi_quotes(now)} sides kept in data/kalshi_quotes.json")
     out["mode"] = wide["mode"] = "full" if full else "near"
     print(f"{'FULL' if full else 'NEAR'} run")
