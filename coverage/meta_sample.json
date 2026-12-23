@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "264",
+   "teamID": "55",
    "names": {
-    "long": "Washington Huskies",
-    "short": "WASH"
+    "long": "Jacksonville State Gamecocks",
+    "short": "JXST"
    }
   },
   "away": {
-   "teamID": "9",
+   "teamID": "309",
    "names": {
-    "long": "Arizona State Sun Devils",
-    "short": "ASU"
+    "long": "Louisiana Ragin' Cajuns",
+    "short": "UL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-23T01:30:00Z"
+  "startsAt": "2026-12-23T19:00:00Z"
  },
  "players_first3": {
-  "CHRIS_LAWSON_NCAAF": {
-   "name": "Chris Lawson",
-   "teamID": "264"
+  "STEVEN_BLANCO_NCAAF": {
+   "name": "Steven Blanco",
+   "teamID": "309"
   },
-  "CARDAE_MACK_NCAAF": {
-   "name": "Cardae Mack",
-   "teamID": "9"
+  "LUNCH_WINFIELD_NCAAF": {
+   "name": "Lunch Winfield",
+   "teamID": null
   },
-  "JAYDEN_LIMAR_NCAAF": {
-   "name": "Jayden Limar",
-   "teamID": "264"
+  "JUSTUS_SAVAGE_NCAAF": {
+   "name": "Justus Savage",
+   "teamID": null
   }
  }
 }
