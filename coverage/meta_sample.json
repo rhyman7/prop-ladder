@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "21",
+   "teamID": "55",
    "names": {
-    "long": "Philadelphia Eagles",
-    "short": "PHI"
+    "long": "Jacksonville State Gamecocks",
+    "short": "JXST"
    }
   },
   "away": {
-   "teamID": "34",
+   "teamID": "309",
    "names": {
-    "long": "Houston Texans",
-    "short": "HOU"
+    "long": "Louisiana Ragin' Cajuns",
+    "short": "UL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-25T01:15:00Z"
+  "startsAt": "2026-12-23T19:00:00Z"
  },
  "players_first3": {
-  "WOODY_MARKS_NFL": {
-   "name": "Woody Marks",
-   "teamID": "34"
+  "STEVEN_BLANCO_NCAAF": {
+   "name": "Steven Blanco",
+   "teamID": "309"
   },
-  "NICO_COLLINS_NFL": {
-   "name": "Nico Collins",
-   "teamID": "34"
+  "LUNCH_WINFIELD_NCAAF": {
+   "name": "Lunch Winfield",
+   "teamID": null
   },
-  "TANK_BIGSBY_NFL": {
-   "name": "Tank Bigsby",
-   "teamID": "21"
+  "JUSTUS_SAVAGE_NCAAF": {
+   "name": "Justus Savage",
+   "teamID": null
   }
  }
 }
