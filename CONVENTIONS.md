@@ -99,7 +99,21 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   days, NBA/NCAAB 2 days; caps 20/90/30/80) every 6 hours; NEAR runs in between pull only the
   next 30 hours and keep farther games from the last full run (each game and prop carries
   `asOf`, its own pull time). The first Odds API run is always full.
-- `docs/data.json` carries `creditsUsed` and `creditsRemaining` for each run.
+- `docs/data.json` carries `creditsUsed` and `creditsRemaining` for each run, and `sportOk`: when each
+  sport's prices were last read without an error.
+- **A failed price pull keeps the last prices (Dec 22, 2026; Project doc plan-silent-failure-alerts-2026-12-22).**
+  Before this, a refused key or a spent balance made the next full run publish an empty ladder and end green.
+  An error is told apart from a valid empty answer (`oddsapi.FAILED_LEAGUES`, `FAILED_GAMES`); an empty answer
+  still empties the page.
+  - *Nothing could be read:* `build.py` writes no file, the Kalshi, Pinnacle and Fixed steps are skipped, the page
+    keeps its prices and its time, grading still runs, and the run ends red.
+  - *One sport or game failed:* its upcoming games keep their last prices with their own `asOf`, each prop marked
+    `kept: 1`; the rest is new. A whole sport failing turns the run red after the commit; a single game doesn't.
+  - `track.py` logs nothing from a `kept` prop, so an old price never enters a log as a new play (the Feb 16, 2027
+    forward reads use these logs).
+  - *Phone push:* the board Watchdogs read `sportOk` and push when a sport is over 3 hours old (fb-value-board
+    August to December, bb-value-board January to June; `scripts/fail_streaks.py` there). Keep the field.
+  - Check: `python scripts/test_keep_last_prices.py` (no network).
 - **Credit log (review item B7, Dec 18, 2026):** every script run in Actions that called the Odds API
   appends one row to `data/api_usage/<workflow>_<YYYY-MM>.csv` (time UTC, workflow, run id, script,
   calls, credits, remaining after the run): `oddsapi._log_run`, at exit. Each workflow has its own

@@ -423,6 +423,12 @@ def kalshi_odds(league, sport, event):
     return True
 
 
+# What a run could not read (Dec 22, 2026; plan-silent-failure-alerts): an error, never an empty answer.
+# FAILED_LEAGUES: the events list failed, or every game asked for did. FAILED_GAMES: that game's odds failed.
+# build.py keeps the last prices for both, so a refused key can't blank the page.
+FAILED_LEAGUES, FAILED_GAMES = set(), set()
+
+
 def pull(league, cap, days, now, hours=None, budget=None):
     """(events in build.py's shape, Pinnacle quotes [(sport label, stat, name, ET date, line, p_over)],
     games index rows). Stops before `budget` credits."""
@@ -430,7 +436,8 @@ def pull(league, cap, days, now, hours=None, budget=None):
     horizon = now + (timedelta(hours=hours) if hours else timedelta(days=days))
     evs = odds_api(f"/sports/{sport}/events", {"dateFormat": "iso"})
     if not isinstance(evs, list):
-        print(f"{league}: events {evs.get('error')}", file=sys.stderr)
+        print(f"{league}: events {evs.get('error') if isinstance(evs, dict) else 'bad response'}", file=sys.stderr)
+        FAILED_LEAGUES.add(league)
         return [], [], []
     evs = sorted((e for e in evs if now < datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00")) <= horizon),
                  key=lambda e: e["commence_time"])[:cap]
@@ -445,6 +452,7 @@ def pull(league, cap, days, now, hours=None, budget=None):
                         {"markets": mk, "bookmakers": ",".join(BOOKS), "oddsFormat": "american", "dateFormat": "iso"})
         if not isinstance(body, dict) or body.get("error"):
             print(f"{league} {e['id']}: {body.get('error') if isinstance(body, dict) else 'bad response'}", file=sys.stderr)
+            FAILED_GAMES.add(e["id"])
             continue
         home, away = team_for(league, e["home_team"]), team_for(league, e["away_team"])
         ev, pin = convert(league, body, home, away, rost, now)
@@ -456,6 +464,8 @@ def pull(league, cap, days, now, hours=None, budget=None):
                       "home": home["id"] if home else None, "away": away["id"] if away else None,
                       "homeName": e["home_team"], "awayName": e["away_team"]})
     rost.save()
+    if not out and any(e["id"] in FAILED_GAMES for e in evs):   # the events list is free, so a spent balance fails here
+        FAILED_LEAGUES.add(league)
     known = sum(1 for ev in out for p in ev["players"].values() if p["teamID"])
     total = sum(len(ev["players"]) for ev in out)
     print(f"{league}: {len(out)} games, players with a team {known}/{total}, rosters fetched {rost.fetched}")

@@ -63,7 +63,7 @@ def log_plays(log, data, only=None, stamp=None):
     now = parse(data["pulledAt"])
     added = updated = 0
     for p in data["props"]:
-        if not p.get("start") or parse(p["start"]) <= now:
+        if not p.get("start") or parse(p["start"]) <= now or p.get("kept"):   # kept: last prices after a failed read
             continue
         if only == "pin" and not p.get("pin"):
             continue   # Pinnacle log: only props Pinnacle actually prices
@@ -367,7 +367,7 @@ def log_compare(compare, cons, wide, use=lambda p, r: r.get("sf")):
             cmap[f'{p["game"]}|{p["pid"]}|{p["stat"]}|{r["l"]}'] = r["po"]
     n = 0
     for p in wide["props"]:
-        if not p.get("start") or parse(p["start"]) <= now:
+        if not p.get("start") or parse(p["start"]) <= now or p.get("kept"):
             continue
         for r in p["rungs"]:
             if not use(p, r) or float(r["l"]).is_integer():
