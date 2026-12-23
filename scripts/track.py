@@ -60,7 +60,19 @@ def parse(ts):
     return datetime.fromisoformat(ts.replace("Z", "+00:00"))
 
 
-def log_plays(log, data, only=None, stamp=None):
+def kalshi_times():
+    """{game id: when its Kalshi quotes were last read}, from build.py's data/kalshi_quotes.json."""
+    return {g: v.get("at") for g, v in (load("data/kalshi_quotes.json", {}).get("games") or {}).items()}
+
+
+def kalshi_is_old(p, kalshi_at):
+    """The game's other prices are newer than its Kalshi quotes: the Kalshi request was refused, or not made
+    (second review F18, Dec 23, 2026). The page keeps the last Kalshi price; nothing is logged from it."""
+    at, ko = kalshi_at.get(p["game"]), p.get("asOf")
+    return bool(at and ko and parse(at) < parse(ko))
+
+
+def log_plays(log, data, only=None, stamp=None, kalshi_at=None):
     now = parse(data["pulledAt"])
     added = updated = 0
     for p in data["props"]:
@@ -68,12 +80,13 @@ def log_plays(log, data, only=None, stamp=None):
             continue
         if only == "pin" and not p.get("pin"):
             continue   # Pinnacle log: only props Pinnacle actually prices
+        old_ka = kalshi_is_old(p, kalshi_at or {})
         for r in p["rungs"]:
             for side in ("o", "u"):
                 pw = r["po"] if side == "o" else r["pu"]
                 for bk in ("dk", "fd", "ka"):
                     key = f'{p["game"]}|{p["pid"]}|{p["stat"]}|{r["l"]}|{side}|{bk}'
-                    odds = r.get(bk + side)
+                    odds = None if bk == "ka" and old_ka else r.get(bk + side)
                     row = log.get(key)
                     if row and row["status"] == "pending":
                         # refresh the "last before kickoff" view, flagged or not,
@@ -1145,13 +1158,14 @@ def pin_rung_clv(r):
 def main():
     now = datetime.now(timezone.utc)
     vers = []
+    ka_at = kalshi_times()
     for name, data_p, log_p, out_p in VERSIONS:
         data = load(data_p, None)
         if data is None:
             continue
         log = load(log_p, {})
         added, updated = log_plays(log, data, only="pin" if name == "pinnacle" else None,
-                                   stamp=fixed_stamp(data) if name == "fixed" else None)
+                                   stamp=fixed_stamp(data) if name == "fixed" else None, kalshi_at=ka_at)
         vers.append((name, data, log, log_p, out_p))
         print(f"{name}: logged {added} new plays, updated {updated}")
     d = {v[0]: v[1] for v in vers}
@@ -1169,7 +1183,10 @@ def main():
     comps = []
     for other, log_p, out_p, use in COMPARES:
         comp = load(log_p, {})
-        if "9-book" in d and other in d:
+        if "9-book" in d and other in d and d[other].get("pulledAt") != d["9-book"].get("pulledAt"):
+            # its step failed this run (F18): never pair new 9-book numbers with the last run's
+            print(f"compare {other}: skipped, its file is from {d[other].get('pulledAt')}")
+        elif "9-book" in d and other in d:
             print(f"compare {other}: {log_compare(comp, d['9-book'], d[other], use)} rungs updated, {len(comp)} tracked")
         comps.append((other, comp, log_p, out_p))
     index = load("data/games_index.json", {})

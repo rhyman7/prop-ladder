@@ -61,15 +61,29 @@ jobs:
           python scripts/build.py | tee -a "$GITHUB_STEP_SUMMARY"
       # A price pull that read nothing leaves every price file alone (Dec 22, 2026): these three steps would
       # only re-date them. Grading and the commit still run, then the last step turns the run red.
+      # A step that breaks (second review F18, Dec 23, 2026): `continue-on-error` lets grading and the commit
+      # still run, pipefail stops `tee` hiding the error, and the last step turns the run red.
       - name: Add Kalshi prices (from the Odds API pull; Kalshi's own API not used since Dec 10, 2026)
+        id: kalshi
         if: ${{ steps.build.outputs.pull != 'failed' }}
-        run: python scripts/kalshi.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Kalshi step failed; continuing without Kalshi"
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python scripts/kalshi.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pinnacle version (from the same Odds API pull)
+        id: pinnacle
         if: ${{ steps.build.outputs.pull != 'failed' }}
-        run: python scripts/pinnacle.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Pinnacle step failed; keeping the last Pinnacle file"
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python scripts/pinnacle.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Fixed version (test, Nov 29, 2026; from the same pull)
+        id: fixed
         if: ${{ steps.build.outputs.pull != 'failed' }}
-        run: python scripts/fixed.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Fixed step failed; keeping the last Fixed file"
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python scripts/fixed.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Log and grade plays (ESPN box scores)
         run: |
           set -o pipefail
@@ -104,6 +118,19 @@ jobs:
         if: ${{ steps.build.outputs.pull != '' }}
         run: |
           echo "::error title=Price pull failed::${{ steps.build.outputs.pull }}: the page keeps the last prices for what could not be read. Check the ODDS_API_KEY secret and the credit balance."
+          exit 1
+      - name: Fail the run if the Kalshi, Pinnacle or Fixed step failed
+        if: ${{ !cancelled() && (steps.build.outputs.kalshi == 'failed' || steps.kalshi.outcome == 'failure' || steps.pinnacle.outcome == 'failure' || steps.fixed.outcome == 'failure') }}
+        env:
+          KALSHI_CALLS: ${{ steps.build.outputs.kalshi }}
+          KALSHI: ${{ steps.kalshi.outcome }}
+          PINNACLE: ${{ steps.pinnacle.outcome }}
+          FIXED: ${{ steps.fixed.outcome }}
+        run: |
+          if [ "$KALSHI_CALLS" = failed ]; then echo "::error title=Kalshi prices not read::Every Kalshi price request was refused. The page keeps the last Kalshi prices and no Kalshi play is logged from them."; fi
+          if [ "$KALSHI" = failure ]; then echo "::error title=Kalshi step failed::This refresh has no Kalshi prices. See the Add Kalshi prices step."; fi
+          if [ "$PINNACLE" = failure ]; then echo "::error title=Pinnacle step failed::The Pinnacle page keeps the last run's numbers and nothing new is logged for it. See the Pinnacle version step."; fi
+          if [ "$FIXED" = failure ]; then echo "::error title=Fixed step failed::The Fixed page keeps the last run's numbers and nothing new is logged for it. See the Fixed version step."; fi
           exit 1
 
   next:
