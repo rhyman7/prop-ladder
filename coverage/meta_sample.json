@@ -19,6 +19,10 @@
   "startsAt": "2026-12-25T01:15:00Z"
  },
  "players_first3": {
+  "TANK_BIGSBY_NFL": {
+   "name": "Tank Bigsby",
+   "teamID": "21"
+  },
   "NICO_COLLINS_NFL": {
    "name": "Nico Collins",
    "teamID": "34"
@@ -26,10 +30,6 @@
   "WOODY_MARKS_NFL": {
    "name": "Woody Marks",
    "teamID": "34"
-  },
-  "TANK_BIGSBY_NFL": {
-   "name": "Tank Bigsby",
-   "teamID": "21"
   }
  }
 }
