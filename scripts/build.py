@@ -649,6 +649,10 @@ def main():
     out["creditsRemaining"] = oddsapi.Usage.remaining
     write_side_files(now, pins, index, game_players, failed)
     print(f"kalshi (Odds API): {len(oddsapi.KALSHI_GAMES)} games pulled this run, {write_kalshi_quotes(now)} sides kept in data/kalshi_quotes.json")
+    if oddsapi.KALSHI_FAILED:   # second review F18: those games keep their last quotes; track.py logs none of them
+        print(f"KALSHI PULL FAILED for {len(oddsapi.KALSHI_FAILED)} games: their last Kalshi prices stay up and are not logged")
+        if not oddsapi.KALSHI_GAMES:
+            step_output("kalshi", "failed")
     out["mode"] = wide["mode"] = "full" if full else "near"
     print(f"{'FULL' if full else 'NEAR'} run")
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)

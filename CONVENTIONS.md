@@ -120,6 +120,16 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   - *Phone push:* the board Watchdogs read `sportOk` and push when a sport is over 3 hours old (fb-value-board
     August to December, bb-value-board January to June; `scripts/fail_streaks.py` there). Keep the field.
   - Check: `python scripts/test_keep_last_prices.py` (no network).
+- **Part of a refresh fails (second review F18, Dec 23, 2026).** Until then a broken Kalshi, Pinnacle or Fixed step
+  left the run green, because `tee` hid its error, and an old Kalshi price could be logged as a new play.
+  - The three steps now use `pipefail` and `continue-on-error`: grading and the commit still run, then the run ends
+    red and names the step. The run also ends red when every Kalshi request was refused; one refused game doesn't.
+  - `track.py` logs no Kalshi price older than its game's other prices (`kalshi_is_old`: the `at` in
+    `data/kalshi_quotes.json` against the prop's `asOf`). The page still shows the last Kalshi price. A Kalshi play
+    already logged keeps its own last Kalshi price until a newer one is read.
+  - A Pinnacle or Fixed file left over from an earlier run is not compared with the new 9-book numbers.
+  - *Phone push:* the board Watchdogs push when the last two finished refreshes both failed.
+  - Check: `python scripts/test_part_failures.py` (no network).
 - **Credit log (review item B7, Dec 18, 2026):** every script run in Actions that called the Odds API
   appends one row to `data/api_usage/<workflow>_<YYYY-MM>.csv` (time UTC, workflow, run id, script,
   calls, credits, remaining after the run): `oddsapi._log_run`, at exit. Each workflow has its own

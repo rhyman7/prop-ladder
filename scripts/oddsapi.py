@@ -395,10 +395,11 @@ def convert(league, ev, home, away, rost, now):
 # (checked Dec 10: within 1 cent of Kalshi's own API on 98.6% of 1,838 sides). Kalshi has player props only
 # for the NFL and NBA. pull() appends (event id, league, commence_time, player name, statID, line,
 # "over"/"under", American price) to KALSHI_ROWS and {event id: commence_time} to KALSHI_GAMES (games whose
-# Kalshi call worked); build.py writes data/kalshi_quotes.json.
+# Kalshi call worked); build.py writes data/kalshi_quotes.json. KALSHI_FAILED: games whose call was refused.
 KALSHI_LEAGUES = {"NFL", "NBA"}
 KALSHI_ROWS = []
 KALSHI_GAMES = {}
+KALSHI_FAILED = set()
 
 
 def kalshi_odds(league, sport, event):
@@ -406,6 +407,7 @@ def kalshi_odds(league, sport, event):
                     {"markets": ",".join(markets(league)), "bookmakers": "kalshi", "oddsFormat": "american", "dateFormat": "iso"})
     if not isinstance(body, dict) or body.get("error"):
         print(f"{league} {event['id']}: Kalshi {body.get('error') if isinstance(body, dict) else 'bad response'}", file=sys.stderr)
+        KALSHI_FAILED.add(event["id"])
         return False
     for bk in body.get("bookmakers") or []:
         for m in bk.get("markets", []):
