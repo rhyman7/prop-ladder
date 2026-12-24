@@ -23,12 +23,12 @@
    "name": "Tank Bigsby",
    "teamID": "21"
   },
-  "NICO_COLLINS_NFL": {
-   "name": "Nico Collins",
-   "teamID": "34"
-  },
   "WOODY_MARKS_NFL": {
    "name": "Woody Marks",
+   "teamID": "34"
+  },
+  "NICO_COLLINS_NFL": {
+   "name": "Nico Collins",
    "teamID": "34"
   }
  }
