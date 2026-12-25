@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "3",
+   "teamID": "7",
    "names": {
-    "long": "Chicago Bears",
-    "short": "CHI"
+    "long": "Denver Broncos",
+    "short": "DEN"
    }
   },
   "away": {
-   "teamID": "9",
+   "teamID": "2",
    "names": {
-    "long": "Green Bay Packers",
-    "short": "GB"
+    "long": "Buffalo Bills",
+    "short": "BUF"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-25T18:00:00Z"
+  "startsAt": "2026-12-25T21:30:00Z"
  },
  "players_first3": {
-  "JOSH_JACOBS_NFL": {
-   "name": "Josh Jacobs",
-   "teamID": "9"
+  "JAMES_COOK_NFL": {
+   "name": "James Cook",
+   "teamID": "2"
   },
-  "DANDRE_SWIFT_NFL": {
-   "name": "D'Andre Swift",
-   "teamID": "3"
+  "JOSH_ALLEN_NFL": {
+   "name": "Josh Allen",
+   "teamID": "2"
   },
-  "KYLE_MONANGAI_NFL": {
-   "name": "Kyle Monangai",
-   "teamID": "3"
+  "JONAH_COLEMAN_NFL": {
+   "name": "Jonah Coleman",
+   "teamID": "7"
   }
  }
 }
