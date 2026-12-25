@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "21",
+   "teamID": "3",
    "names": {
-    "long": "Philadelphia Eagles",
-    "short": "PHI"
+    "long": "Chicago Bears",
+    "short": "CHI"
    }
   },
   "away": {
-   "teamID": "34",
+   "teamID": "9",
    "names": {
-    "long": "Houston Texans",
-    "short": "HOU"
+    "long": "Green Bay Packers",
+    "short": "GB"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-25T01:18:00Z"
+  "startsAt": "2026-12-25T18:00:00Z"
  },
  "players_first3": {
-  "WOODY_MARKS_NFL": {
-   "name": "Woody Marks",
-   "teamID": "34"
+  "JOSH_JACOBS_NFL": {
+   "name": "Josh Jacobs",
+   "teamID": "9"
   },
-  "TANK_BIGSBY_NFL": {
-   "name": "Tank Bigsby",
-   "teamID": "21"
+  "DANDRE_SWIFT_NFL": {
+   "name": "D'Andre Swift",
+   "teamID": "3"
   },
-  "NICO_COLLINS_NFL": {
-   "name": "Nico Collins",
-   "teamID": "34"
+  "CHRISTIAN_WATSON_NFL": {
+   "name": "Christian Watson",
+   "teamID": "9"
   }
  }
 }
