@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "26",
+   "teamID": "11",
    "names": {
-    "long": "Seattle Seahawks",
-    "short": "SEA"
+    "long": "Indianapolis Colts",
+    "short": "IND"
    }
   },
   "away": {
-   "teamID": "14",
+   "teamID": "4",
    "names": {
-    "long": "Los Angeles Rams",
-    "short": "LAR"
+    "long": "Cincinnati Bengals",
+    "short": "CIN"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-26T01:15:00Z"
+  "startsAt": "2026-12-26T21:30:00Z"
  },
  "players_first3": {
-  "JAXON_SMITH_NJIGBA_NFL": {
-   "name": "Jaxon Smith-Njigba",
-   "teamID": "26"
+  "JAMARR_CHASE_NFL": {
+   "name": "Ja'Marr Chase",
+   "teamID": "4"
   },
-  "BLAKE_CORUM_NFL": {
-   "name": "Blake Corum",
-   "teamID": "14"
+  "JONATHAN_TAYLOR_NFL": {
+   "name": "Jonathan Taylor",
+   "teamID": "11"
   },
-  "EMANUEL_WILSON_NFL": {
-   "name": "Emanuel Wilson",
-   "teamID": "26"
+  "CHASE_BROWN_NFL": {
+   "name": "Chase Brown",
+   "teamID": "4"
   }
  }
 }
