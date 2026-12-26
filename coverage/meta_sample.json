@@ -16,20 +16,20 @@
   }
  },
  "status": {
-  "startsAt": "2026-12-26T21:30:00Z"
+  "startsAt": "2026-12-26T21:35:00Z"
  },
  "players_first3": {
-  "JAMARR_CHASE_NFL": {
-   "name": "Ja'Marr Chase",
-   "teamID": "4"
-  },
   "SAMAJE_PERINE_NFL": {
    "name": "Samaje Perine",
    "teamID": "4"
   },
-  "JONATHAN_TAYLOR_NFL": {
-   "name": "Jonathan Taylor",
-   "teamID": "11"
+  "JAMARR_CHASE_NFL": {
+   "name": "Ja'Marr Chase",
+   "teamID": "4"
+  },
+  "TEE_HIGGINS_NFL": {
+   "name": "Tee Higgins",
+   "teamID": "4"
   }
  }
 }
