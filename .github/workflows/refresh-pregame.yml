@@ -1,0 +1,144 @@
+name: Pre-game prices
+
+# Ryan, Dec 27, 2026 (Project doc claude/plan-prop-ladder-pregame-refresh-2026-12-27.md): prices every
+# 15 minutes for games starting in the next 3 hours, any sport, between the hourly "Refresh prices" runs.
+#
+# Each run reads the game times already in docs/data.json (no request). No game inside 3 hours, or prices
+# under 10 minutes old: it ends there, 0 credits. Otherwise scripts/build.py (PREGAME=1) pulls only those
+# games; every other game keeps its last prices and its own time. Then the same Kalshi, Pinnacle and Fixed
+# steps. It NEVER runs scripts/track.py: no play is logged, re-priced or graded from a pre-game run, so
+# the plays logs, Results and the Feb 16, 2027 forward reads see only the hourly runs. Only the three
+# price files and this workflow's credit log are committed.
+#
+# SELF-CHAINING, like refresh.yml: each run ends with a job that waits 13 minutes and starts the next.
+# The cron only revives a broken chain: a scheduled run does nothing while another run of this workflow
+# is alive. STOP THE CHAIN: set repository variable PREGAME_CHAIN to "off".
+#
+# The `prices-write` lock is shared with refresh.yml's refresh job, so the two never write at once.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */2 * * *"   # revives the chain if it breaks
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  alive:
+    if: ${{ vars.PREGAME_CHAIN != 'off' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - name: A scheduled run only revives a broken chain
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          go=true
+          if [ "$EVENT" = schedule ]; then
+            others=$(gh api "repos/$REPO/actions/workflows/refresh-pregame.yml/runs?per_page=20" \
+              --jq "[.workflow_runs[] | select(.id != $RUN_ID) | select(.status==\"queued\" or .status==\"in_progress\" or .status==\"waiting\" or .status==\"pending\")] | length") || others=1
+            if [ "${others:-1}" -gt 0 ]; then go=false; echo "the chain is alive (or GitHub could not say): nothing to do"; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+  pregame:
+    needs: alive
+    if: ${{ needs.alive.outputs.go == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: prices-write
+      cancel-in-progress: false
+    steps:
+      # ref: main = the newest commit when the job STARTS (after any wait for the lock)
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build data.json (games starting in the next 3 hours only)
+        id: build
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          PREGAME: "1"
+          PREGAME_HOURS: "3"
+          MAX_CREDITS: "2500"
+        run: |
+          set -o pipefail
+          python scripts/build.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Add Kalshi prices
+        id: kalshi
+        if: ${{ steps.build.outputs.pregame == 'pull' && steps.build.outputs.pull != 'failed' }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python scripts/kalshi.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Pinnacle version
+        id: pinnacle
+        if: ${{ steps.build.outputs.pregame == 'pull' && steps.build.outputs.pull != 'failed' }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python scripts/pinnacle.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fixed version
+        id: fixed
+        if: ${{ steps.build.outputs.pregame == 'pull' && steps.build.outputs.pull != 'failed' }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python scripts/fixed.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit the price files only
+        if: ${{ steps.build.outputs.pregame == 'pull' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          # Only what the pages read, plus the credit log. Everything else this run wrote (Pinnacle and Kalshi
+          # quote files, the games index, the hidden Fixed file) is the hourly refresh's to save: thrown away here.
+          git add docs/data.json docs/pinnacle/data.json docs/fixed/data.json data/api_usage
+          git commit -q -m "Pre-game prices" || { echo "nothing to commit"; exit 0; }
+          git checkout -q -- . && git clean -fdq
+          # If main moved, drop this run's prices: the next run is 15 minutes away, and a clash must never
+          # touch the hourly refresh's files.
+          if git pull --rebase -q origin main && git push -q origin HEAD:main; then echo "saved"; exit 0; fi
+          git rebase --abort 2>/dev/null || true
+          echo "::notice title=Pre-game prices not saved::main changed during this run; these prices are dropped and the next run starts fresh."
+      - name: Fail the run if a price pull or a step failed
+        if: ${{ !cancelled() && (steps.build.outputs.pull != '' || steps.kalshi.outcome == 'failure' || steps.pinnacle.outcome == 'failure' || steps.fixed.outcome == 'failure') }}
+        run: |
+          echo "::error title=Pre-game prices::pull '${{ steps.build.outputs.pull }}', Kalshi ${{ steps.kalshi.outcome }}, Pinnacle ${{ steps.pinnacle.outcome }}, Fixed ${{ steps.fixed.outcome }}. The page keeps the last prices for what could not be read; the hourly refresh is not affected."
+          exit 1
+
+  next:
+    needs: [alive, pregame]
+    if: ${{ always() && vars.PREGAME_CHAIN != 'off' && needs.alive.outputs.go == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40   # waits 13 min, then up to about 21 min of retries
+    steps:
+      - name: Wait, then start the next pre-game run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          sleep 780
+          set +e
+          for try in 1 2 3 4 5 6; do
+            others=$(gh api "repos/$REPO/actions/workflows/refresh-pregame.yml/runs?per_page=20" \
+              --jq "[.workflow_runs[] | select(.id != $RUN_ID) | select(.status==\"queued\" or .status==\"in_progress\" or .status==\"waiting\" or .status==\"pending\")] | length")
+            if [ $? -eq 0 ] && [ -n "$others" ]; then
+              if [ "$others" -gt 0 ]; then echo "another pre-game run is already queued or running; ending this chain"; exit 0; fi
+              if gh workflow run refresh-pregame.yml --repo "$REPO" --ref main; then echo "next pre-game run started"; exit 0; fi
+            fi
+            echo "GitHub API error (try $try of 6); retrying in $((try * 60))s"
+            sleep $((try * 60))
+          done
+          echo "could not start the next pre-game run after 6 tries; the 2-hourly cron will revive the chain"
+          exit 1
