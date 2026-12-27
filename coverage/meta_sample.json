@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "12",
+   "teamID": "6",
    "names": {
-    "long": "Kansas City Chiefs",
-    "short": "KC"
+    "long": "Dallas Cowboys",
+    "short": "DAL"
    }
   },
   "away": {
-   "teamID": "25",
+   "teamID": "30",
    "names": {
-    "long": "San Francisco 49ers",
-    "short": "SF"
+    "long": "Jacksonville Jaguars",
+    "short": "JAX"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-27T21:25:00Z"
+  "startsAt": "2026-12-28T01:20:00Z"
  },
  "players_first3": {
-  "KENNETH_WALKER_NFL": {
-   "name": "Kenneth Walker III",
-   "teamID": "12"
+  "JAVONTE_WILLIAMS_NFL": {
+   "name": "Javonte Williams",
+   "teamID": "6"
   },
-  "CHRISTIAN_MCCAFFREY_NFL": {
-   "name": "Christian McCaffrey",
-   "teamID": "25"
+  "BHAYSHUL_TUTEN_NFL": {
+   "name": "Bhayshul Tuten",
+   "teamID": "30"
   },
-  "GEORGE_KITTLE_NFL": {
-   "name": "George Kittle",
-   "teamID": "25"
+  "CEEDEE_LAMB_NFL": {
+   "name": "CeeDee Lamb",
+   "teamID": "6"
   }
  }
 }
