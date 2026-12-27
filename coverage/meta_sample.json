@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "13",
+   "teamID": "12",
    "names": {
-    "long": "Las Vegas Raiders",
-    "short": "LV"
+    "long": "Kansas City Chiefs",
+    "short": "KC"
    }
   },
   "away": {
-   "teamID": "10",
+   "teamID": "25",
    "names": {
-    "long": "Tennessee Titans",
-    "short": "TEN"
+    "long": "San Francisco 49ers",
+    "short": "SF"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-27T21:05:00Z"
+  "startsAt": "2026-12-27T21:25:00Z"
  },
  "players_first3": {
-  "TONY_POLLARD_NFL": {
-   "name": "Tony Pollard",
-   "teamID": "10"
+  "KENNETH_WALKER_NFL": {
+   "name": "Kenneth Walker III",
+   "teamID": "12"
   },
-  "ASHTON_JEANTY_NFL": {
-   "name": "Ashton Jeanty",
-   "teamID": "13"
+  "CHRISTIAN_MCCAFFREY_NFL": {
+   "name": "Christian McCaffrey",
+   "teamID": "25"
   },
-  "BROCK_BOWERS_NFL": {
-   "name": "Brock Bowers",
-   "teamID": "13"
+  "GEORGE_KITTLE_NFL": {
+   "name": "George Kittle",
+   "teamID": "25"
   }
  }
 }
