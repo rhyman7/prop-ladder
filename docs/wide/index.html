@@ -51,7 +51,7 @@
       <div>
         <section class="card eg-card">
           <div class="eg-top"><h2>The ladder</h2><div class="eg-seg" id="egSide" role="group" aria-label="Side"></div></div>
-          <div class="eg-legend"><span><i></i>Model chance</span><span><i class="d"></i>Book price beats it by more than 2.5 points</span><span><i class="d n"></i>Book price, edge 2.5 points or less</span></div>
+          <div class="eg-legend"><span><i></i>Model chance</span><span><i class="d"></i>Book price beats it (model edge)</span><span><i class="d n"></i>Book price, no edge</span></div>
           <div id="egChart"></div>
           <div class="eg-rd" id="egRung"></div>
           <p class="eg-note">Tap a rung to see its price at each book.</p>
@@ -88,8 +88,7 @@
   </section>
 
   <footer class="legend" id="legend">
-    <span><span class="sw" style="background:var(--plus-bg);border:1px solid var(--plus)"></span>Edge above 2.5 points at that book (not proven)</span>
-    <span>Green needs an edge above 2.5 points: the model chance runs about 2 points high (measured Dec 21, 2026), so a smaller edge is inside its known error and shows grey.</span>
+    <span><span class="sw" style="background:var(--plus-bg);border:1px solid var(--plus)"></span>Model edge at that book (not proven)</span>
     <span><span class="sw" style="background:var(--minus-bg);border:1px solid var(--minus)"></span>Edge worse than −3%</span>
     <span>Edge = model chance − book implied (after the boost). Shaded row = anchor line. — = not offered.</span>
     <span>Kalshi (NFL and NBA only): price = the ask plus Kalshi's taker fee. If the player never gets in the game, Kalshi settles at its own pregame fair price (about your money back, not a void); a player who plays and records nothing settles on the stat. Profit boosts don't apply to Kalshi.</span>
@@ -168,8 +167,7 @@
     table(prop);
   }
 
-  // Edge bar (I14, Dec 21, 2026): green only above PL.BAR; a positive edge under it is grey, inside the
-  // model chance's known overstatement. Red stays below −3%.
+  // Green on any edge above 0 (Ryan, Dec 27, 2026; PL.BAR is 0). Red stays below −3%.
   const edgeCls = (e) => PL.clears(e) ? 'plus' : e < -0.03 ? 'minus' : e > 0 ? 'inside' : '';
   function table(prop) {
     const B = S.boost / 100, side = S.side, a = prop.anchor;
