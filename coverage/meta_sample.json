@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "18",
+   "teamID": "13",
    "names": {
-    "long": "New Orleans Saints",
-    "short": "NO"
+    "long": "Las Vegas Raiders",
+    "short": "LV"
    }
   },
   "away": {
-   "teamID": "22",
+   "teamID": "10",
    "names": {
-    "long": "Arizona Cardinals",
-    "short": "ARI"
+    "long": "Tennessee Titans",
+    "short": "TEN"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-27T18:00:00Z"
+  "startsAt": "2026-12-27T21:05:00Z"
  },
  "players_first3": {
-  "TRAVIS_ETIENNE_NFL": {
-   "name": "Travis Etienne Jr.",
-   "teamID": "18"
+  "TONY_POLLARD_NFL": {
+   "name": "Tony Pollard",
+   "teamID": "10"
   },
-  "CHRIS_OLAVE_NFL": {
-   "name": "Chris Olave",
-   "teamID": "18"
+  "ASHTON_JEANTY_NFL": {
+   "name": "Ashton Jeanty",
+   "teamID": "13"
   },
-  "TREY_MCBRIDE_NFL": {
-   "name": "Trey McBride",
-   "teamID": "22"
+  "BROCK_BOWERS_NFL": {
+   "name": "Brock Bowers",
+   "teamID": "13"
   }
  }
 }
