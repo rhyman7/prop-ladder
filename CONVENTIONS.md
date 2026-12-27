@@ -30,8 +30,9 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   exception is a scheduled task, which merges its own data-file pull requests under its task file
   once the checks pass.
 - **Automated commits straight to `main`:** only the Refresh prices Action (`refresh.yml`: data,
-  logs and the built pages) and the Past ladders pull Action (`history-pull.yml`, started by hand:
-  backtest data).
+  logs and the built pages), the Pre-game prices Action (`refresh-pregame.yml`, from Dec 27, 2026: the
+  three price files and its credit log only) and the Past ladders pull Action (`history-pull.yml`,
+  started by hand: backtest data).
 - **After merging**, confirm the Pages deploy for the merge commit succeeded and load the pages
   changed. If something broke, revert right away (a revert PR, merged the same way) and tell Ryan.
 - **Ask first** if anything is unclear or a change could break the live site.
@@ -105,6 +106,26 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   the workflow passes `track.py` the commit really checked out. One case still loses a refresh, and ends red: a
   pull request that changes the same data or built files (`data/`, `docs/*.json`) merged mid-run. Merge those while
   the run is on its waiting job ("next").
+- **Pre-game prices (Ryan, Dec 27, 2026; Project doc `claude/plan-prop-ladder-pregame-refresh-2026-12-27.md`).**
+  `.github/workflows/refresh-pregame.yml` runs every 15 minutes, self-chaining like the refresh (13-minute
+  wait; a 2-hourly cron revives it, and a scheduled run does nothing while the chain is alive; repo variable
+  `PREGAME_CHAIN=off` stops it). `build.py` with `PREGAME=1`:
+  - reads the game times in the last `docs/data.json` first (`pregame_due`, no request). No game starting in
+    the next `PREGAME_HOURS` (3), or prices under `PREGAME_MIN_AGE_MIN` (10) minutes old: it ends, 0 credits;
+  - otherwise pulls only those games (`MAX_CREDITS` 2,500 a run). Every other game keeps its last prices and
+    `asOf`, and its players keep their last Pinnacle lines. It is never a FULL run and leaves `lastFull` alone.
+    `mode` is `pregame`;
+  - leaves `sportOk` as the hourly refresh wrote it, so the Watchdogs' 3-hour alert still times the hourly run.
+
+  Then `kalshi.py`, `pinnacle.py` and `fixed.py`. **It never runs `track.py`:** no play is logged, re-priced
+  or graded from a pre-game run, so the plays logs, Results and the Feb 16, 2027 forward reads see only the
+  hourly runs (Ryan's choice; whether pre-game runs should log comes back to him after Feb 16, 2027). So a
+  play's last price before kickoff in Results is still the hourly one. It commits only `docs/data.json`,
+  `docs/pinnacle/data.json`, `docs/fixed/data.json` and `data/api_usage/pre-game-prices_<month>.csv`; the
+  quote files, games index and `data_alt.json` it wrote are thrown away. If `main` moved, it drops its prices
+  and does not retry. Both workflows' price-writing jobs share the `prices-write` lock, so they take turns;
+  `refresh.yml` keeps its own whole-run lock as well. Estimated cost before the first run: 115,000-200,000
+  credits a month. Neither Watchdog watches this workflow's failures. Test: `scripts/test_pregame.py`.
 - `docs/data.json` carries `creditsUsed` and `creditsRemaining` for each run, and `sportOk`: when each
   sport's prices were last read without an error.
 - **A failed price pull keeps the last prices (Dec 22, 2026; Project doc plan-silent-failure-alerts-2026-12-22).**

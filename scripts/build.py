@@ -52,6 +52,14 @@ CAPS = {
 NEAR_HOURS = float(os.environ.get("NEAR_HOURS", 30))
 FULL_EVERY_H = float(os.environ.get("FULL_EVERY_H", 6))
 MAX_CREDITS = int(os.environ.get("MAX_CREDITS", 6000))   # most Odds API credits one run may spend
+# PRE-GAME run (Ryan, Dec 27, 2026; refresh-pregame.yml, every 15 minutes): only games starting in the next
+# PREGAME_HOURS are pulled, and only when the last file has such a game and is PREGAME_MIN_AGE_MIN or more
+# minutes old. Never a FULL run, and it leaves the FULL clock (`lastFull`) alone. Every other game keeps its
+# last prices and its own `asOf`. The workflow runs no track.py after it: nothing is logged or graded from it.
+PREGAME = os.environ.get("PREGAME") == "1"
+PREGAME_MIN_AGE_MIN = float(os.environ.get("PREGAME_MIN_AGE_MIN", 10))
+if PREGAME:
+    NEAR_HOURS = float(os.environ.get("PREGAME_HOURS", 3))
 SPORT_LABEL = {"NFL": "NFL", "NCAAF": "CFB", "NBA": "NBA", "NCAAB": "NCAAB"}
 BOOKS = {"draftkings": "dk", "fanduel": "fd"}
 # The consensus: the nine US books pulled from The Odds API (from Nov 29, 2026;
@@ -499,7 +507,19 @@ def step_output(key, value):
             f.write(f"{key}={value}\n")
 
 
-def write_side_files(now, pins, index, game_players, failed_sports=()):
+def pregame_due(prev, now):
+    """(due, why) for a PRE-GAME run, from the last docs/data.json alone (no request, no credits)."""
+    if not prev or prev.get("feed") != "oddsapi" or not prev.get("lastFull") or not prev.get("pulledAt"):
+        return False, "no Odds API price file yet"
+    age = (now - datetime.fromisoformat(prev["pulledAt"])).total_seconds() / 60
+    if age < PREGAME_MIN_AGE_MIN:
+        return False, f"the prices are {age:.0f} minutes old"
+    horizon = now + timedelta(hours=NEAR_HOURS)
+    n = sum(1 for g in prev.get("games", []) if g.get("start") and now < datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= horizon)
+    return (True, f"{n} games start in the next {NEAR_HOURS:g} hours") if n else (False, f"no game starts in the next {NEAR_HOURS:g} hours")
+
+
+def write_side_files(now, pins, index, game_players, failed_sports=(), keep_keys=None):
     """data/pinnacle_quotes.json: Pinnacle's main line per prop, both sides, vig removed
     (power method), keyed the way scripts/pinnacle.py looks them up. data/games_index.json:
     every game pulled (ESPN team ids, for grading) and its players' names by player id,
@@ -517,14 +537,19 @@ def write_side_files(now, pins, index, game_players, failed_sports=()):
             k = power_k(po, pu)
             day = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(et).date().isoformat()
             quotes.append([sport, stat, nn, day, line, round(po ** k, 5)])
-    if failed_sports:   # a sport that could not be read keeps its last Pinnacle lines, as its prices do
+    if failed_sports or keep_keys:   # a sport that could not be read keeps its last Pinnacle lines, as its prices do
         try:
             with open(os.path.join(ROOT, "data", "pinnacle_quotes.json")) as f:
                 last = json.load(f)["quotes"]
         except Exception:
             last = []
         today = now.astimezone(et).date().isoformat()
-        quotes += [q for q in last if q[0] in failed_sports and q[3] >= today]
+        # a PRE-GAME run (keep_keys: sport, player, ET day of every prop in a game it did not pull): those
+        # players keep their last Pinnacle lines too, or the Pinnacle page would lose them for games more
+        # than PREGAME_HOURS away until the next hourly run
+        have = {tuple(q[:4]) for q in quotes}
+        quotes += [q for q in last if q[3] >= today and tuple(q[:4]) not in have
+                   and (q[0] in failed_sports or (q[0], q[2], q[3]) in (keep_keys or ()))]
     with open(os.path.join(ROOT, "data", "pinnacle_quotes.json"), "w") as f:
         json.dump({"pulledAt": now.isoformat(timespec="seconds"), "quotes": quotes}, f, separators=(",", ":"))
     path = os.path.join(ROOT, "data", "games_index.json")
@@ -556,12 +581,18 @@ def main():
         except Exception:
             prev[key] = None
     last_full = (prev.get("9") or {}).get("lastFull")
+    if PREGAME:
+        due, why = pregame_due(prev.get("9"), now)
+        print(f"PRE-GAME run: {why}" + ("" if due else "; nothing pulled, no credits used"))
+        step_output("pregame", "pull" if due else "idle")
+        if not due:
+            return
     # the first Odds API run is always full, so no SportsGameOdds props are carried over
     # no data/kalshi_quotes.json yet (the first run after the Kalshi source switch, Dec 10, 2026): a full run,
     # so every game gets its Kalshi quotes at once instead of only the next 30 hours' games
-    full = os.environ.get("FORCE_FULL") == "1" or not last_full or (prev.get("9") or {}).get("feed") != "oddsapi" or \
+    full = not PREGAME and (os.environ.get("FORCE_FULL") == "1" or not last_full or (prev.get("9") or {}).get("feed") != "oddsapi" or \
         not os.path.exists(os.path.join(ROOT, "data", "kalshi_quotes.json")) or \
-        (now - datetime.fromisoformat(last_full)).total_seconds() >= FULL_EVERY_H * 3600 - 600
+        (now - datetime.fromisoformat(last_full)).total_seconds() >= FULL_EVERY_H * 3600 - 600)
     out = {"pulledAt": stamp, "lastFull": stamp if full else last_full, "source": SOURCE, "feed": "oddsapi", "games": [], "props": [],
            "method": "market-ladder", "books": sorted(FREE_BOOKS)}
     meta_sample = None
@@ -603,6 +634,8 @@ def main():
     last_ok = (prev.get("9") or {}).get("sportOk") or {}
     last_at = (prev.get("9") or {}).get("pulledAt")
     out["sportOk"] = {s: (last_ok.get(s) or last_at or stamp) if s in failed else stamp for s in map(SPORT_LABEL.get, CAPS)}
+    if PREGAME and last_ok:   # the Watchdogs' 3-hour alert keeps timing the hourly refresh, which also logs and grades
+        out["sportOk"] = dict(last_ok)
     if failed:
         print(f"PRICE PULL FAILED for {', '.join(sorted(failed))}: its games keep their last prices")
         step_output("pull", "partial")
@@ -647,14 +680,19 @@ def main():
     used = oddsapi.Usage.used
     out["creditsUsed"] = used
     out["creditsRemaining"] = oddsapi.Usage.remaining
-    write_side_files(now, pins, index, game_players, failed)
+    keep_keys = None
+    if PREGAME:   # props carried over from the last file: their players keep their last Pinnacle lines
+        et, got = timezone(timedelta(hours=-5)), {g["id"] for g in out["games"] if g.get("asOf") == stamp}
+        keep_keys = {(p["sport"], oddsapi.norm(p["player"]), datetime.fromisoformat(p["start"].replace("Z", "+00:00")).astimezone(et).date().isoformat())
+                     for p in out["props"] if p["game"] not in got}
+    write_side_files(now, pins, index, game_players, failed, keep_keys)
     print(f"kalshi (Odds API): {len(oddsapi.KALSHI_GAMES)} games pulled this run, {write_kalshi_quotes(now)} sides kept in data/kalshi_quotes.json")
     if oddsapi.KALSHI_FAILED:   # second review F18: those games keep their last quotes; track.py logs none of them
         print(f"KALSHI PULL FAILED for {len(oddsapi.KALSHI_FAILED)} games: their last Kalshi prices stay up and are not logged")
         if not oddsapi.KALSHI_GAMES:
             step_output("kalshi", "failed")
-    out["mode"] = wide["mode"] = "full" if full else "near"
-    print(f"{'FULL' if full else 'NEAR'} run")
+    out["mode"] = wide["mode"] = "pregame" if PREGAME else "full" if full else "near"
+    print(f"{'PRE-GAME' if PREGAME else 'FULL' if full else 'NEAR'} run")
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     with open(os.path.join(ROOT, "docs", "data.json"), "w") as f:
         json.dump(out, f, separators=(",", ":"))

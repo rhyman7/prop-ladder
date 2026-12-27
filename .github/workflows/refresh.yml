@@ -23,6 +23,9 @@ name: Refresh prices
 # 20/90/30/80) every 6 hours, NEAR runs (next 30 hours only) in between. MAX_CREDITS caps
 # one run. The value boards (rhyman7/fb-value-board, rhyman7/bb-value-board) and the NFL
 # dashboard share the same monthly credits.
+#
+# Between these runs, "Pre-game prices" (refresh-pregame.yml, Dec 27, 2026) re-prices games starting in the
+# next 3 hours every 15 minutes. It logs and grades nothing; this workflow is still the only one that does.
 on:
   workflow_dispatch:
   schedule:
@@ -40,6 +43,11 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 30   # the build takes a few minutes; a hung one would block the hourly chain
+    # Shared with refresh-pregame.yml's job (Dec 27, 2026), so the two never write the price files at once:
+    # whichever starts second waits the minute or two the first one takes, then checks out its commit.
+    concurrency:
+      group: prices-write
+      cancel-in-progress: false
     steps:
       # ref: main = the newest commit when the job STARTS. Without it a run that waited in the queue uses the
       # commit from when it was queued, then clashes with the refresh ahead of it and is lost (Dec 14 and 23, 2026).
