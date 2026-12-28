@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "6",
+   "teamID": "8",
    "names": {
-    "long": "Dallas Cowboys",
-    "short": "DAL"
+    "long": "Detroit Lions",
+    "short": "DET"
    }
   },
   "away": {
-   "teamID": "30",
+   "teamID": "19",
    "names": {
-    "long": "Jacksonville Jaguars",
-    "short": "JAX"
+    "long": "New York Giants",
+    "short": "NYG"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-28T01:20:00Z"
+  "startsAt": "2026-12-29T01:15:00Z"
  },
  "players_first3": {
-  "JAVONTE_WILLIAMS_NFL": {
-   "name": "Javonte Williams",
-   "teamID": "6"
+  "JAHMYR_GIBBS_NFL": {
+   "name": "Jahmyr Gibbs",
+   "teamID": "8"
   },
-  "BHAYSHUL_TUTEN_NFL": {
-   "name": "Bhayshul Tuten",
-   "teamID": "30"
+  "AMON_RA_ST_BROWN_NFL": {
+   "name": "Amon-Ra St. Brown",
+   "teamID": "8"
   },
-  "CEEDEE_LAMB_NFL": {
-   "name": "CeeDee Lamb",
-   "teamID": "6"
+  "SAM_LAPORTA_NFL": {
+   "name": "Sam LaPorta",
+   "teamID": "8"
   }
  }
 }
