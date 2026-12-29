@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "4",
+   "teamID": "228",
    "names": {
-    "long": "Cincinnati Bengals",
-    "short": "CIN"
+    "long": "Clemson Tigers",
+    "short": "CLEM"
    }
   },
   "away": {
-   "teamID": "33",
+   "teamID": "197",
    "names": {
-    "long": "Baltimore Ravens",
-    "short": "BAL"
+    "long": "Oklahoma State Cowboys",
+    "short": "OKST"
    }
   }
  },
  "status": {
-  "startsAt": "2027-01-01T01:15:00Z"
+  "startsAt": "2026-12-29T22:30:00Z"
  },
  "players_first3": {
-  "JAMARR_CHASE_NFL": {
-   "name": "Ja'Marr Chase",
-   "teamID": "4"
+  "CALEB_HAWKINS_NCAAF": {
+   "name": "Caleb Hawkins",
+   "teamID": "197"
   },
-  "CHASE_BROWN_NFL": {
-   "name": "Chase Brown",
-   "teamID": "4"
+  "GIDEON_DAVIDSON_NCAAF": {
+   "name": "Gideon Davidson",
+   "teamID": "228"
   },
-  "DERRICK_HENRY_NFL": {
-   "name": "Derrick Henry",
-   "teamID": "33"
+  "CHRIS_DENSON_NCAAF": {
+   "name": "Chris Denson",
+   "teamID": "228"
   }
  }
 }
