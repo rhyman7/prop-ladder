@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "96",
+   "teamID": "4",
    "names": {
-    "long": "Kentucky Wildcats",
-    "short": "UK"
+    "long": "Cincinnati Bengals",
+    "short": "CIN"
    }
   },
   "away": {
-   "teamID": "213",
+   "teamID": "33",
    "names": {
-    "long": "Penn State Nittany Lions",
-    "short": "PSU"
+    "long": "Baltimore Ravens",
+    "short": "BAL"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-30T20:00:00Z"
+  "startsAt": "2027-01-01T01:16:00Z"
  },
  "players_first3": {
-  "JOVANTAE_BARNES_NCAAF": {
-   "name": "Jovantae Barnes",
-   "teamID": "96"
+  "JAMARR_CHASE_NFL": {
+   "name": "Ja'Marr Chase",
+   "teamID": "4"
   },
-  "CJ_BAXTER_NCAAF": {
-   "name": "CJ Baxter",
-   "teamID": "96"
+  "CHASE_BROWN_NFL": {
+   "name": "Chase Brown",
+   "teamID": "4"
   },
-  "QUINTON_MARTIN_NCAAF": {
-   "name": "Quinton Martin Jr.",
-   "teamID": "213"
+  "TEE_HIGGINS_NFL": {
+   "name": "Tee Higgins",
+   "teamID": "4"
   }
  }
 }
