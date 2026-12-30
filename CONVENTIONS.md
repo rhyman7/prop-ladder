@@ -36,6 +36,7 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
 - **After merging**, confirm the Pages deploy for the merge commit succeeded and load the pages
   changed. If something broke, revert right away (a revert PR, merged the same way) and tell Ryan.
 - **Ask first** if anything is unclear or a change could break the live site.
+- **Page not found (`docs/404.html`, second review F48, Dec 30, 2026; Ryan's OK).** A copy of the home repo's `404.html` (rhyman7/rhyman7.github.io), word for word. GitHub Pages serves a project site's own copy for a wrong address under this site, and GitHub's plain page without one. Every path in it starts at the site root. Change the home repo's file first, then copy it to nfl, cfb, nba, cbb, fb-value-board, bb-value-board and prop-ladder (`docs/404.html` there).
 
 ## Data
 
