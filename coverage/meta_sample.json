@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "4",
+   "teamID": "2",
    "names": {
-    "long": "Cincinnati Bengals",
-    "short": "CIN"
+    "long": "Auburn Tigers",
+    "short": "AUB"
    }
   },
   "away": {
-   "teamID": "33",
+   "teamID": "97",
    "names": {
-    "long": "Baltimore Ravens",
-    "short": "BAL"
+    "long": "Louisville Cardinals",
+    "short": "LOU"
    }
   }
  },
  "status": {
-  "startsAt": "2027-01-01T01:16:00Z"
+  "startsAt": "2026-12-30T16:30:00Z"
  },
  "players_first3": {
-  "JAMARR_CHASE_NFL": {
-   "name": "Ja'Marr Chase",
-   "teamID": "4"
+  "BYRUM_BROWN_NCAAF": {
+   "name": "Byrum Brown",
+   "teamID": "2"
   },
-  "CHASE_BROWN_NFL": {
-   "name": "Chase Brown",
-   "teamID": "4"
+  "KESHAUN_SINGLETON_NCAAF": {
+   "name": "Keshaun Singleton",
+   "teamID": "2"
   },
-  "TEE_HIGGINS_NFL": {
-   "name": "Tee Higgins",
-   "teamID": "4"
+  "JEREMIAH_COBB_NCAAF": {
+   "name": "Jeremiah Cobb",
+   "teamID": "2"
   }
  }
 }
