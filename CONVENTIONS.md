@@ -225,6 +225,11 @@ docs `claude/plan-prop-ladder-band-shrink-2026-12-03.md` and
 `data/history/<LEAGUE>_<season>.csv.gz`. Data only: it touches no page, play log or Results.
 A second snapshot time (`snap_min` input / `SNAP_MIN`, e.g. 1440 = 24 hours before, for the
 line-movement test) writes its own `<LEAGUE>_<season>_s<min>.csv.gz` files (Nov 29, 2026).
+**NBA 2026-27 (F32, Dec 30, 2026; Ryan's OK):** the April 2027 NBA rechecks read
+`data/history/NBA_2027.csv.gz`. A one-time scheduled task starts the pull on Apr 12, 2027: the regular
+season's four main-line markets (points, rebounds, assists, threes; the `markets` input), about 49,000
+credits. That file has no alternate lines and no other stats. The script skips a game
+that has not started. Check: `scripts/test_history_pull.py`.
 
 ## Wide version (Rookie trial, Nov 24 - Nov 29, 2026; ended)
 
