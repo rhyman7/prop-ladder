@@ -14,10 +14,10 @@ on:
         description: "NFL, NBA or NFL,NBA (leave blank when using league below)"
         default: "NFL,NBA"
       league:
-        description: "One league for a single-season run: NCAAF or NCAAB (added Nov 29, 2026)"
+        description: "One league for a single-season run: NBA, NCAAF or NCAAB (added Nov 29, 2026)"
         default: ""
       season:
-        description: "Season for that run (NCAAF 2023-2025; NCAAB 2024-2026, the year the season ends)"
+        description: "Season for that run (NCAAF 2023-2025; NBA 2024-2027 and NCAAB 2024-2026, the year the season ends)"
         default: ""
       max_credits:
         description: "Credit cap for that run"
@@ -25,6 +25,9 @@ on:
       snap_min:
         description: "Minutes before start for the snapshot (60 = the backtest files; 1440 = 24 hours before, own files; added Nov 29, 2026)"
         default: "60"
+      markets:
+        description: "Only these markets, comma separated (blank = all). F32, Apr 12, 2027: player_points,player_rebounds,player_assists,player_threes"
+        default: ""
 
 permissions:
   contents: write
@@ -51,13 +54,29 @@ jobs:
           SEASONS: ${{ inputs.season }}
           MAX_CREDITS: ${{ inputs.max_credits }}
           SNAP_MIN: ${{ inputs.snap_min || '60' }}
+          MARKETS: ${{ inputs.markets }}
+      - name: Keep a copy of the pull (in case the push fails)
+        if: always() && inputs.league != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-${{ inputs.league }}-${{ inputs.season }}
+          path: data/history/${{ inputs.league }}_${{ inputs.season }}*.csv.gz
+          retention-days: 30
       - name: Commit one league
         if: always() && inputs.league != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/history; git add data/api_usage 2>/dev/null || true
-          git diff --staged --quiet || { git commit -m "Past ladders: ${{ inputs.league }} ${{ inputs.season }} (snapshot ${{ inputs.snap_min || 60 }} min) [skip ci]"; git push; }
+          if git diff --staged --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Past ladders: ${{ inputs.league }} ${{ inputs.season }} (snapshot ${{ inputs.snap_min || 60 }} min) [skip ci]"
+          # The price refreshes push to main all day, so main has moved by the time a long pull ends
+          # (F32, Dec 30, 2026). Only this Action writes these files, so the rebase never clashes.
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 20
+          done
+          echo "::error::not pushed after 6 tries; the file is in this run's artifacts"; exit 1
       - name: NFL 2023-2025
         if: inputs.league == '' && contains(inputs.leagues || 'NFL,NBA', 'NFL')
         run: python scripts/history_pull.py
@@ -78,6 +97,7 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           LEAGUE: NBA
+          SEASONS: "2024,2025,2026"
           MAX_CREDITS: "800000"
       - name: Commit NBA
         if: always() && inputs.league == ''

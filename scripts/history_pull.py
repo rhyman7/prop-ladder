@@ -15,6 +15,13 @@ games already in the file are skipped, so a run that stops is continued by a new
 
     LEAGUE=NFL SEASONS=2023,2024,2025 MAX_CREDITS=400000 python scripts/history_pull.py
     SNAP_MIN=1440 ... writes data/history/NFL_<season>_s1440.csv.gz (24 hours before)
+    LEAGUE=NBA SEASONS=2027 MARKETS=player_points,player_rebounds,player_assists,player_threes
+        MAX_CREDITS=60000 ... only those markets (F32, Dec 30, 2026: the April 2027 NBA rechecks; about
+        49,000 credits for the regular season). A game is asked for once, so a season pulled with
+        MARKETS does not get its other markets from a later run.
+
+A game that has not started is skipped, so a run started before a season ends buys only the games
+already played and a later run carries on.
 
 Data only: nothing here changes the pages, the play log or Results.
 """
@@ -37,7 +44,8 @@ SEASONS = {
     "NFL": {"2023": ("2023-09-07", "2024-02-11"), "2024": ("2024-09-05", "2025-02-09"),
             "2025": ("2025-09-04", "2026-02-08")},
     "NBA": {"2024": ("2023-10-24", "2024-06-17"), "2025": ("2024-10-22", "2025-06-22"),
-            "2026": ("2025-10-21", "2026-06-21")},
+            "2026": ("2025-10-21", "2026-06-21"),
+            "2027": ("2026-10-20", "2027-04-11")},        # regular season only (F32, Dec 30, 2026)
     "NCAAF": {"2023": ("2023-08-26", "2024-01-08"), "2024": ("2024-08-24", "2025-01-20"),
               "2025": ("2025-08-23", "2026-01-19")},
     "NCAAB": {"2024": ("2023-11-06", "2024-04-08"), "2025": ("2024-11-04", "2025-04-07"),
@@ -50,6 +58,22 @@ COLS = (["event_id", "commence", "snapshot", "home", "away", "market", "player",
 
 def iso(t):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def started(tip, now=None):
+    """Whether a game has started. A past-odds call for a time still to come would save today's prices
+    as that game's."""
+    return tip <= (now or datetime.now(timezone.utc))
+
+
+def pick_markets(league, asked):
+    """The MARKETS setting as a list, or every Prop Ladder market when it is blank."""
+    every = oddsapi.markets(league)
+    want = [m.strip() for m in (asked or "").split(",") if m.strip()]
+    bad = [m for m in want if m not in every]
+    if bad:
+        sys.exit(f"MARKETS not known for {league}: {', '.join(bad)}")
+    return want or every
 
 
 def rows(ev, snap):
@@ -80,7 +104,7 @@ def main():
     league = os.environ.get("LEAGUE", "NFL")
     sport = oddsapi.LEAGUES[league][0]
     cap = int(os.environ["MAX_CREDITS"])
-    mk = ",".join(oddsapi.markets(league))
+    mk = ",".join(pick_markets(league, os.environ.get("MARKETS")))
     books = ",".join(BOOK_KEYS)
     os.makedirs(OUT, exist_ok=True)
     for season in os.environ.get("SEASONS", ",".join(SEASONS[league])).split(","):
@@ -100,13 +124,16 @@ def main():
             while d <= b:
                 d0 = datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
                 d += timedelta(days=1)
+                if not started(d0 + timedelta(hours=15)):
+                    print(f"stopping at {d0:%Y-%m-%d}: that day has not been played yet")
+                    break
                 if oddsapi.Usage.used + 500 > cap:
                     print(f"stopping: {oddsapi.Usage.used} credits used, cap {cap}")
                     return
                 evs = oddsapi.odds_api(f"/historical/sports/{sport}/events", {"date": iso(d0 + timedelta(hours=15))})
                 for e in sorted((evs or {}).get("data", []) or [], key=lambda e: e["id"]):
                     tip = datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00"))
-                    if not (d0 + timedelta(hours=15) <= tip < d0 + timedelta(hours=39)) or e["id"] in done:
+                    if not (d0 + timedelta(hours=15) <= tip < d0 + timedelta(hours=39)) or e["id"] in done or not started(tip):
                         continue
                     snap = tip - timedelta(minutes=SNAP_MIN)
                     body = oddsapi.odds_api(f"/historical/sports/{sport}/events/{e['id']}/odds",
