@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "4",
+   "teamID": "2483",
    "names": {
-    "long": "Cincinnati Bengals",
-    "short": "CIN"
+    "long": "Oregon Ducks",
+    "short": "ORE"
    }
   },
   "away": {
-   "teamID": "33",
+   "teamID": "248",
    "names": {
-    "long": "Baltimore Ravens",
-    "short": "BAL"
+    "long": "Houston Cougars",
+    "short": "HOU"
    }
   }
  },
  "status": {
-  "startsAt": "2027-01-01T01:15:00Z"
+  "startsAt": "2026-12-30T02:00:00Z"
  },
  "players_first3": {
-  "JAMARR_CHASE_NFL": {
-   "name": "Ja'Marr Chase",
-   "teamID": "4"
+  "MAKHI_HUGHES_NCAAF": {
+   "name": "Makhi Hughes",
+   "teamID": "248"
   },
-  "CHASE_BROWN_NFL": {
-   "name": "Chase Brown",
-   "teamID": "4"
+  "KEISEAN_HENDERSON_NCAAF": {
+   "name": "Keisean Henderson",
+   "teamID": "248"
   },
-  "TEE_HIGGINS_NFL": {
-   "name": "Tee Higgins",
-   "teamID": "4"
+  "DAKORIEN_MOORE_NCAAF": {
+   "name": "Dakorien Moore",
+   "teamID": "2483"
   }
  }
 }
