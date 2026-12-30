@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "2",
+   "teamID": "96",
    "names": {
-    "long": "Auburn Tigers",
-    "short": "AUB"
+    "long": "Kentucky Wildcats",
+    "short": "UK"
    }
   },
   "away": {
-   "teamID": "97",
+   "teamID": "213",
    "names": {
-    "long": "Louisville Cardinals",
-    "short": "LOU"
+    "long": "Penn State Nittany Lions",
+    "short": "PSU"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-30T16:30:00Z"
+  "startsAt": "2026-12-30T20:00:00Z"
  },
  "players_first3": {
-  "BYRUM_BROWN_NCAAF": {
-   "name": "Byrum Brown",
-   "teamID": "2"
+  "JOVANTAE_BARNES_NCAAF": {
+   "name": "Jovantae Barnes",
+   "teamID": "96"
   },
-  "KESHAUN_SINGLETON_NCAAF": {
-   "name": "Keshaun Singleton",
-   "teamID": "2"
+  "CJ_BAXTER_NCAAF": {
+   "name": "CJ Baxter",
+   "teamID": "96"
   },
-  "JEREMIAH_COBB_NCAAF": {
-   "name": "Jeremiah Cobb",
-   "teamID": "2"
+  "QUINTON_MARTIN_NCAAF": {
+   "name": "Quinton Martin Jr.",
+   "teamID": "213"
   }
  }
 }
