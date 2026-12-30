@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "2483",
+   "teamID": "2",
    "names": {
-    "long": "Oregon Ducks",
-    "short": "ORE"
+    "long": "Auburn Tigers",
+    "short": "AUB"
    }
   },
   "away": {
-   "teamID": "248",
+   "teamID": "97",
    "names": {
-    "long": "Houston Cougars",
-    "short": "HOU"
+    "long": "Louisville Cardinals",
+    "short": "LOU"
    }
   }
  },
  "status": {
-  "startsAt": "2026-12-30T02:05:00Z"
+  "startsAt": "2026-12-30T16:30:00Z"
  },
  "players_first3": {
-  "MAKHI_HUGHES_NCAAF": {
-   "name": "Makhi Hughes",
-   "teamID": "248"
+  "BYRUM_BROWN_NCAAF": {
+   "name": "Byrum Brown",
+   "teamID": "2"
   },
-  "KEISEAN_HENDERSON_NCAAF": {
-   "name": "Keisean Henderson",
-   "teamID": "248"
+  "KESHAUN_SINGLETON_NCAAF": {
+   "name": "Keshaun Singleton",
+   "teamID": "2"
   },
-  "BRANDON_SMITH_NCAAF": {
-   "name": "Brandon Smith",
-   "teamID": "2483"
+  "JEREMIAH_COBB_NCAAF": {
+   "name": "Jeremiah Cobb",
+   "teamID": "2"
   }
  }
 }
