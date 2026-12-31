@@ -23,12 +23,12 @@
    "name": "Ja'Marr Chase",
    "teamID": "4"
   },
-  "TEE_HIGGINS_NFL": {
-   "name": "Tee Higgins",
-   "teamID": "4"
-  },
   "CHASE_BROWN_NFL": {
    "name": "Chase Brown",
+   "teamID": "4"
+  },
+  "TEE_HIGGINS_NFL": {
+   "name": "Tee Higgins",
    "teamID": "4"
   }
  }
