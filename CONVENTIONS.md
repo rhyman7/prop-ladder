@@ -176,8 +176,8 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   rechecked. The first save after the merge wrote these from the weekly files (B1, Dec 18 to 23, 2026) and
   deleted those only after that check. `SPLIT_LOGS` lists the logs; a file over 80 MB (`SIZE_WARN_MB`) prints a
   warning. Measured on 12 refreshes of Dec 23: 0.83 MB a refresh for the six logs, 3.69 with weekly files.
-  The SportsGameOdds logs in `data/sgo/` are small and frozen, and stay single files; their summaries in
-  `docs/sgo/` are rewritten only when something but the time stamp changes.
+  The SportsGameOdds logs in `data/sgo/` are small and closed (F50), and stay single files; nothing
+  rewrites them or their summaries in `docs/sgo/`.
 
 ## How the true probability is made
 
@@ -379,8 +379,13 @@ that has not started. Check: `scripts/test_history_pull.py`.
   the merge re-checked every play still in the index (back to Nov 29). Records only: no change
   to which plays are logged. ESPN is free; no Odds API credits.
 - **The SportsGameOdds record (to Nov 29, 2026)** was moved to `data/sgo/` and `docs/sgo/` by
-  `scripts/archive_sgo.py` on the first Odds API refresh; its pending plays are graded the same
-  way, matched on team names (`data/sgo/games_index.json`). The new logs started empty. The
+  `scripts/archive_sgo.py` on the first Odds API refresh. **Closed Dec 30, 2026 (second review F50,
+  Ryan's option A):** a refresh no longer reads, grades or rewrites it. Its last seven pending plays, in
+  the 9-book and Wide logs (LA Clippers at Golden State, Nov 29, never matched because that feed says
+  "Los Angeles Clippers"), were settled once on the current log's ESPN stats by
+  `scripts/close_sgo_archive.py`, with a `corrections` note on each and the count in
+  `data/regrade_sgo_close.json`. Its 578 unsettled head-to-head rungs stay unsettled: the old index lacks
+  their game or player name. The new logs started empty. The
   Results page shows the new 9-book and Pinnacle versions first, then "Before Nov 29
   (SportsGameOdds)": 9-book, Wide (trial), Pinnacle.
 - Log `data/plays_log/` (see Log storage; never edited by hand); summary `docs/results.json`

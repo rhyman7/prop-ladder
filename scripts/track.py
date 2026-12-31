@@ -19,8 +19,8 @@ Run after build.py (same workflow). Uses docs/data.json as the current market.
 - Re-check (fix B7, Dec 3, 2026): graded and void plays, and head-to-head rungs, are settled
   again from a fresh box score at 28 and 52 hours after kickoff, to catch stat corrections; a
   changed result is re-settled and noted on the row (run_recheck()).
-- The SportsGameOdds-era logs (data/sgo/, moved there by archive_sgo.py) log nothing
-  new; their plays still pending are graded the same way through data/sgo/games_index.json.
+- The SportsGameOdds-era logs (data/sgo/, moved there by archive_sgo.py) are closed: nothing
+  is logged or graded there (second review F50, Dec 30, 2026; scripts/close_sgo_archive.py).
 Log: data/plays_log/ (not served), two files per game date (second review F2, Dec 23, 2026; weekly files
 from Dec 18, a single data/plays_log.json before that): read it only with load(). Summary: docs/results.json, plus
 docs/results_plays.json (one short row per graded play, for the page's filters).
@@ -767,15 +767,8 @@ COMPARES = [  # (other version, log, summary, which rungs)
     ("fixed_alt", "data/compare_fixed_alt_log.json", "docs/compare_fixed_alt.json", lambda p, r: True),
 ]
 EXTRA_DATA = {"fixed_alt": "docs/fixed/data_alt.json"}   # compared, never shown or logged as plays
-# SportsGameOdds era (to Nov 29, 2026): nothing new is logged; pending plays are still graded.
-ARCHIVE_INDEX = "data/sgo/games_index.json"
-ARCHIVE_VERSIONS = [
-    ("sgo 9-book", "data/sgo/plays_log.json", "docs/sgo/results.json"),
-    ("sgo wide", "data/sgo/wide_plays_log.json", "docs/sgo/wide/results.json"),
-    ("sgo pinnacle", "data/sgo/pin_plays_log.json", "docs/sgo/pinnacle/results.json"),
-]
-ARCHIVE_COMPARES = [("data/sgo/compare_log.json", "docs/sgo/compare.json"),
-                    ("data/sgo/compare_pin_log.json", "docs/sgo/compare_pin.json")]
+# SportsGameOdds era (to Nov 29, 2026): data/sgo/ and docs/sgo/ are closed. Nothing is logged, graded or
+# rewritten there (second review F50, Dec 30, 2026; scripts/close_sgo_archive.py settled its last plays).
 
 
 # Log files by game date, in two parts (second review F2, option B, Ryan, Dec 23, 2026; weekly files from
@@ -1207,25 +1200,6 @@ def main():
     for other, comp, log_p, out_p in comps:
         save(log_p, comp)
         save(out_p, compare_summary(comp, now))
-    # the SportsGameOdds-era logs: grade what is still pending, rewrite their summaries
-    alogs = [(n, load(lp, None), lp, op) for n, lp, op in ARCHIVE_VERSIONS]
-    alogs = [x for x in alogs if x[1] is not None]
-    acomps = [(load(lp, None), lp, op) for lp, op in ARCHIVE_COMPARES]
-    acomps = [x for x in acomps if x[0] is not None]
-    pend = sum(r["status"] in ("pending", "await") for _, log, _, _ in alogs for r in log.values()) + \
-        sum(c.get("r") in (None, "await") for comp, _, _ in acomps for c in comp.values())
-    if alogs and redo is not None:
-        run_regrade_once([(n, log) for n, log, _, _ in alogs], now, mark=redo)
-    if pend or (redo is not None and alogs):
-        due, found = run_grading([x[1] for x in alogs], [x[0] for x in acomps], load(ARCHIVE_INDEX, {}), now)
-        print(f"archive grading: {pend} pending, {due} games due, {found} box scores")
-        for n, log, lp, op in alogs:
-            save(lp, log)
-            save(op, build_results(log, now))
-            save(op.replace("results.json", "results_plays.json"), build_plays(log, now))
-        for comp, lp, op in acomps:
-            save(lp, comp)
-            save(op, compare_summary(comp, now))
     if redo is not None:
         save(REGRADE_MARK, redo)   # written last, so a run that fails part way redoes it
     if namefix is not None:
