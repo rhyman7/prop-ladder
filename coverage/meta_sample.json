@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "4",
+   "teamID": "87",
    "names": {
-    "long": "Cincinnati Bengals",
-    "short": "CIN"
+    "long": "Notre Dame Fighting Irish",
+    "short": "ND"
    }
   },
   "away": {
-   "teamID": "33",
+   "teamID": "2294",
    "names": {
-    "long": "Baltimore Ravens",
-    "short": "BAL"
+    "long": "Iowa Hawkeyes",
+    "short": "IOWA"
    }
   }
  },
  "status": {
-  "startsAt": "2027-01-01T01:16:00Z"
+  "startsAt": "2027-01-01T17:00:00Z"
  },
  "players_first3": {
-  "JAMARR_CHASE_NFL": {
-   "name": "Ja'Marr Chase",
-   "teamID": "4"
+  "NOLAN_JAMES_NCAAF": {
+   "name": "Nolan James Jr.",
+   "teamID": "87"
   },
-  "TEE_HIGGINS_NFL": {
-   "name": "Tee Higgins",
-   "teamID": "4"
+  "JORDAN_FAISON_NCAAF": {
+   "name": "Jordan Faison",
+   "teamID": "87"
   },
-  "CHASE_BROWN_NFL": {
-   "name": "Chase Brown",
-   "teamID": "4"
+  "LJ_PHILLIPS_NCAAF": {
+   "name": "L.J. Phillips Jr.",
+   "teamID": "2294"
   }
  }
 }
