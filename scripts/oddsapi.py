@@ -253,9 +253,16 @@ def team_for(league, odds_name):
     return best
 
 
+# ESPN's roster call returns only the first 100 names (alphabetical by last name) unless asked for
+# more. College football teams carry more than that, so until Jan 1, 2027 their players from about "S"
+# on were listed "(team not matched)". No NFL or basketball roster reaches 100.
+ROSTER_LIMIT = 300
+
+
 class Rosters:
-    """{team id: {"at": iso, "players": {normalized name: display name}}} per league, cached
-    in data/rosters/<league>.json and refreshed when older than 20 hours."""
+    """{team id: {"at": iso, "limit": ROSTER_LIMIT, "players": {normalized name: display name}}} per
+    league, cached in data/rosters/<league>.json and refreshed when older than 20 hours, or when it was
+    read with another limit (so a cut-off roster is never kept)."""
 
     def __init__(self, league):
         self.league = league
@@ -269,17 +276,19 @@ class Rosters:
 
     def players(self, team_id, now):
         c = self.data.get(team_id)
-        fresh = c and (now - datetime.fromisoformat(c["at"])).total_seconds() < 20 * 3600
+        fresh = c and c.get("limit") == ROSTER_LIMIT and (now - datetime.fromisoformat(c["at"])).total_seconds() < 20 * 3600
         if not fresh:
-            d = espn(f"{LEAGUES[self.league][1]}/teams/{team_id}/roster")
+            d = espn(f"{LEAGUES[self.league][1]}/teams/{team_id}/roster?limit={ROSTER_LIMIT}")
             self.fetched += 1
             names = {}
             for grp in d.get("athletes") or []:
                 for a in (grp.get("items") if isinstance(grp, dict) and "items" in grp else [grp]):
                     if isinstance(a, dict) and a.get("displayName"):
                         names[norm(a["displayName"])] = a["displayName"]
+            if len(names) >= ROSTER_LIMIT:
+                print(f"{self.league} team {team_id}: roster reached the limit of {ROSTER_LIMIT}, names may be missing", file=sys.stderr)
             if names or not c:
-                c = self.data[team_id] = {"at": now.isoformat(timespec="seconds"), "players": names}
+                c = self.data[team_id] = {"at": now.isoformat(timespec="seconds"), "limit": ROSTER_LIMIT, "players": names}
         return c["players"]
 
     def save(self):

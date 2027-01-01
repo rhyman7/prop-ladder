@@ -54,7 +54,10 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   (Project doc `claude/prop-ladder-oddsapi-test-2026-11-29.md`).
 - **Teams and players:** The Odds API names players but not their team. ESPN's free public API
   (no key) gives each league's teams and each team's roster; rosters are cached in
-  `data/rosters/<league>.json`, refreshed once a day per team. Player ids are built from the
+  `data/rosters/<league>.json`, refreshed once a day per team. The roster call must carry
+  `?limit=300` (`ROSTER_LIMIT`): without it ESPN returns only the first 100 names, A to about S,
+  and until Jan 1, 2027 most college football players after that showed as "(team not matched)"
+  (check: `python scripts/test_roster_limit.py`, no network). Player ids are built from the
   name (`DALTON_SCHULTZ_NFL`; `norm()` joins leading initials, so "B.J." = "BJ"). A player is
   matched to a team by exact name, then first initial + last name, then a last name only one
   player on the two rosters has (nicknames). A two-word name the feed writes back to front
