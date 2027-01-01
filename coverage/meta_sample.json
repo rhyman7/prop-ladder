@@ -1,35 +1,35 @@
 {
  "teams": {
   "home": {
-   "teamID": "30",
+   "teamID": "87",
    "names": {
-    "long": "Jacksonville Jaguars",
-    "short": "JAX"
+    "long": "Notre Dame Fighting Irish",
+    "short": "ND"
    }
   },
   "away": {
-   "teamID": "28",
+   "teamID": "2294",
    "names": {
-    "long": "Washington Commanders",
-    "short": "WSH"
+    "long": "Iowa Hawkeyes",
+    "short": "IOWA"
    }
   }
  },
  "status": {
-  "startsAt": "2027-01-02T21:31:00Z"
+  "startsAt": "2027-01-01T17:00:00Z"
  },
  "players_first3": {
-  "BHAYSHUL_TUTEN_NFL": {
-   "name": "Bhayshul Tuten",
-   "teamID": "30"
+  "NOLAN_JAMES_NCAAF": {
+   "name": "Nolan James Jr.",
+   "teamID": "87"
   },
-  "JACORY_CROSKEY_MERRITT_NFL": {
-   "name": "Jacory Croskey-Merritt",
-   "teamID": "28"
+  "JORDAN_FAISON_NCAAF": {
+   "name": "Jordan Faison",
+   "teamID": "87"
   },
-  "PARKER_WASHINGTON_NFL": {
-   "name": "Parker Washington",
-   "teamID": "30"
+  "MICAH_GILBERT_NCAAF": {
+   "name": "Micah Gilbert",
+   "teamID": "87"
   }
  }
 }
