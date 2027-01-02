@@ -40,8 +40,8 @@ def dk_under(r):
 
 
 def no_bowls(log):
-    """Every row but the college bowls (`bowl: 1`, track.tag_bowls)."""
-    return {k: r for k, r in log.items() if not r.get("bowl")}
+    """Every row that counts: not a college bowl, not the second copy of a play logged twice (track.counted)."""
+    return {k: r for k, r in log.items() if track.counted(r)}
 
 
 def odds(a):
