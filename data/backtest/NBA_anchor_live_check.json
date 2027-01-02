@@ -1,0 +1,509 @@
+{
+ "accounting": {
+  "first_game": "2026-12-03T00:10:00Z",
+  "games": 201,
+  "graded_scored": 300741,
+  "last_game": "2027-01-02T02:40:00Z",
+  "nba_rungs_in_log": 360924,
+  "not_counted_dup_or_bowl_dropped": 0,
+  "old_rungs_still_in_dec2_file_but_not_now": 0,
+  "props": 21526,
+  "recorded_before_dec2_dropped": 41962,
+  "recorded_from_dec2": 318962,
+  "ungraded_pending_or_await": 7303,
+  "void_dnp_or_no_result": 10918
+ },
+ "main": {
+  "brier_nine_book": 0.148745,
+  "brier_shifted": 0.148262,
+  "brier_shifted_minus_shown": 1.8e-05,
+  "brier_shown": 0.148244,
+  "in_se": 0.28,
+  "se": 6.4e-05
+ },
+ "params_A": {
+  "delta_by_stat": {
+   "assists": -0.032,
+   "blocks": 0.0422,
+   "blocks+steals": 0.1301,
+   "points": 0.0236,
+   "points+assists": 0.0508,
+   "points+rebounds": 0.0497,
+   "points+rebounds+assists": 0.0598,
+   "rebounds": 0.0161,
+   "rebounds+assists": 0.0562,
+   "steals": 0.0866,
+   "threePointersMade": -0.0213,
+   "turnovers": 0.0909
+  },
+  "sport_delta": 0.0371
+ },
+ "reported": {
+  "bands": {
+   "nine_book": [
+    {
+     "band": "0-9",
+     "cleared": 0.0398,
+     "gap_se": -7.05,
+     "n": 59407,
+     "said": 0.0548
+    },
+    {
+     "band": "10-19",
+     "cleared": 0.1332,
+     "gap_se": -2.49,
+     "n": 46339,
+     "said": 0.1444
+    },
+    {
+     "band": "20-29",
+     "cleared": 0.2404,
+     "gap_se": -1.17,
+     "n": 30507,
+     "said": 0.2473
+    },
+    {
+     "band": "30-39",
+     "cleared": 0.345,
+     "gap_se": -0.41,
+     "n": 24001,
+     "said": 0.3478
+    },
+    {
+     "band": "40-49",
+     "cleared": 0.4389,
+     "gap_se": -1.83,
+     "n": 22370,
+     "said": 0.4522
+    },
+    {
+     "band": "50-59",
+     "cleared": 0.5293,
+     "gap_se": -2.2,
+     "n": 20462,
+     "said": 0.5455
+    },
+    {
+     "band": "60-69",
+     "cleared": 0.6248,
+     "gap_se": -3.72,
+     "n": 19224,
+     "said": 0.651
+    },
+    {
+     "band": "70-79",
+     "cleared": 0.7181,
+     "gap_se": -4.81,
+     "n": 21684,
+     "said": 0.7504
+    },
+    {
+     "band": "80-89",
+     "cleared": 0.8117,
+     "gap_se": -6.18,
+     "n": 24997,
+     "said": 0.8509
+    },
+    {
+     "band": "90-99",
+     "cleared": 0.9004,
+     "gap_se": -9.23,
+     "n": 31750,
+     "said": 0.944
+    }
+   ],
+   "shifted": [
+    {
+     "band": "0-9",
+     "cleared": 0.0492,
+     "gap_se": 1.45,
+     "n": 71529,
+     "said": 0.0458
+    },
+    {
+     "band": "10-19",
+     "cleared": 0.1556,
+     "gap_se": 2.1,
+     "n": 41057,
+     "said": 0.1453
+    },
+    {
+     "band": "20-29",
+     "cleared": 0.2596,
+     "gap_se": 1.82,
+     "n": 27702,
+     "said": 0.2479
+    },
+    {
+     "band": "30-39",
+     "cleared": 0.3577,
+     "gap_se": 1.31,
+     "n": 22655,
+     "said": 0.3486
+    },
+    {
+     "band": "40-49",
+     "cleared": 0.4524,
+     "gap_se": 0.06,
+     "n": 22995,
+     "said": 0.4519
+    },
+    {
+     "band": "50-59",
+     "cleared": 0.5455,
+     "gap_se": -0.66,
+     "n": 21097,
+     "said": 0.5503
+    },
+    {
+     "band": "60-69",
+     "cleared": 0.6519,
+     "gap_se": 0.2,
+     "n": 22858,
+     "said": 0.6505
+    },
+    {
+     "band": "70-79",
+     "cleared": 0.7616,
+     "gap_se": 1.49,
+     "n": 26704,
+     "said": 0.7522
+    },
+    {
+     "band": "80-89",
+     "cleared": 0.8705,
+     "gap_se": 3.43,
+     "n": 36963,
+     "said": 0.8522
+    },
+    {
+     "band": "90-99",
+     "cleared": 0.9375,
+     "gap_se": 4.86,
+     "n": 7181,
+     "said": 0.9141
+    }
+   ],
+   "shown": [
+    {
+     "band": "0-9",
+     "cleared": 0.0478,
+     "gap_se": 0.89,
+     "n": 69590,
+     "said": 0.0457
+    },
+    {
+     "band": "10-19",
+     "cleared": 0.1503,
+     "gap_se": 1.05,
+     "n": 41071,
+     "said": 0.1452
+    },
+    {
+     "band": "20-29",
+     "cleared": 0.2521,
+     "gap_se": 0.67,
+     "n": 27653,
+     "said": 0.2478
+    },
+    {
+     "band": "30-39",
+     "cleared": 0.35,
+     "gap_se": 0.19,
+     "n": 22709,
+     "said": 0.3487
+    },
+    {
+     "band": "40-49",
+     "cleared": 0.4423,
+     "gap_se": -1.03,
+     "n": 21591,
+     "said": 0.4499
+    },
+    {
+     "band": "50-59",
+     "cleared": 0.5348,
+     "gap_se": -1.8,
+     "n": 22562,
+     "said": 0.5479
+    },
+    {
+     "band": "60-69",
+     "cleared": 0.6422,
+     "gap_se": -1.24,
+     "n": 22762,
+     "said": 0.6508
+    },
+    {
+     "band": "70-79",
+     "cleared": 0.7538,
+     "gap_se": 0.27,
+     "n": 26780,
+     "said": 0.7522
+    },
+    {
+     "band": "80-89",
+     "cleared": 0.8657,
+     "gap_se": 2.41,
+     "n": 37388,
+     "said": 0.8526
+    },
+    {
+     "band": "90-99",
+     "cleared": 0.9333,
+     "gap_se": 3.92,
+     "n": 8635,
+     "said": 0.9148
+    }
+   ]
+  },
+  "by_stat": {
+   "assists": {
+    "brier": [
+     -4.9e-05,
+     4.6e-05
+    ],
+    "cleared": 0.3222,
+    "delta": -0.032,
+    "games": 201,
+    "rungs": 18662,
+    "said_shifted": 0.3169,
+    "said_shown": 0.3129
+   },
+   "blocks": {
+    "brier": [
+     2.8e-05,
+     0.000196
+    ],
+    "cleared": 0.2547,
+    "delta": 0.0422,
+    "games": 158,
+    "rungs": 1645,
+    "said_shifted": 0.2492,
+    "said_shown": 0.2546
+   },
+   "blocks+steals": {
+    "brier": [
+     -0.003843,
+     0.002267
+    ],
+    "cleared": 0.4089,
+    "delta": 0.1301,
+    "games": 54,
+    "rungs": 203,
+    "said_shifted": 0.4525,
+    "said_shown": 0.4841
+   },
+   "points": {
+    "brier": [
+     4.7e-05,
+     4e-05
+    ],
+    "cleared": 0.4201,
+    "delta": 0.0236,
+    "games": 201,
+    "rungs": 54550,
+    "said_shifted": 0.4103,
+    "said_shown": 0.414
+   },
+   "points+assists": {
+    "brier": [
+     8.1e-05,
+     0.000116
+    ],
+    "cleared": 0.434,
+    "delta": 0.0508,
+    "games": 201,
+    "rungs": 45087,
+    "said_shifted": 0.4243,
+    "said_shown": 0.4322
+   },
+   "points+rebounds": {
+    "brier": [
+     5e-05,
+     8.7e-05
+    ],
+    "cleared": 0.4298,
+    "delta": 0.0497,
+    "games": 201,
+    "rungs": 58543,
+    "said_shifted": 0.4217,
+    "said_shown": 0.4294
+   },
+   "points+rebounds+assists": {
+    "brier": [
+     1.5e-05,
+     0.000126
+    ],
+    "cleared": 0.4414,
+    "delta": 0.0598,
+    "games": 201,
+    "rungs": 51941,
+    "said_shifted": 0.4352,
+    "said_shown": 0.4445
+   },
+   "rebounds": {
+    "brier": [
+     -7e-06,
+     2.4e-05
+    ],
+    "cleared": 0.3278,
+    "delta": 0.0161,
+    "games": 201,
+    "rungs": 28010,
+    "said_shifted": 0.3242,
+    "said_shown": 0.3262
+   },
+   "rebounds+assists": {
+    "brier": [
+     -7.8e-05,
+     0.000106
+    ],
+    "cleared": 0.4017,
+    "delta": 0.0562,
+    "games": 201,
+    "rungs": 24638,
+    "said_shifted": 0.3987,
+    "said_shown": 0.407
+   },
+   "steals": {
+    "brier": [
+     7.9e-05,
+     0.000239
+    ],
+    "cleared": 0.2547,
+    "delta": 0.0866,
+    "games": 198,
+    "rungs": 3643,
+    "said_shifted": 0.2438,
+    "said_shown": 0.2544
+   },
+   "threePointersMade": {
+    "brier": [
+     -7.4e-05,
+     3.2e-05
+    ],
+    "cleared": 0.3018,
+    "delta": -0.0213,
+    "games": 201,
+    "rungs": 13819,
+    "said_shifted": 0.2907,
+    "said_shown": 0.288
+   }
+  },
+  "first_sighting_numbers_brier_shifted_minus_shown": [
+   -8e-06,
+   6.5e-05
+  ],
+  "logloss_shifted_minus_shown": 0.000107,
+  "mean_said": {
+   "cleared": 0.4032,
+   "nine_book": 0.4228,
+   "shifted": 0.3958,
+   "shown": 0.4014
+  },
+  "murphy": {
+   "nine_book": {
+    "reliability": 0.000548,
+    "resolution": 0.091713,
+    "uncertainty": 0.240632
+   },
+   "shifted": {
+    "reliability": 0.0001,
+    "resolution": 0.091598,
+    "uncertainty": 0.240632
+   },
+   "shown": {
+    "reliability": 6e-05,
+    "resolution": 0.091616,
+    "uncertainty": 0.240632
+   }
+  },
+  "shifted_minus_nine_book_brier": [
+   -0.000482,
+   0.000221
+  ],
+  "shown_minus_nine_book_brier": [
+   -0.0005,
+   0.000166
+  ],
+  "sweet_spot_not_judged": {
+   "fixed_versions_on_plays": [
+    "2026-11-29",
+    "None"
+   ],
+   "graded": 18354,
+   "in_both": 146,
+   "pending": 536,
+   "plays_dk_fd_from_dec2": 19529,
+   "shifted": {
+    "games": 152,
+    "losses": 181,
+    "n": 425,
+    "roi": 0.0315,
+    "se": 0.0468,
+    "units_10": 13.38,
+    "wins": 244
+   },
+   "shifted_by_side": {
+    "o": {
+     "games": 62,
+     "losses": 37,
+     "n": 119,
+     "roi": 0.1954,
+     "se": 0.0771,
+     "units_10": 23.25,
+     "wins": 82
+    },
+    "u": {
+     "games": 141,
+     "losses": 144,
+     "n": 306,
+     "roi": -0.0322,
+     "se": 0.0598,
+     "units_10": -9.87,
+     "wins": 162
+    }
+   },
+   "shown": {
+    "games": 121,
+    "losses": 134,
+    "n": 304,
+    "roi": -0.0152,
+    "se": 0.0489,
+    "units_10": -4.62,
+    "wins": 170
+   },
+   "shown_by_side": {
+    "o": {
+     "games": 89,
+     "losses": 75,
+     "n": 191,
+     "roi": 0.0596,
+     "se": 0.0696,
+     "units_10": 11.38,
+     "wins": 116
+    },
+    "u": {
+     "games": 72,
+     "losses": 59,
+     "n": 113,
+     "roi": -0.1416,
+     "se": 0.0823,
+     "units_10": -16.01,
+     "wins": 54
+    }
+   },
+   "void": 639
+  }
+ },
+ "rule": "Brier shifted minus shown, paired, SE clustered by game; stays if <= -1 SE, off if >= +1 SE, else provisional to season end",
+ "verdict": "IN BETWEEN: stays provisional to the season's end",
+ "version_check": {
+  "commits": [
+   "e11b12c 2026-12-19T13:12:22-05:00 I6: version stamp and Pinnacle close at the play's rung on Fixed plays (Feb 16 forward read)"
+  ],
+  "commits_changing_anything_but_the_version_stamp": []
+ },
+ "written": "2027-01-02"
+}
