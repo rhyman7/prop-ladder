@@ -99,6 +99,13 @@ jobs:
           # so hand over the one checked out above.
           GITHUB_SHA=$(git rev-parse HEAD) python scripts/track.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit
+        id: save
+        env:
+          RECORDS: >-
+            data/plays_log data/pin_plays_log data/fixed_plays_log data/compare_fixed_log data/compare_fixed_alt_log
+            data/compare_pin_log data/sgo data/regrade_*.json docs/results.json docs/results_plays.json docs/pinnacle/results.json
+            docs/pinnacle/results_plays.json docs/fixed/results.json docs/fixed/results_plays.json
+            docs/compare_fixed.json docs/compare_fixed_alt.json docs/compare_pin.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
@@ -108,6 +115,13 @@ jobs:
           # If main moves between the pull and the push, the push is refused: pull and try again.
           for try in 1 2 3 4 5; do
             if git pull --rebase -q origin main; then
+              # F34 (Jan 2, 2027): a refresh that rewrites or breaks a play log never saves it. The logs and the
+              # Results files go back to main's, the prices are still saved, and the last step turns the run red.
+              if ! python scripts/records_check.py; then
+                echo "records=stopped" >> "$GITHUB_OUTPUT"
+                for p in $RECORDS; do git rm -rq --cached --ignore-unmatch -- "$p"; rm -rf $p; git checkout -q origin/main -- "$p" || true; done
+                git commit -q --amend --no-edit --allow-empty
+              fi
               if git push -q origin HEAD:main; then echo "saved on try $try"; exit 0; fi
               echo "push refused (try $try of 5): main moved, or GitHub had an error"
             elif [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
@@ -126,6 +140,11 @@ jobs:
         if: ${{ steps.build.outputs.pull != '' }}
         run: |
           echo "::error title=Price pull failed::${{ steps.build.outputs.pull }}: the page keeps the last prices for what could not be read. Check the ODDS_API_KEY secret and the credit balance."
+          exit 1
+      - name: Fail the run if the records check stopped the play logs
+        if: ${{ !cancelled() && steps.save.outputs.records == 'stopped' }}
+        run: |
+          echo "::error title=Play logs not saved::This refresh would have rewritten or broken a logged play, so the logs and Results stay as they were; the prices were saved. See the Commit step."
           exit 1
       - name: Fail the run if the Kalshi, Pinnacle or Fixed step failed
         if: ${{ !cancelled() && (steps.build.outputs.kalshi == 'failed' || steps.kalshi.outcome == 'failure' || steps.pinnacle.outcome == 'failure' || steps.fixed.outcome == 'failure') }}
