@@ -515,7 +515,8 @@ value boards' player cards link this way, since they do not have the feed's play
 ## Sweet-spot report (Nov 27, 2026; two sections since Nov 30, 2026)
 
 `scripts/report.py` prints, as Markdown, two lists of upcoming plays, judged on the play when
-first flagged. Read-only.
+first flagged. Read-only. College bowls (`bowl: 1`) are left out of the lists and the records (Jan 2, 2027,
+Outstanding tracker L28); Playoff games stay.
 1. **Sweet spot on the Fixed number** (`data/fixed_plays_log/`): edge 3-5%, price -100 to
    -499, any sport, book, side and number of books, with the 9-book number beside each play when
    the 9-book log has it. Moved off the 9-book log on Nov 30, 2026 (Ryan: Option 1) because the

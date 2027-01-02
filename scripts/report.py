@@ -11,6 +11,7 @@ Two sections (Ryan, Nov 30, 2026: "do Option 1 and Option 2"):
 2. DraftKings Unders, the live test (Project doc claude/plan-prop-ladder-next-
    three-2026-11-29.md part A): data/plays_log.json, book dk, side Under, first
    edge > 0, 2+ books. Unproven: listed so Ryan can watch it, not a bet list.
+College bowls are in neither list nor record (L28, Jan 2, 2027; Ryan's Dec 20, 2026 rule); Playoff games stay.
 Change either selection here and in the task's wording.
 
     python scripts/report.py [--new-min 60]
@@ -36,6 +37,11 @@ def fits(r):
 
 def dk_under(r):
     return r["book"] == "dk" and r["side"] == "u" and r["first_edge"] > 0 and (r.get("first_books") or 0) >= 2
+
+
+def no_bowls(log):
+    """Every row but the college bowls (`bowl: 1`, track.tag_bowls)."""
+    return {k: r for k, r in log.items() if not r.get("bowl")}
 
 
 def odds(a):
@@ -66,8 +72,8 @@ def main():
     a = ap.parse_args()
     now = datetime.now(timezone.utc)
     cut = now - timedelta(minutes=a.new_min)
-    nine = track.load("data/plays_log.json", {})
-    fixed = track.load("data/fixed_plays_log.json", {})
+    nine = no_bowls(track.load("data/plays_log.json", {}))
+    fixed = no_bowls(track.load("data/fixed_plays_log.json", {}))
     data = track.load("docs/data.json", {})
 
     def upcoming(rows):
