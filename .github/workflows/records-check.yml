@@ -1,0 +1,27 @@
+name: Records check
+
+# Outstanding tracker F34 (Jan 2, 2027): fails a pull request that rewrites or breaks a play log or a head-to-head
+# log (data/). Refresh prices runs the same check right before it saves. Rules:
+# scripts/records_rules.py; how an approved correction passes: CONVENTIONS.md, "The records check".
+on:
+  pull_request:
+    paths:
+      - "data/**"
+      - "scripts/records_*.py"
+      - ".github/workflows/records-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2                 # the merge commit and main, its first parent
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python scripts/records_check.py --base HEAD^1 --head HEAD

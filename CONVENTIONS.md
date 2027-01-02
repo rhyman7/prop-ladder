@@ -182,6 +182,30 @@ Standalone site, rhyman7.github.io/prop-ladder (GitHub Pages from `docs/`):
   The SportsGameOdds logs in `data/sgo/` are small and closed (F50), and stay single files; nothing
   rewrites them or their summaries in `docs/sgo/`.
 
+## The records check (Outstanding tracker F34, Jan 2, 2027)
+
+`scripts/records_check.py` compares the commit **Refresh prices** is about to save with `main`; the **Records
+check** Action runs it on pull requests that touch `data/`. Standard library and git only, about 20 seconds a
+refresh. Rules: `scripts/records_rules.py`. It only reads: no logged row, price or Results figure comes from it.
+
+- **Rewrites.** Every logged play and head-to-head rung stays, with what it was first logged with (game, player,
+  line, side, book, first price, chance, edge and time). Its grade may still change at the 28 and 52 hour
+  stat-correction re-checks; after both, or 10 days after the game, it is final (a play still ungraded then may be
+  settled late). The last prices (`.last.json`) are
+  final once the game date is over in New York. The closed SportsGameOdds logs and the one-time corrections' own
+  files never change. A `bowl` tag may be added later.
+- **Consistency**, on each log's newest 14 game dates: a win, loss or push fits the line, side and stat saved with
+  it, the $10 profit fits the first price, and a void has no profit.
+- **What happens when it stops something:** the play logs and Results files stay as `main` has them, that refresh's
+  new plays and grades wait for the next one, **the prices are still saved**, and the run ends red. The football or
+  basketball Watchdog pushes to the phone after two failures in a row.
+- **An approved correction** (Ryan's dated decision, with a before-and-after) adds `data/corrections/<name>.json`
+  in the same commit, with `files` (the exact paths it rewrites), `decision` and `date`. Corrections here run inside
+  a refresh, so the one-time code that rewrites the rows writes this file too, beside its own `data/regrade_*.json`.
+- **Not checked, and why:** Pre-game prices (`refresh-pregame.yml`) writes no log; a play with no Pinnacle close is
+  not flagged, because Pinnacle posts one line per prop and most rungs never have one.
+- `records_check.py` is the same file in rhyman7/fb-value-board, bb-value-board, nfl and cfb: change all five.
+
 ## How the true probability is made
 
 **The 9-book consensus** (`FREE_BOOKS` in `build.py`, the name kept from the SportsGameOdds
