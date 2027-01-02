@@ -288,7 +288,7 @@ def recheck_compare(key, c, box, now):
         if out == "await":
             return "skip"
         state, score = ("final", 0.0) if out == "zero" and stat in FOOTBALL_STATS else ("void", None)
-    r = "v" if state == "void" else (1 if score > float(line) else 0)
+    r = "v" if state == "void" else rung_result(score, line)
     if r == c["r"]:
         return None
     c.setdefault("rc", []).append([c["r"], now.isoformat(timespec="seconds")])
@@ -399,6 +399,11 @@ def log_compare(compare, cons, wide, use=lambda p, r: r.get("sf")):
     return n
 
 
+def rung_result(score, line):
+    """1 over, 0 under, "v" a push: half a sack on a 0.5 line has no winner (L29, Jan 2, 2027)."""
+    return "v" if score == float(line) else 1 if score > float(line) else 0
+
+
 def grade_compare(compare, evs, index, now):
     n = 0
     for key, c in compare.items():
@@ -417,7 +422,7 @@ def grade_compare(compare, evs, index, now):
                 c.update(r="await", nm=name)
                 continue
             state, score = ("final", 0.0) if out == "zero" and stat in FOOTBALL_STATS else ("void", None)
-        c["r"] = "v" if state == "void" else (1 if score > float(line) else 0)
+        c["r"] = "v" if state == "void" else rung_result(score, line)
         n += 1
     return n
 
@@ -688,8 +693,9 @@ def tag_bowls(logs, comps, posts):
 
 
 def counted(r):
-    """False for a college bowl play or rung: it is left out of every Results figure."""
-    return not r.get("bowl")
+    """False for a college bowl play or rung, and for the second copy of a play logged twice (`dup`, L29,
+    Jan 2, 2027): it is left out of every Results figure."""
+    return not r.get("bowl") and not r.get("dup")
 
 
 def build_results(log, now):

@@ -393,6 +393,13 @@ that has not started. Check: `scripts/test_history_pull.py`.
   (`tag_bowls`) is written on the row and never removed. Any read of the logs that judges a rule
   (the Feb 17, 2027 forward reads, a test) leaves out rows with `bowl: 1`. Pages that show prices
   (the ladders, Model-edge plays) still show bowl games. Checks: `scripts/test_bowls.py`.
+- **Two one-time corrections (Outstanding tracker L29, Ryan's OK, Jan 2, 2027; `scripts/correct_l29.py`):**
+  - **Logged twice.** On Nov 29, 2026 the feed spelled three NFL players two ways, so 30 plays in the 9-book log, 44 in
+    Pinnacle's and 168 rungs in the Pinnacle head-to-head counted twice. The copy seen later carries `dup: 1`, and
+    `counted()` leaves it out like a bowl. No row was removed. Any read of the logs leaves out `dup` rows too.
+  - **Pushed sack rungs.** A half sack on a 0.5 line is a push. The head-to-heads graded it as an under; 45 rungs are now
+    `"v"`, with the old grade in `rc`, and `rung_result()` grades a landed line that way from now on. The play logs
+    already called these pushes.
 - **Re-check after stat corrections (fix B7, Dec 3, 2026):** ESPN sometimes corrects a stat
   after the first read (the Dec 3 review found about 19 flipped results: 6 in the 9-book log,
   3 in Fixed, 10 in Pinnacle). `run_recheck()` in `track.py`, every refresh right after
