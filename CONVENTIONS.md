@@ -536,6 +536,14 @@ nobody looks at the window early (Project doc
 `claude/plan-prop-ladder-fixed-sweet-spot-forward-2026-12-16.md`). The pages' "Tested" box says
 the same (review item B8, Dec 19, 2026).
 
+## DraftKings unders, one pull later (Outstanding tracker L28, Jan 2, 2027)
+
+`scripts/dk_unders_later_price.py` asks whether a flagged DraftKings under could still be had at a good price in the
+first saved pull 30 minutes to 2 hours later. It runs once, on Feb 17, 2027, inside the task "Prop Ladder DraftKings
+unders: close-value forward read (once)", after that task's main read; it refuses to run on those plays before then.
+It reads `docs/data.json` from the repo's history and each prop's `asOf`, `game`, `pid`, `stat` and rungs (`l`, `dku`),
+so keep those fields and that history until the read is done. `--practice` runs it on the plays before Dec 20, 2026.
+
 ## The shared page frame (Nov 28, 2026)
 
 Step 6 of the one-page-frame plan (Project doc `claude/plan-one-page-frame-2026-11-28.md`; rules
