@@ -10,7 +10,6 @@ from zoneinfo import ZoneInfo
 from records_check import by_path
 
 ET = ZoneInfo("America/New_York")
-LATE = dt.timedelta(hours=3)            # a refresh that started before midnight may push this long after
 SETTLED = dt.timedelta(days=10)         # past the last re-check (RECHECK_STOP_DAYS in track.py is 9) and every wait
 CHECK_DAYS = 14                         # CHECKS read each log's newest game dates; older ones are final in RECORDS
 
@@ -41,9 +40,12 @@ def _rows(first: tuple, start: str, done: str, graded):
 
 @by_path
 def _last(d: dict, now: dt.datetime, path: str) -> dict:
-    """The last price before kickoff (`.last.json`): final once the game date is over in New York."""
+    """The last price before kickoff (`.last.json`): final 10 days after the game date. Not sooner: a game that is
+    put back keeps its first date here and its prices still move (Texas-Wake Forest, Jan 1 to Jan 2, 2027, stopped
+    three refreshes), and this file alone can't say which plays have started. A play still waiting 10 days on is
+    voided, so by then nothing moves."""
     day = re.search(r"(\d{4}-\d\d-\d\d)\.last\.json$", path)
-    return {"last prices": d} if day and day[1] < (now.astimezone(ET) - LATE).date().isoformat() else {}
+    return {"last prices": d} if day and day[1] < (now.astimezone(ET) - SETTLED).date().isoformat() else {}
 
 
 def whole(d, now) -> dict:

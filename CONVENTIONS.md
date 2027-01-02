@@ -192,7 +192,8 @@ refresh. Rules: `scripts/records_rules.py`. It only reads: no logged row, price 
   line, side, book, first price, chance, edge and time). Its grade may still change at the 28 and 52 hour
   stat-correction re-checks; after both, or 10 days after the game, it is final (a play still ungraded then may be
   settled late). The last prices (`.last.json`) are
-  final once the game date is over in New York. The closed SportsGameOdds logs and the one-time corrections' own
+  final 10 days after the game date, not sooner: a game that is put back keeps its first date in the log while its
+  prices still move. The closed SportsGameOdds logs and the one-time corrections' own
   files never change. A `bowl` tag may be added later.
 - **Consistency**, on each log's newest 14 game dates: a win, loss or push fits the line, side and stat saved with
   it, the $10 profit fits the first price, and a void has no profit.
