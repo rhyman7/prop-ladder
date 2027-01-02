@@ -515,7 +515,8 @@ value boards' player cards link this way, since they do not have the feed's play
 ## Sweet-spot report (Nov 27, 2026; two sections since Nov 30, 2026)
 
 `scripts/report.py` prints, as Markdown, two lists of upcoming plays, judged on the play when
-first flagged. Read-only.
+first flagged. Read-only. College bowls (`bowl: 1`) are left out of the lists and the records (Jan 2, 2027,
+Outstanding tracker L28); Playoff games stay.
 1. **Sweet spot on the Fixed number** (`data/fixed_plays_log/`): edge 3-5%, price -100 to
    -499, any sport, book, side and number of books, with the 9-book number beside each play when
    the 9-book log has it. Moved off the 9-book log on Nov 30, 2026 (Ryan: Option 1) because the
@@ -534,6 +535,14 @@ the task stays off until the one-time Feb 17, 2027 forward read of the Fixed swe
 nobody looks at the window early (Project doc
 `claude/plan-prop-ladder-fixed-sweet-spot-forward-2026-12-16.md`). The pages' "Tested" box says
 the same (review item B8, Dec 19, 2026).
+
+## DraftKings unders, one pull later (Outstanding tracker L28, Jan 2, 2027)
+
+`scripts/dk_unders_later_price.py` asks whether a flagged DraftKings under could still be had at a good price in the
+first saved pull 30 minutes to 2 hours later. It runs once, on Feb 17, 2027, inside the task "Prop Ladder DraftKings
+unders: close-value forward read (once)", after that task's main read; it refuses to run on those plays before then.
+It reads `docs/data.json` from the repo's history and each prop's `asOf`, `game`, `pid`, `stat` and rungs (`l`, `dku`),
+so keep those fields and that history until the read is done. `--practice` runs it on the plays before Dec 20, 2026.
 
 ## The shared page frame (Nov 28, 2026)
 
