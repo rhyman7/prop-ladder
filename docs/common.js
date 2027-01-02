@@ -15,8 +15,11 @@ const PL = (() => {
     return { be, pTrue, edge: pTrue - be, ev: pW * profit - pL * 10 };
   }
 
-  function rungLabel(line, side) {
-    if (Number.isInteger(line)) return (side === 'o' ? 'Over ' : 'Under ') + line;
+  // A sack count moves in halves, so "1+" can't name a sack rung: Over 0.25 and Over 0.5 both read "1+" until Jan 2, 2027
+  // (Outstanding tracker L26). Sack rungs show the book's own line.
+  const halves = (stat) => stat === 'defense_sacks';
+  function rungLabel(line, side, stat) {
+    if (Number.isInteger(line) || halves(stat)) return (side === 'o' ? 'Over ' : 'Under ') + line;
     return side === 'o' ? Math.ceil(line) + '+' : Math.floor(line) + ' or fewer';
   }
   function sideProbs(r, side) {
@@ -25,6 +28,14 @@ const PL = (() => {
   }
   const when = (iso) => iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
   const stamp = (iso) => 'Prices pulled ' + new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  // Each game has its own price time (`asOf`): a run that pulls only the near games keeps the others' last prices (L26).
+  const dayET = (d) => d.toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  const priceTime = (iso) => { const d = new Date(iso), t = d.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
+    return (dayET(d) === dayET(new Date()) ? '' : dayET(d) + ', ') + t + ' ET'; };
+  function stampOf(data) {
+    const t = (data.games || []).map((g) => +new Date(g.asOf || data.pulledAt)), lo = Math.min(...t), hi = Math.max(...t);
+    return t.length && hi - lo > 6e5 ? `Newest prices ${priceTime(hi)}, oldest ${priceTime(lo)}. Each game shows its own time` : stamp(data.pulledAt);
+  }
 
   async function load() {
     const r = await fetch('data.json', { cache: 'no-store' });
@@ -118,5 +129,5 @@ const PL = (() => {
   // colour everywhere (CONVENTIONS.md, "How the true probability is made").
   const BAR = 0;
   const clears = (edge) => edge > BAR;
-  return { sumPlays, cents, sortRows, sortHeaders, payout, fmtOdds, pct, signedPct, money, fair, price, rungLabel, sideProbs, when, stamp, load, esc, SPORTS, BOOSTS, BAR, clears };
+  return { sumPlays, cents, sortRows, sortHeaders, payout, fmtOdds, pct, signedPct, money, fair, price, rungLabel, sideProbs, when, stamp, stampOf, priceTime, halves, load, esc, SPORTS, BOOSTS, BAR, clears };
 })();

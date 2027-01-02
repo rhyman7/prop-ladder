@@ -528,6 +528,16 @@ ladder).
   `.hdr-right`, restyled, so the markup `make_wide_pages.py` rewrites is the same: **keep the
   plain `<h1>` and `<p class="sub">` lines as they are**, and rerun the script after any change
   to `index.html` or `plays.html`.
+- **Price times, sack labels and the Kalshi line (Outstanding tracker L26, Ryan's OK Jan 1, 2027;
+  text only).** `PL.stampOf(data)` writes the price stamp: when games still to come were priced more
+  than 10 minutes apart it gives the newest and oldest time, otherwise the one time. Each play row,
+  play card and ladder header shows its own prop's `asOf` (`PL.priceTime`), because a NEAR or
+  pre-game run leaves the other games' prices as they were. `PL.rungLabel(line, side, stat)` must be
+  given the stat: sacks (`defense_sacks`) show the book's line ("Over 0.25", "Over 0.5") because half
+  sacks count and both used to read "1+"; every other half-point line keeps "1+" and "30+". The plays
+  pages and the ladder give the same Kalshi rule (see "settles at Kalshi's own pregame fair price").
+  `common.js` and `style.css` carry `?v=<date>` on `index.html` and `plays.html`: raise it in both when a
+  page starts using something new in them, or an old cached copy breaks the page for about ten minutes.
 - Corners are 6px and small labels are 13px and sentence case. The ladder has two facts, Anchor
   and Source (the best-bet fact was removed Dec 21, 2026).
 - **The ladder keeps its 15 columns (Ryan's call, Nov 28, 2026).** The mockup's six-column
