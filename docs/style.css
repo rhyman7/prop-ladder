@@ -160,7 +160,7 @@ html.edge-look:not(.eg-tbl) section[aria-label=Ladder]{display:none}
 .eg-tm{display:inline-flex;align-items:center;justify-content:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font:700 16px var(--eg-num);color:var(--ink)}
 .eg-tm.sm{width:38px;height:38px;border-radius:10px;font-size:14px}
 .eg-ph b{display:block;font:700 24px/1.05 var(--eg-num)}
-.eg-ph small{color:var(--muted);font-size:13px}
+.eg-ph small{display:block;color:var(--muted);font-size:13px}
 .eg-ph .src{margin-left:auto;text-align:right;font-size:13px;color:var(--muted)}
 .eg-stats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:12px}
 .eg-stats::-webkit-scrollbar{display:none}
@@ -223,7 +223,7 @@ a.eg-play:hover{border-color:var(--plus);color:var(--ink)}
 .eg-play .top{display:flex;gap:10px;align-items:center}
 .eg-play .who{flex:1;min-width:0}
 .eg-play .who b{display:block;font-size:15px}
-.eg-play .who small{color:var(--muted);font-size:13px}
+.eg-play .who small{display:block;color:var(--muted);font-size:13px}
 .eg-eb{font:700 16px var(--eg-num);color:var(--plus);background:var(--plus-bg);border-radius:8px;padding:2px 8px}
 .eg-play .bet{font-weight:700;font-size:14px}
 .eg-play .bet span{color:var(--muted);font-weight:500}

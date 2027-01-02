@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css?v=20261129">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=20270102">
 </head>
 <body>
 <script src="/site-bar.js" data-shell="2" data-look="edge"></script>
@@ -95,7 +95,7 @@
     <span>Books = how many books' prices (vig removed) make that rung's model chance. Grey = one book only.</span>
   </footer>
 </div>
-<script src="../common.js"></script>
+<script src="../common.js?v=20270102"></script>
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
@@ -107,7 +107,7 @@
   }
   let data;
   try { data = await PL.load(); } catch (e) { $('stamp').textContent = 'Could not load prices'; $('msg').innerHTML = '<p class="warn">No price data yet. Run the Refresh prices Action in the repo.</p>'; return; }
-  $('stamp').textContent = PL.stamp(data.pulledAt) + ({ wide: ' · wide (sharp first)', pinnacle: ' · Pinnacle' }[data.source] || ' · consensus');
+  $('stamp').textContent = PL.stampOf(data) + ({ wide: ' · wide (sharp first)', pinnacle: ' · Pinnacle' }[data.source] || ' · consensus');
   const props = data.props;
   const h = new URLSearchParams(location.hash.slice(1));
   const S = { sport: h.get('sport'), team: h.get('team'), pid: h.get('pid'), stat: h.get('stat'), side: h.get('side') || 'o', boost: +(h.get('boost') || 0), sort: { key: 'rung', dir: 'asc' } };
@@ -194,7 +194,7 @@
         kcells = `<td class="b">${PL.fmtOdds(ko)}<span class="sub2">${side === 'o' ? 'Yes' : 'No'} ${kc}¢</span></td><td class="${cls}">${PL.signedPct(x.edge)}</td><td class="${cls}">${PL.money(x.ev)}</td>`;
       }
       cells.push(kcells);
-      return { k, html: `<tr class="${r.a ? 'anchor' : ''}"><th scope="row" class="l b">${PL.rungLabel(r.l, side)}</th><td class="b">${PL.pct(pTrue)}</td><td class="m">${PL.fair(pTrue)}</td><td class="m sep${r.n < 2 ? ' na' : ''}">${r.n}${r.sf ? ' · ' + r.ns + ' sharp' : ''}</td>${cells[0]}${cells[1]}${cells[2]}</tr>` };
+      return { k, html: `<tr class="${r.a ? 'anchor' : ''}"><th scope="row" class="l b">${PL.rungLabel(r.l, side, prop.stat)}</th><td class="b">${PL.pct(pTrue)}</td><td class="m">${PL.fair(pTrue)}</td><td class="m sep${r.n < 2 ? ' na' : ''}">${r.n}${r.sf ? ' · ' + r.ns + ' sharp' : ''}</td>${cells[0]}${cells[1]}${cells[2]}</tr>` };
     });
     PL.sortHeaders($('head'), S, () => table(prop));
     const isPin = data.source === 'pinnacle';
@@ -213,7 +213,7 @@
       <div class="card fact"><span class="lbl">${prop.pin ? 'Pinnacle anchor' : 'Anchor'}</span><span class="big">Over ${a.l} · ${PL.pct(a.p)}</span>
         <span class="small">Fair ${PL.fmtOdds(a.fair)} · ${a.pooled && !prop.pin ? 'Yes-only prices from ' + a.n + ' books; each book\'s usual anytime-TD vig removed' : prop.pin ? "Pinnacle's line, vig removed" + (prop.pin.risk ? ' · Pinnacle limit $' + Number(prop.pin.risk).toLocaleString() : '') : a.n >= 2 ? 'median of ' + a.n + ' books quoting both sides, vig removed' : 'only 1 book quotes both sides: weak anchor'}</span></div>
       <div class="card fact"><span class="lbl">Source</span><span><span class="tag dark">${isPin ? (prop.pin ? 'Pinnacle' : 'No Pinnacle line · 9-book') : data.source === 'wide' ? 'Wide · sharp first' : 'Consensus'}</span> <span class="tag">${PL.esc(vs)}</span></span>
-        <span class="small">${PL.esc(curveTxt)} · ${PL.when(prop.start)} ET</span></div>`;
+        <span class="small">${PL.esc(curveTxt)} · ${PL.when(prop.start)} ET · Prices pulled ${PL.priceTime(prop.asOf || data.pulledAt)}</span></div>`;
     egProp = prop; egDraw(prop);
   }
 
@@ -246,7 +246,7 @@
     const game = data.games.find((g) => g.id === prop.game);
     const tm = prop.team && prop.team !== '—' ? prop.team : prop.sport;
     const opp = game ? (game.home.abbr === prop.team ? 'vs ' + game.away.abbr : game.away.abbr === prop.team ? 'at ' + game.home.abbr : game.away.abbr + ' at ' + game.home.abbr) : '';
-    $('egHead').innerHTML = `<span class="eg-tm">${PL.esc(tm)}</span><div><b>${PL.esc(prop.player)}</b><small>${PL.esc([prop.team, opp].filter((x) => x && x !== '—').join(' '))} · ${PL.when(prop.start)} ET</small></div><div class="src">${prop.books} books<br>vig removed</div>`;
+    $('egHead').innerHTML = `<span class="eg-tm">${PL.esc(tm)}</span><div><b>${PL.esc(prop.player)}</b><small>${PL.esc([prop.team, opp].filter((x) => x && x !== '—').join(' '))} · ${PL.when(prop.start)} ET</small><small>Prices pulled ${PL.priceTime(prop.asOf || data.pulledAt)}</small></div><div class="src">${prop.books} books<br>vig removed</div>`;
     const forPlayer = props.filter((p) => p.sport === S.sport && p.teamName === S.team && p.pid === S.pid);
     $('egStats').innerHTML = forPlayer.length > 1 ? forPlayer.map((p) => `<button type="button" class="pill" aria-pressed="${p.stat === S.stat}" data-st="${PL.esc(p.stat)}">${PL.esc(p.statLabel)}</button>`).join('') : '';
     $('egStats').onclick = (e) => { const b = e.target.closest('button'); if (b) { S.stat = b.dataset.st; render(); } };
@@ -258,7 +258,7 @@
     egRung(R[egSel]);
     $('egRungs').innerHTML = R.map((r, i) => {
       const p = pTrueOf(r), b = egBest(r);
-      return `<button type="button" class="eg-rg${i === egSel ? ' on' : ''}${r.a ? ' anchor' : ''}" data-ri="${i}"><span class="l">${PL.rungLabel(r.l, S.side)}</span>` +
+      return `<button type="button" class="eg-rg${i === egSel ? ' on' : ''}${r.a ? ' anchor' : ''}" data-ri="${i}"><span class="l">${PL.rungLabel(r.l, S.side, prop.stat)}</span>` +
         `<span class="pb"><span class="eg-prob"><i style="width:${(100 * p).toFixed(1)}%"></i>${b ? `<b style="left:${(100 * b.be).toFixed(1)}%"></b>` : ''}</span><small>${PL.pct(p)} · ${r.n} book${r.n === 1 ? '' : 's'}</small></span>` +
         `<span class="fo">${PL.fair(p)}</span><span class="ev">${b ? `<b class="${PL.clears(b.edge) && b.ev > 0 ? 'pos' : b.ev > 0 ? 'inside' : 'neg'}">${ev1(b)}</b><small>${PL.fmtOdds(b.odds)} ${BK[b.bk]}</small>` : '<b class="dim">—</b>'}</span></button>`;
     }).join('') || '<p class="eg-note">Neither book offers this side.</p>';
@@ -285,7 +285,7 @@
       }
       if (r.a) dots += `<text x="${x(r.l).toFixed(1)}" y="${pt - 8}" text-anchor="middle" style="fill:${ink};font-weight:700">Anchor ${r.l}</text>`;
       const w = Math.max(10, Math.min(36, step));
-      hits += `<rect data-ri="${i}" x="${(x(r.l) - w / 2).toFixed(1)}" y="${pt}" width="${w.toFixed(1)}" height="${H - pt - pb}" fill="transparent" style="cursor:pointer"><title>${PL.rungLabel(r.l, S.side)}</title></rect>`;
+      hits += `<rect data-ri="${i}" x="${(x(r.l) - w / 2).toFixed(1)}" y="${pt}" width="${w.toFixed(1)}" height="${H - pt - pb}" fill="transparent" style="cursor:pointer"><title>${PL.rungLabel(r.l, S.side, S.stat)}</title></rect>`;
     });
     const s = R[egSel];
     const sel = s ? `<line x1="${x(s.l)}" x2="${x(s.l)}" y1="${pt}" y2="${H - pb}" stroke="${plus}" stroke-opacity=".5" stroke-dasharray="3 3"/><circle cx="${x(s.l)}" cy="${y(pTrueOf(s))}" r="6" fill="${deep}" stroke="${ink}" stroke-width="2.5"/>` : '';
@@ -295,7 +295,7 @@
     if (!r) { $('egRung').innerHTML = ''; return; }
     const p = pTrueOf(r), ps = egPrices(r);
     const cell = (bk) => { const q = ps.find((z) => z.bk === bk); return `<div><span>${BK[bk]}</span><b>${q ? PL.fmtOdds(q.odds) : '—'}</b>${q ? `<small class="${PL.clears(q.edge) ? 'pos' : q.edge > 0 ? 'inside' : ''}">Edge ${PL.signedPct(q.edge)}</small>` : '<small>Not offered</small>'}</div>`; };
-    $('egRung').innerHTML = `<div><span>${PL.rungLabel(r.l, S.side)}</span><b>${PL.pct(p)}</b><small>Fair ${PL.fair(p)}</small></div>` + cell('dk') + cell('fd') + cell('ka');
+    $('egRung').innerHTML = `<div><span>${PL.rungLabel(r.l, S.side, S.stat)}</span><b>${PL.pct(p)}</b><small>Fair ${PL.fair(p)}</small></div>` + cell('dk') + cell('fd') + cell('ka');
   }
   let egProp = null;
   const egPick = (e) => { const t = e.target.closest('[data-ri]'); if (t && egProp) { egSel = +t.dataset.ri; egDraw(egProp); } };

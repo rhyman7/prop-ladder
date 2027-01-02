@@ -25,7 +25,7 @@ LIVE = {
 for folder, (label, sub) in SUB.items():
     for f in ("index.html", "plays.html"):
         s = open(os.path.join(ROOT, f)).read()
-        w = s.replace('href="style.css"', 'href="../style.css"').replace('src="common.js"', 'src="../common.js"')
+        w = s.replace('href="style.css', 'href="../style.css').replace('src="common.js', 'src="../common.js')
         tag = f' <span class="tag dark" style="font-size:14px;vertical-align:middle">{label}</span>'
         if f == "index.html":
             w = w.replace("<title>Prop Ladder · +EDGE</title>", f"<title>Prop Ladder ({label}) · +EDGE</title>").replace("<h1>Prop Ladder</h1>", "<h1>Prop Ladder" + tag + "</h1>")

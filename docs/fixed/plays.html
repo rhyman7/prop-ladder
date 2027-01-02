@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css?v=20261129">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=20270102">
 </head>
 <body>
 <script src="/site-bar.js" data-shell="2" data-look="edge"></script>
@@ -69,11 +69,11 @@
   <footer class="legend">
     <span>Edge = model chance − book implied (after the boost). Click a player for the full ladder.</span>
     <span>"1 source" = only one book quotes both sides of that prop, so its model chance rests on that single book. Treat those edges as rough.</span>
-    <span>Kalshi (NFL and NBA only): price includes Kalshi's taker fee; no boosts. If the player doesn't play, Kalshi settles No: Overs lose.</span>
+    <span>Kalshi (NFL and NBA only): price includes Kalshi's taker fee; no boosts. If the player never gets in the game, Kalshi settles at its own pregame fair price (about your money back, not a void); a player who plays and records nothing settles on the stat.</span>
     <span>Model chance = the 9-book number corrected for the extra margin on alternate rungs (NFL and college football: step-corrected; NBA: built from the main line; college basketball: unchanged). Test version: compare it on Results before it replaces the main pages.</span>
   </footer>
 </div>
-<script src="../common.js"></script>
+<script src="../common.js?v=20270102"></script>
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
@@ -85,7 +85,7 @@
   }
   let data;
   try { data = await PL.load(); } catch (e) { $('stamp').textContent = 'Could not load prices'; $('msg').innerHTML = '<p class="warn">No price data yet. Run the Refresh prices Action in the repo.</p>'; return; }
-  $('stamp').textContent = PL.stamp(data.pulledAt) + ({ wide: ' · wide (sharp first)', pinnacle: ' · Pinnacle' }[data.source] || ' · consensus');
+  $('stamp').textContent = PL.stampOf(data) + ({ wide: ' · wide (sharp first)', pinnacle: ' · Pinnacle' }[data.source] || ' · consensus');
   const S = { sport: 'All', book: 'Both', min: 0, basis: data.source === 'pinnacle' ? 'p' : 2, boost: 0, prices: new Set(), teams: new Set(), stats: new Set(), sort: { key: 'edge', dir: 'desc' } };
   // Price ranges (American odds). Several can be on at once; none = all prices.
   const PRICES = [
@@ -198,14 +198,14 @@
       const link = 'index.html#' + new URLSearchParams({ sport: x.p.sport, team: x.p.teamName || '', pid: x.p.pid, stat: x.p.stat, side: x.side, boost: S.boost }).toString();
       const bet = x.p.stat === 'touchdowns' && x.r.l === 0.5 ? 'Anytime TD: ' + (x.side === 'o' ? 'Yes' : 'No')
         : x.p.stat === 'touchdowns' ? (x.side === 'o' ? PL.rungLabel(x.r.l, 'o') + ' TDs' : 'Under ' + x.r.l + ' TDs')
-        : (x.side === 'o' ? 'Over ' : 'Under ') + x.r.l + ' ' + x.p.statLabel.toLowerCase() + ' (' + PL.rungLabel(x.r.l, x.side) + ')';
+        : (x.side === 'o' ? 'Over ' : 'Under ') + x.r.l + ' ' + x.p.statLabel.toLowerCase() + (PL.halves(x.p.stat) ? '' : ' (' + PL.rungLabel(x.r.l, x.side) + ')');
       return `<tr><td><span class="chip">${PL.signedPct(x.edge)}</span></td>
         <td class="l wr"><a class="b" style="color:var(--ink)" href="${link}">${PL.esc(x.p.player)}</a> <span class="m">${PL.esc(x.p.team || '')}</span></td>
         <td class="l wr">${PL.esc(bet)}</td><td class="l">${({ dk: 'DraftKings', fd: 'FanDuel', ka: 'Kalshi' })[x.bk]}${x.bk === 'ka' ? `<span class="sub2">${x.side === 'o' ? 'Yes' : 'No'} ${x.r['kp' + x.side]}¢ + fee</span>` : ''}</td>
         <td class="b">${PL.fmtOdds(x.odds)}</td><td class="m">${PL.pct(x.be)}</td><td class="b">${PL.pct(x.pTrue)}</td>
         <td class="b" style="color:var(--plus)">${PL.money(x.ev)}</td>
         <td class="m">${x.r.n}${x.r.sf ? ' · ' + x.r.ns + ' sharp' : ''}${x.p.pin ? '<span class="sub2" style="color:var(--plus);font-weight:600">Pinnacle</span>' : x.p.anchor.n < 2 ? '<span class="sub2" style="color:var(--minus);font-weight:600">1 source</span>' : ''}</td>
-        <td class="l m">${g ? PL.esc(g.away.abbr + ' @ ' + g.home.abbr) : ''}<span class="sub2">${PL.when(x.p.start)}</span></td></tr>`;
+        <td class="l m">${g ? PL.esc(g.away.abbr + ' @ ' + g.home.abbr) : ''}<span class="sub2">${PL.when(x.p.start)}</span><span class="sub2">Prices ${PL.priceTime(x.p.asOf || data.pulledAt)}</span></td></tr>`;
     }).join('');
     egShown = 24; egCards(sorted.slice(0, MAX_ROWS));
     if (EG) {
@@ -230,7 +230,7 @@
       const tm = x.p.team && x.p.team !== '—' ? x.p.team : x.p.sport;
       const be = 100 * x.be, tp = 100 * x.pTrue;
       const flag = x.p.pin ? '<span class="flag pos">Pinnacle</span>' : x.p.anchor.n < 2 ? '<span class="flag neg">1 source</span>' : '';
-      return `<a class="card eg-play" href="${link}"><div class="top"><span class="eg-tm sm">${PL.esc(tm)}</span><div class="who"><b>${PL.esc(x.p.player)}</b><small>${g ? PL.esc(g.away.abbr + ' @ ' + g.home.abbr) + ' · ' : ''}${PL.when(x.p.start)}</small></div><span class="eg-eb">${PL.signedPct(x.edge)}</span></div>` +
+      return `<a class="card eg-play" href="${link}"><div class="top"><span class="eg-tm sm">${PL.esc(tm)}</span><div class="who"><b>${PL.esc(x.p.player)}</b><small>${g ? PL.esc(g.away.abbr + ' @ ' + g.home.abbr) + ' · ' : ''}${PL.when(x.p.start)}</small><small>Prices pulled ${PL.priceTime(x.p.asOf || data.pulledAt)}</small></div><span class="eg-eb">${PL.signedPct(x.edge)}</span></div>` +
         `<div class="bet">${PL.esc(bet)} <span>· ${BN[x.bk]} ${PL.fmtOdds(x.odds)}${x.bk === 'ka' ? ` (${x.side === 'o' ? 'Yes' : 'No'} ${x.r['kp' + x.side]}¢ + fee)` : ''}</span></div>` +
         `<div class="eg-vs"><i style="width:${be.toFixed(1)}%"></i><em style="left:${be.toFixed(1)}%;width:${Math.max(0, tp - be).toFixed(1)}%"></em></div>` +
         `<div class="nums"><span>Book implied <b>${PL.pct(x.be)}</b></span><span>Model chance <b>${PL.pct(x.pTrue)}</b></span><span>EV per $1 <b class="pos">${(x.ev >= 0 ? '+$' : '−$') + Math.abs(x.ev / 10).toFixed(2)}</b></span></div>` +
